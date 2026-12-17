@@ -30,6 +30,7 @@ object CatalogRepository {
     val QAWL_OLD_FOLDERS = listOf("متعة الحديث – قول على قول", "قول على قول – مختارات إذاعية")
 
     private val firstNumber = Regex("\\d+")
+    private val episodeNumber = Regex("الحلقة\\s*\\(?\\s*(\\d+)")
 
     /** ترتيب الاستماع لكل سلسلة صوتية (للتشغيل المتتابع وتحميل الحلقات التالية). */
     @Volatile
@@ -37,45 +38,50 @@ object CatalogRepository {
 
     fun playQueue(seriesId: String): List<String> = playQueues[seriesId].orEmpty()
 
-    private fun <T> isAscending(list: List<T>, titleOf: (T) -> String): Boolean {
+    /** سلاسل مخزّنة في الفهرس من الأحدث إلى الأقدم (خلاصات البودكاست وما شابهها). */
+    private val NEWEST_FIRST = setOf("hist_bidayah_nihayah", "hist_abdulaziz_owaid")
+
+    private fun <T> isDescending(list: List<T>, titleOf: (T) -> String): Boolean {
         val nums = list.mapNotNull { firstNumber.find(titleOf(it))?.value?.toIntOrNull() }
         val up = nums.zipWithNext().count { (a, b) -> b > a }
         val down = nums.zipWithNext().count { (a, b) -> b < a }
-        return nums.size >= 2 && nums.size * 10 >= list.size * 6 && up > down * 2
+        return nums.size >= 2 && nums.size * 10 >= list.size * 6 && down > up * 2
     }
 
     /**
-     * يرتّب كل سلسلة مرقّمة تنازليًا في العرض (الأحدث رقمًا أولًا).
-     * السلاسل المرتبة تنازليًا أصلًا (البودكاست) وغير المرقّمة تبقى كما هي.
+     * كل سلسلة تُعرض وتُشغَّل من الأول إلى الآخر (الحلقة 1 أولًا).
+     * البودكاست والسلاسل المخزّنة من الأحدث تُقلب، والباقي يبقى بترتيب الفهرس (وهو تصاعدي أصلًا).
      */
-    private fun <T> descending(items: List<T>, seriesOf: (T) -> String, titleOf: (T) -> String): List<T> {
+    private fun <T> firstToLast(items: List<T>, seriesOf: (T) -> String, titleOf: (T) -> String): List<T> {
         val groups = LinkedHashMap<String, MutableList<T>>()
         items.forEach { groups.getOrPut(seriesOf(it)) { mutableListOf() }.add(it) }
-        return groups.values.flatMap { list -> if (isAscending(list, titleOf)) list.asReversed() else list }
+        return groups.flatMap { (sid, list) ->
+            val reverse = sid.startsWith("podcast_") || sid in NEWEST_FIRST || isDescending(list, titleOf)
+            val ordered = if (reverse) list.asReversed() else list
+            // إذا حمل كل عنوان رقم «الحلقة N» تُرتب بالرقم نفسه، فلا تبقى حلقة في غير موضعها في الفهرس
+            val eps = ordered.map { episodeNumber.find(titleOf(it))?.groupValues?.get(1)?.toIntOrNull() }
+            if (ordered.size > 1 && eps.all { it != null }) ordered.indices.sortedBy { eps[it] }.map { ordered[it] } else ordered
+        }
     }
 
     internal fun normalize(c: AdabCatalog): AdabCatalog {
-        // ترتيب الاستماع = ترتيب الفهرس الأصلي: المرقّمة تصاعديًا (1 ثم 2…)، والبودكاست بترتيب عرضه.
-        // قول على قول: البرنامج كاملًا ثم المختارات الإذاعية ثم متعة الحديث.
-        val queues = LinkedHashMap<String, MutableList<String>>()
-        c.audios.forEach { a ->
-            val sid = if (a.seriesId in QAWL_MERGED) QAWL_SERIES_ID else a.seriesId
-            queues.getOrPut(sid) { mutableListOf() }.add(a.id)
-        }
-        playQueues = queues
-
-        // كل سلسلة تُرتب وحدها أولًا، ثم تُضم سلاسل قول على قول الثلاث في قائمة واحدة
-        val audios = descending(c.audios, { it.seriesId }, { it.title }).map {
+        // 1) كل سلسلة من الأول إلى الآخر
+        // 2) سلاسل «قول على قول» الثلاث في قائمة واحدة: البرنامج، ثم المختارات الإذاعية، ثم متعة الحديث
+        val ordered = firstToLast(c.audios, { it.seriesId }, { it.title }).map {
             if (it.seriesId in QAWL_MERGED) it.copy(seriesId = QAWL_SERIES_ID, seriesTitle = QAWL_SERIES_TITLE) else it
         }
-        val qawl = audios.filter { it.seriesId == QAWL_SERIES_ID }
-        val firstQawl = audios.indexOfFirst { it.seriesId == QAWL_SERIES_ID }
-        val merged = if (firstQawl < 0) audios else audios.filterNot { it.seriesId == QAWL_SERIES_ID }.toMutableList().apply {
+        val qawl = ordered.filter { it.seriesId == QAWL_SERIES_ID }
+        val firstQawl = ordered.indexOfFirst { it.seriesId == QAWL_SERIES_ID }
+        val audios = if (firstQawl < 0) ordered else ordered.filterNot { it.seriesId == QAWL_SERIES_ID }.toMutableList().apply {
             addAll(firstQawl.coerceAtMost(size), qawl)
         }
+        // ترتيب الاستماع = ترتيب العرض، فالحلقة التالية هي التالية في القائمة
+        val queues = LinkedHashMap<String, MutableList<String>>()
+        audios.forEach { a -> queues.getOrPut(a.seriesId) { mutableListOf() }.add(a.id) }
+        playQueues = queues
         return c.copy(
-            audios = merged,
-            videos = descending(c.videos, { it.seriesId }, { it.title })
+            audios = audios,
+            videos = firstToLast(c.videos, { it.seriesId }, { it.title })
         )
     }
 

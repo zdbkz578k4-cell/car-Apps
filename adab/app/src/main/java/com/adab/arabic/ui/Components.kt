@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -132,7 +133,13 @@ fun AdabTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> 
 
 @Composable
 fun SeriesFilterRow(chips: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 10.dp)) {
+    // يُظهر الشريحة المختارة دائمًا، حتى لو كانت في آخر الشريط
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(selected, chips) {
+        val i = chips.indexOfFirst { it.first == selected }
+        if (i > 0) state.animateScrollToItem(i) else if (i == 0) state.scrollToItem(0)
+    }
+    LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 10.dp)) {
         items(chips) { (id, label) ->
             FilterChip(selected = selected == id, onClick = { onSelect(id) }, label = { Text(label) })
         }
