@@ -56,7 +56,8 @@ data class PlayerUiState(
     val playingOffline: Boolean,
     val hasPrevious: Boolean,
     val hasNext: Boolean,
-    val queueLabel: String
+    val queueLabel: String,
+    val autoSave: Boolean = false
 )
 
 class PlayerActions(
@@ -116,27 +117,29 @@ fun AudioPlayerScreen(
                 Spacer(Modifier.size(48.dp))
             }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(8.dp))
 
-            // الغلاف: يتنفس ويتوهج بقدر علوّ الصوت
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(310.dp)) {
+            // الغلاف: يأخذ المساحة الباقية فقط، فيصغر على الشاشات القصيرة أو مع تكبير الخط
+            // ولا تُدفع أزرار المشغّل خارج الشاشة. يتنفس ويتوهج بقدر علوّ الصوت.
+            BoxWithConstraints(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).fillMaxWidth()) {
+                val side = minOf(maxWidth, maxHeight, 330.dp)
+                val art = side * 0.8f
                 Box(
-                    Modifier.size(310.dp).scale(0.86f + glow * 0.16f).clip(CircleShape)
+                    Modifier.size(side).scale(0.86f + glow * 0.16f).clip(CircleShape)
                         .background(Brush.radialGradient(listOf(AntiqueGold.copy(alpha = 0.05f + glow * 0.55f), RoyalBlue.copy(alpha = 0.25f * glow), Color.Transparent)))
                 )
                 Image(
                     painter = painterResource(np.artwork),
                     contentDescription = np.seriesTitle,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(250.dp).scale(1f + glow * 0.04f)
+                    modifier = Modifier.size(art).scale(1f + glow * 0.04f)
                         .border(BorderStroke(2.dp, AntiqueGold.copy(alpha = 0.15f + glow * 0.85f)), RoundedCornerShape(22.dp))
                         .clip(RoundedCornerShape(22.dp))
                 )
             }
 
-            Spacer(Modifier.height(10.dp))
-            SpectrumBars(bands = bands, active = live, modifier = Modifier.fillMaxWidth().height(70.dp))
-            Spacer(Modifier.height(14.dp))
+            SpectrumBars(bands = bands, active = live, modifier = Modifier.fillMaxWidth().height(56.dp))
+            Spacer(Modifier.height(8.dp))
 
             Text(np.title, color = TextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -144,7 +147,7 @@ fun AudioPlayerScreen(
             Text(np.author, color = InfoText, fontSize = 15.sp)
             Text(state.queueLabel, color = InfoText.copy(alpha = 0.8f), fontSize = 12.sp)
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(6.dp))
             val dur = state.durationMs.coerceAtLeast(1L)
             Slider(
                 value = dragging ?: (state.positionMs.toFloat() / dur).coerceIn(0f, 1f),
@@ -184,10 +187,10 @@ fun AudioPlayerScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 PlayerChip(label = "${trimSpeed(state.speed)}×", icon = Icons.Default.Speed, on = state.speed != 1f, onClick = actions.onSpeed, modifier = Modifier.weight(1f))
-                PlayerChip(label = "تخطي الصمت", icon = Icons.Default.GraphicEq, on = state.skipSilence, onClick = actions.onSkipSilence, modifier = Modifier.weight(1.3f))
+                PlayerChip(label = "تخطي الصمت", icon = Icons.Default.GraphicEq, on = state.skipSilence, onClick = actions.onSkipSilence, modifier = Modifier.weight(1f))
                 PlayerChip(
                     label = if (state.sleepRemainingMs > 0) "${(state.sleepRemainingMs / 60_000) + 1} د" else "مؤقت",
                     icon = Icons.Default.Bedtime, on = state.sleepRemainingMs > 0, onClick = actions.onSleep, modifier = Modifier.weight(1f)
@@ -200,16 +203,20 @@ fun AudioPlayerScreen(
                         else -> "حفظ"
                     },
                     icon = if (state.isDownloaded) Icons.Default.DownloadDone else Icons.Default.Download,
-                    on = state.isDownloaded, onClick = actions.onDownload, modifier = Modifier.weight(1.2f)
+                    on = state.isDownloaded, onClick = actions.onDownload, modifier = Modifier.weight(1f)
                 )
             }
 
-            Spacer(Modifier.weight(1f))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
                 Icon(if (state.playingOffline) Icons.Default.OfflinePin else Icons.Default.Wifi, null, tint = InfoText, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    if (state.playingOffline) "يُشغَّل من الجهاز — دون إنترنت" else "يُشغَّل عبر الإنترنت، ويُحفظ تلقائيًا",
+                    when {
+                        state.playingOffline -> "يُشغَّل من الجهاز — دون إنترنت"
+                        state.autoSave -> "يُشغَّل عبر الإنترنت، ويُحفظ تلقائيًا"
+                        else -> "يُشغَّل عبر الإنترنت • اضغط «حفظ» للاستماع دونه"
+                    },
                     color = InfoText, fontSize = 12.sp
                 )
             }
@@ -225,12 +232,13 @@ private fun PlayerChip(label: String, icon: androidx.compose.ui.graphics.vector.
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         color = if (on) RoyalBlue else ChipColor,
-        modifier = modifier.height(44.dp)
+        modifier = modifier.heightIn(min = 52.dp)
     ) {
-        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            Icon(icon, null, tint = if (on) GoldOnBlue else AntiqueGold, modifier = Modifier.size(17.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(label, color = if (on) Color.White else InfoText, fontSize = 13.sp, maxLines = 1)
+        // الأيقونة فوق الكلمة: تتسع الكلمة كاملة حتى مع تكبير الخط في الهاتف
+        Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(icon, null, tint = if (on) GoldOnBlue else AntiqueGold, modifier = Modifier.size(18.dp))
+            Text(label, color = if (on) Color.White else InfoText, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, softWrap = false,
+                overflow = TextOverflow.Clip, textAlign = TextAlign.Center)
         }
     }
 }

@@ -84,7 +84,8 @@ class MainActivity : ComponentActivity() {
             playingOffline = p.currentMediaItem?.localConfiguration?.uri?.scheme == "file",
             hasPrevious = p.hasPreviousMediaItem(),
             hasNext = p.hasNextMediaItem(),
-            queueLabel = if (count > 1) "الحلقة ${p.currentMediaItemIndex + 1} من $count في ترتيب الاستماع" else ""
+            queueLabel = if (count > 1) "الحلقة ${p.currentMediaItemIndex + 1} من $count في ترتيب الاستماع" else "",
+            autoSave = DownloadSettings.autoDownload.value
         )
     }
 
@@ -146,7 +147,9 @@ class MainActivity : ComponentActivity() {
                                 onDownload = ::toggleDownload,
                                 onOpenBook = { openBook(it.id, it.title, it.url) },
                                 onOpenVideo = { openVideo(it.id, it.title, it.url) },
-                                onOpenLink = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
+                                onOpenLink = { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) },
+                                onDownloadAll = ::downloadAll,
+                                onRemoveAll = { ids -> lifecycleScope.launch(Dispatchers.IO) { ids.forEach { OfflineStore.delete(applicationContext, it) } } }
                             ),
                             downloadsTab = {
                                 val refs = remember { OfflineStore.refs(applicationContext) }
@@ -270,6 +273,21 @@ class MainActivity : ComponentActivity() {
         }
         mc.play()
         showPlayer.value = true
+    }
+
+    /** «تحميل الكل»: يضيف حلقات السلسلة إلى قائمة الحفظ في الخلفية (إشعار واحد بدل إشعار لكل حلقة). */
+    private fun downloadAll(ids: List<String>) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val added = ids.count { OfflineStore.enqueue(applicationContext, it, showNotification = false) }
+            withContext(Dispatchers.Main) {
+                val msg = when {
+                    added == 0 -> "لا جديد للحفظ"
+                    DownloadSettings.wifiOnly.value -> "أُضيف $added إلى قائمة الحفظ، ويبدأ التحميل عند الاتصال بـ Wi-Fi"
+                    else -> "أُضيف $added إلى قائمة الحفظ"
+                }
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun toggleDownload(id: String) {

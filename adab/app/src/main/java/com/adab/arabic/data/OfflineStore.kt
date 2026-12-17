@@ -41,8 +41,8 @@ data class OfflineEntry(val ref: ItemRef, val file: File) {
 /** إعدادات التحميل التلقائي. */
 object DownloadSettings {
     private const val PREFS = "adab_settings"
-    private val _autoDownload = MutableStateFlow(true)
-    private val _prefetchNext = MutableStateFlow(true)
+    private val _autoDownload = MutableStateFlow(false)
+    private val _prefetchNext = MutableStateFlow(false)
     private val _wifiOnly = MutableStateFlow(true)
     val autoDownload: StateFlow<Boolean> = _autoDownload.asStateFlow()
     val prefetchNext: StateFlow<Boolean> = _prefetchNext.asStateFlow()
@@ -52,8 +52,8 @@ object DownloadSettings {
     fun load(context: Context) {
         if (loaded) return
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        _autoDownload.value = p.getBoolean("auto_download", true)
-        _prefetchNext.value = p.getBoolean("prefetch_next", true)
+        _autoDownload.value = p.getBoolean("auto_download", false)
+        _prefetchNext.value = p.getBoolean("prefetch_next", false)
         _wifiOnly.value = p.getBoolean("wifi_only", true)
         loaded = true
     }

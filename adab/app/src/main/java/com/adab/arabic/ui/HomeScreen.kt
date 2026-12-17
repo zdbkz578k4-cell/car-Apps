@@ -31,7 +31,10 @@ class HomeActions(
     val onDownload: (String) -> Unit = {},
     val onOpenBook: (BookItem) -> Unit = {},
     val onOpenVideo: (VideoItem) -> Unit = {},
-    val onOpenLink: (String) -> Unit = {}
+    val onOpenLink: (String) -> Unit = {},
+    /** حفظ سلسلة كاملة، أو إيقاف/حذف ما حُفظ منها (بعد تأكيد المستخدم). */
+    val onDownloadAll: (List<String>) -> Unit = {},
+    val onRemoveAll: (List<String>) -> Unit = {}
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,13 +47,14 @@ fun AdabHomeScreen(
     progress: Map<String, Float>,
     actions: HomeActions,
     downloadsTab: @Composable () -> Unit,
-    initialTab: Int = 0
+    initialTab: Int = 0,
+    initialAudioSeries: String = "all"
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(initialTab) }
     var selectedBookSeries by rememberSaveable { mutableStateOf("all") }
     var searchQuery by remember { mutableStateOf("") }
     var selectedVideoSeries by rememberSaveable { mutableStateOf("all") }
-    var selectedAudioSeries by rememberSaveable { mutableStateOf("all") }
+    var selectedAudioSeries by rememberSaveable { mutableStateOf(initialAudioSeries) }
     var selectedHistorySection by rememberSaveable { mutableStateOf("audio") }
     var selectedHistorySeries by rememberSaveable { mutableStateOf("all") }
 
@@ -167,6 +171,7 @@ fun AdabHomeScreen(
                                     (searchQuery.isBlank() || v.title.contains(searchQuery, true) || v.seriesTitle.contains(searchQuery, true))
                             }
                         }
+                        if (selectedVideoSeries != "all") BulkDownloadBar(filtered.map { it.id to it.sizeBytes }, downloaded, progress, Units.VIDEO, actions)
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(filtered, key = { it.id }) { item ->
                                 MediaCard(
@@ -194,6 +199,7 @@ fun AdabHomeScreen(
                                 (searchQuery.isBlank() || a.title.contains(searchQuery, true) || a.seriesTitle.contains(searchQuery, true))
                         }
                     }
+                    if (selectedAudioSeries != "all") BulkDownloadBar(filtered.map { it.id to it.sizeBytes }, downloaded, progress, Units.EPISODE, actions)
                     AudioList(filtered, nowPlaying?.id, downloaded, actions) { dl(it) }
                 }
                 2 -> {
@@ -218,6 +224,7 @@ fun AdabHomeScreen(
                                 (searchQuery.isBlank() || b.title.contains(searchQuery, true))
                         }
                     }
+                    if (selectedBookSeries != "all") BulkDownloadBar(filtered.map { it.id to it.sizeBytes }, downloaded, progress, Units.VOLUME, actions)
                     BookList(filtered, downloaded, actions) { dl(it) }
                 }
                 3 -> {
@@ -247,6 +254,7 @@ fun AdabHomeScreen(
                                         (searchQuery.isBlank() || a.title.contains(searchQuery, true) || a.seriesTitle.contains(searchQuery, true))
                                 }
                             }
+                            if (selectedHistorySeries != "all") BulkDownloadBar(filtered.map { it.id to it.sizeBytes }, downloaded, progress, Units.EPISODE, actions)
                             AudioList(filtered, nowPlaying?.id, downloaded, actions) { dl(it) }
                         }
                         "books" -> {
@@ -263,6 +271,7 @@ fun AdabHomeScreen(
                                         (searchQuery.isBlank() || b.title.contains(searchQuery, true) || b.author.contains(searchQuery, true))
                                 }
                             }
+                            if (selectedHistorySeries != "all") BulkDownloadBar(filtered.map { it.id to it.sizeBytes }, downloaded, progress, Units.VOLUME, actions)
                             BookList(filtered, downloaded, actions) { dl(it) }
                         }
                         else -> {

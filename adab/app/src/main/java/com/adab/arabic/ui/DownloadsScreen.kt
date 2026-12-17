@@ -59,7 +59,7 @@ fun DownloadsScreen(
         item {
             Surface(color = CardSurface, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
-                    SettingRow(Icons.Default.Download, "حفظ تلقائي لما تسمعه أو تشاهده أو تقرؤه", settings.autoDownload, onAutoDownload)
+                    SettingRow(Icons.Default.Download, "احفظ تلقائيًا ما أستمع إليه أو أشاهده أو أقرؤه", settings.autoDownload, onAutoDownload)
                     SettingRow(Icons.Default.QueueMusic, "تجهيز الحلقتين التاليتين مسبقًا", settings.prefetchNext, onPrefetch)
                     SettingRow(Icons.Default.Wifi, "عبر Wi-Fi فقط (المرئيات دائمًا)", settings.wifiOnly, onWifiOnly)
                     Spacer(Modifier.height(10.dp))
