@@ -21,10 +21,13 @@ object CatalogRepository {
         }
     }
 
-    /** «قول على قول» للكرمي: البرنامج والمختارات الإذاعية في سلسلة واحدة. */
+    /** «قول على قول»: البرنامج والمختارات الإذاعية و«متعة الحديث» في قائمة واحدة. */
     const val QAWL_SERIES_ID = "qawl_ala_qawl"
     private const val QAWL_SERIES_TITLE = "قول على قول – حسن سعيد الكرمي"
-    private val QAWL_MERGED = setOf("qawl_ala_qawl", "qawl_ala_qawl_extra")
+    private val QAWL_MERGED = setOf("qawl_ala_qawl", "qawl_ala_qawl_extra", "qawl_mutaat_alhadith")
+
+    /** عناوين المجلدات القديمة للسلاسل المدموجة، لنقل ما حُفظ منها سابقًا. */
+    val QAWL_OLD_FOLDERS = listOf("متعة الحديث – قول على قول", "قول على قول – مختارات إذاعية")
 
     private val firstNumber = Regex("\\d+")
 
@@ -53,7 +56,7 @@ object CatalogRepository {
 
     internal fun normalize(c: AdabCatalog): AdabCatalog {
         // ترتيب الاستماع = ترتيب الفهرس الأصلي: المرقّمة تصاعديًا (1 ثم 2…)، والبودكاست بترتيب عرضه.
-        // قول على قول: البرنامج كاملًا ثم المختارات الإذاعية.
+        // قول على قول: البرنامج كاملًا ثم المختارات الإذاعية ثم متعة الحديث.
         val queues = LinkedHashMap<String, MutableList<String>>()
         c.audios.forEach { a ->
             val sid = if (a.seriesId in QAWL_MERGED) QAWL_SERIES_ID else a.seriesId
@@ -61,7 +64,7 @@ object CatalogRepository {
         }
         playQueues = queues
 
-        // كل سلسلة تُرتب وحدها أولًا، ثم تُضم سلسلتا قول على قول (البرنامج ثم المختارات)
+        // كل سلسلة تُرتب وحدها أولًا، ثم تُضم سلاسل قول على قول الثلاث في قائمة واحدة
         val audios = descending(c.audios, { it.seriesId }, { it.title }).map {
             if (it.seriesId in QAWL_MERGED) it.copy(seriesId = QAWL_SERIES_ID, seriesTitle = QAWL_SERIES_TITLE) else it
         }

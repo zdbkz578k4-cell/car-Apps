@@ -152,10 +152,31 @@ object OfflineStore {
             if (initialized) return
             DownloadSettings.load(context)
             migrateOldFiles(context)
+            migrateMergedSeries(context)
             _downloaded.value = refs(context).keys.filter { isDownloaded(context, it) }.toSet()
             initialized = true
         }
         reconcile(context)
+    }
+
+    /** ينقل ما حُفظ من سلاسل «قول على قول» المدموجة إلى مجلد القائمة الواحدة. */
+    private fun migrateMergedSeries(context: Context) {
+        val audios = File(rootDir(context), SECTION_AUDIO)
+        val byName = refs(context).values.filter { it.seriesId == CatalogRepository.QAWL_SERIES_ID }
+            .associateBy { fileFor(context, it).name }
+        CatalogRepository.QAWL_OLD_FOLDERS.forEach { title ->
+            val dir = File(audios, safe(title))
+            if (!dir.isDirectory) return@forEach
+            dir.listFiles()?.forEach { old ->
+                val ref = byName[old.name]
+                if (ref != null && !old.name.endsWith(".part")) {
+                    val target = fileFor(context, ref)
+                    target.parentFile?.mkdirs()
+                    if (!target.exists() && !old.renameTo(target)) runCatching { old.copyTo(target); old.delete() }
+                }
+            }
+            if (dir.listFiles().isNullOrEmpty()) dir.delete()
+        }
     }
 
     /** ينقل ملفات الإصدارات السابقة (offline_audio, offline_books) إلى أقسامها. */
