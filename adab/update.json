@@ -1,7 +1,7 @@
 {
-  "versionCode": 11,
-  "versionName": "1.9.0",
-  "apkUrl": "https://github.com/zdbkz578k4-cell/car-Apps/releases/download/adab-v1.9.0/Adab-1.9.0.apk",
-  "sha256": "69451b927e60fcc48ae67f97cd74532986eca1b58c0264871d9a702c54713f00",
-  "notes": "• التحديثات صارت تصل تلقائيًا من داخل التطبيق.\n• وضع نهاري وليلي تلقائي يتبع الهاتف، وخط النسخ لكل النصوص.\n• توقيع موحّد لكل التحديثات القادمة."
+  "versionCode": 12,
+  "versionName": "1.9.1",
+  "apkUrl": "https://github.com/zdbkz578k4-cell/car-Apps/releases/download/adab-v1.9.1/Adab-1.9.1.apk",
+  "sha256": "78367824fdde97aba9dd48f4cdc8580932c2c19057e881a9ec494eb1f73b2243",
+  "notes": "• «قول على قول» صارت قائمة واحدة تضم 100 حلقة: البرنامج والمختارات الإذاعية و«متعة الحديث».\n• ما حفظته سابقًا من هذه الحلقات يُنقل تلقائيًا إلى القائمة الموحّدة."
 }
