@@ -17,7 +17,9 @@ import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import com.adab.arabic.R
 import com.adab.arabic.data.AudioItem
 import com.adab.arabic.data.CatalogRepository
@@ -46,6 +48,19 @@ class AdabMediaLibraryService : MediaLibraryService() {
     private var activeTrackId: String? = null
     private var activeTrackPosMs: Long = 0L
     private var lastRestoredMediaId: String? = null
+    private var sleepJob: Job? = null
+
+    private fun setSleep(minutes: Int) {
+        sleepJob?.cancel()
+        sleepJob = null
+        player.pauseAtEndOfMediaItems = minutes == 0
+        if (minutes > 0) {
+            sleepJob = serviceScope.launch {
+                delay(minutes * 60_000L)
+                player.pause()
+            }
+        }
+    }
 
     /** طلبات Android Auto تُجهَّز في خيط خلفي حتى لا تتجمد الواجهة أو يتأخر الرد على السيارة. */
     private val libraryExecutor = Executors.newSingleThreadExecutor { r -> Thread(r, "adab-library").apply { isDaemon = true } }
@@ -57,6 +72,9 @@ class AdabMediaLibraryService : MediaLibraryService() {
         const val TAB_HERITAGE = "tab_heritage"
         const val TAB_HISTORY = "tab_history"
         const val TAB_DOWNLOADED = "tab_downloaded"
+        /** مؤقت النوم: arg "minutes" (> 0 دقائق، 0 = نهاية الحلقة الحالية، -1 = إلغاء). */
+        const val CMD_SLEEP = "adab.sleep"
+        const val ARG_MINUTES = "minutes"
         private const val CONTENT_STYLE_SUPPORTED = "android.media.browse.CONTENT_STYLE_SUPPORTED"
     }
 
@@ -107,8 +125,13 @@ class AdabMediaLibraryService : MediaLibraryService() {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 val previousId = activeTrackId
                 val previousPos = activeTrackPosMs
-                if (previousId != null && previousId != mediaItem?.mediaId && previousPos >= 2_000L) {
-                    saveTrackPosition(previousId, previousPos)
+                if (previousId != null && previousId != mediaItem?.mediaId) {
+                    if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+                        // انتهت الحلقة السابقة حتى آخرها
+                        CatalogRepository.markHeard(this@AdabMediaLibraryService, previousId)
+                    } else if (previousPos >= 2_000L) {
+                        saveTrackPosition(previousId, previousPos)
+                    }
                 }
 
                 val newId = mediaItem?.mediaId
@@ -141,6 +164,17 @@ class AdabMediaLibraryService : MediaLibraryService() {
                 }
             }
 
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
+                    // توقف مؤقت النوم عند نهاية الحلقة: تُحسب مسموعة ويُستأنف من الحلقة التالية
+                    player.pauseAtEndOfMediaItems = false
+                    val id = player.currentMediaItem?.mediaId
+                    if (!id.isNullOrBlank()) CatalogRepository.markHeard(this@AdabMediaLibraryService, id)
+                    activeTrackPosMs = 0L
+                    if (player.hasNextMediaItem()) player.seekToNextMediaItem()
+                }
+            }
+
             override fun onPlaybackStateChanged(playbackState: Int) {
                 val id = player.currentMediaItem?.mediaId ?: activeTrackId
                 when (playbackState) {
@@ -148,6 +182,7 @@ class AdabMediaLibraryService : MediaLibraryService() {
                         stopPeriodicPositionSaver()
                         activeTrackPosMs = 0L
                         saveTrackPosition(id, 0L, forceZero = true)
+                        if (!id.isNullOrBlank()) CatalogRepository.markHeard(this@AdabMediaLibraryService, id)
                     }
                     Player.STATE_READY -> {
                         if (!id.isNullOrBlank() && id != lastRestoredMediaId) {
@@ -174,6 +209,7 @@ class AdabMediaLibraryService : MediaLibraryService() {
 
     override fun onDestroy() {
         stopPeriodicPositionSaver()
+        sleepJob?.cancel()
         val id = player.currentMediaItem?.mediaId ?: activeTrackId
         val pos = player.currentPosition.coerceAtLeast(activeTrackPosMs)
         saveTrackPosition(id, pos)
@@ -282,6 +318,31 @@ class AdabMediaLibraryService : MediaLibraryService() {
         Futures.submit(java.util.concurrent.Callable { block() }, libraryExecutor)
 
     private inner class LibraryCallback : MediaLibrarySession.Callback {
+
+        override fun onConnect(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo
+        ): MediaSession.ConnectionResult {
+            val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+                .add(SessionCommand(CMD_SLEEP, Bundle.EMPTY))
+                .build()
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailableSessionCommands(commands)
+                .build()
+        }
+
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle
+        ): ListenableFuture<SessionResult> {
+            if (customCommand.customAction == CMD_SLEEP) {
+                setSleep(args.getInt(ARG_MINUTES, -1))
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
+            return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+        }
 
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,

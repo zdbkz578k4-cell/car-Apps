@@ -292,6 +292,22 @@ object CatalogRepository {
             .getSharedPreferences("adab_progress", Context.MODE_PRIVATE)
             .getLong(key, 0L)
 
+    private const val KEY_HEARD = "heard_ids"
+
+    /** الحلقات التي سُمعت حتى آخرها (تظهر باهتة بعلامة ✓ في فهرس السلسلة). */
+    fun getHeardIds(context: Context): Set<String> =
+        context.applicationContext
+            .getSharedPreferences("adab_progress", Context.MODE_PRIVATE)
+            .getStringSet(KEY_HEARD, emptySet())?.toSet() ?: emptySet()
+
+    @Synchronized
+    fun markHeard(context: Context, id: String) {
+        val prefs = context.applicationContext.getSharedPreferences("adab_progress", Context.MODE_PRIVATE)
+        val current = prefs.getStringSet(KEY_HEARD, emptySet()) ?: emptySet()
+        if (id in current) return
+        prefs.edit().putStringSet(KEY_HEARD, current + id).putLong("audio_$id", 0L).apply()
+    }
+
     fun saveLastAudioId(context: Context, id: String) {
         context.applicationContext
             .getSharedPreferences("adab_progress", Context.MODE_PRIVATE)

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Adab" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">#000000</item>
-        <item name="android:navigationBarColor">#000000</item>
-        <item name="android:windowBackground">#000000</item>
+    <style name="Theme.Adab" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F3EBD7</item>
+        <item name="android:navigationBarColor">#F3EBD7</item>
+        <item name="android:windowBackground">#F3EBD7</item>
     </style>
 </resources>
