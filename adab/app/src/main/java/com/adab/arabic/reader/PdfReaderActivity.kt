@@ -6,22 +6,19 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
-import com.adab.arabic.ui.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -29,131 +26,129 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.adab.arabic.data.CatalogRepository
-import com.adab.arabic.data.OfflineStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
 
-
-/** يبقي ملف PDF مفتوحًا طوال القراءة بدل فتحه مع كل صفحة. */
-private class PdfDocument(file: File) : AutoCloseable {
-    private val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-    private val renderer = try {
-        PdfRenderer(pfd)
-    } catch (e: Exception) {
-        pfd.close(); throw e
-    }
-    private val lock = Mutex()
-    val pageCount: Int get() = renderer.pageCount
-
-    suspend fun render(index: Int, maxWidth: Int): Bitmap = lock.withLock {
-        renderer.openPage(index).use { page ->
-            // حد أعلى للعرض حتى لا تنفد الذاكرة مع الصفحات الكبيرة
-            val scale = (maxWidth.toFloat() / page.width).coerceIn(0.5f, 2f)
-            val w = (page.width * scale).toInt().coerceAtLeast(1)
-            val h = (page.height * scale).toInt().coerceAtLeast(1)
-            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { bmp ->
-                bmp.eraseColor(android.graphics.Color.WHITE)
-                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-            }
-        }
-    }
-
-    override fun close() {
-        // يُغلق بعد انتهاء أي رسم جارٍ، لا في منتصفه
-        CoroutineScope(Dispatchers.IO).launch {
-            lock.withLock {
-                runCatching { renderer.close() }
-                runCatching { pfd.close() }
-            }
-        }
-    }
-}
+private const val MAX_RENDER_WIDTH_PX = 1600
 
 class PdfReaderActivity : ComponentActivity() {
-    private var document: PdfDocument? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bookId = intent.getStringExtra("id") ?: ""
         val title = intent.getStringExtra("title") ?: "عارض الكتب"
         val url = intent.getStringExtra("url") ?: ""
-        val maxWidth = resources.displayMetrics.widthPixels.coerceIn(720, 1600)
 
-        enableEdgeToEdge()
-        setContent { AdabTheme {
+        setContent {
+            var retryTrigger by remember { mutableIntStateOf(0) }
             var loading by remember { mutableStateOf(true) }
-            var progress by remember { mutableFloatStateOf(0f) }
+            var downloadProgress by remember { mutableFloatStateOf(-1f) }
             var errorMsg by remember { mutableStateOf<String?>(null) }
-            var retryKey by remember { mutableIntStateOf(0) }
             var pageCount by remember { mutableIntStateOf(0) }
             var currentPage by remember {
-                mutableIntStateOf(CatalogRepository.getPosition(this, "book_$bookId").toInt())
+                mutableIntStateOf(CatalogRepository.getPosition(this, "book_$bookId").toInt().coerceAtLeast(0))
             }
             var sliderPage by remember { mutableFloatStateOf(currentPage.toFloat()) }
             var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-            val systemDark = isSystemInDarkTheme()
-            var themeMode by remember { mutableIntStateOf(if (systemDark) 0 else 2) }
+            var themeMode by remember { mutableIntStateOf(0) }
             var scale by remember { mutableFloatStateOf(1f) }
-            var pan by remember { mutableStateOf(Offset.Zero) }
-            // الكتاب يُحفظ في قسمه (الكتب أو التاريخ - كتب) ثم سلسلته
-            val pdfFile = remember {
-                OfflineStore.fileFor(this, bookId) ?: java.io.File(filesDir, "book_$bookId.pdf")
-            }
+            var offsetX by remember { mutableFloatStateOf(0f) }
+            var offsetY by remember { mutableFloatStateOf(0f) }
 
-            LaunchedEffect(bookId, retryKey) {
-                loading = true
-                errorMsg = null
-                try {
-                    val doc = withContext(Dispatchers.IO) {
-                        OfflineStore.init(applicationContext)
-                        if (!OfflineStore.isDownloaded(applicationContext, bookId)) {
-                            // إن كان قيد الحفظ في الخلفية يُلغى ويُحمَّل هنا مباشرة للقراءة
-                            OfflineStore.delete(applicationContext, bookId)
-                            pdfFile.parentFile?.mkdirs()
-                            CatalogRepository.download(url, pdfFile) { p -> progress = p }
-                            OfflineStore.markDownloaded(bookId)
-                        }
-                        try {
-                            PdfDocument(pdfFile)
-                        } catch (e: Exception) {
-                            // ملف تالف من نسخة سابقة: يُحذف ليُعاد تحميله
-                            OfflineStore.delete(applicationContext, bookId)
-                            throw e
+            val pdfFile = remember { CatalogRepository.offlineBookFile(this, bookId) }
+            val renderMutex = remember { Mutex() }
+            var pfdHolder by remember { mutableStateOf<ParcelFileDescriptor?>(null) }
+            var rendererHolder by remember { mutableStateOf<PdfRenderer?>(null) }
+
+            fun closeRendererSafely(deleteFile: Boolean = false) {
+                val r = rendererHolder
+                val p = pfdHolder
+                rendererHolder = null
+                pfdHolder = null
+                CoroutineScope(Dispatchers.IO).launch {
+                    renderMutex.withLock {
+                        runCatching { r?.close() }
+                        runCatching { p?.close() }
+                        if (deleteFile) {
+                            CatalogRepository.deleteOfflineBook(this@PdfReaderActivity, bookId)
                         }
                     }
-                    document?.close()
-                    document = doc
-                    pageCount = doc.pageCount
-                    currentPage = currentPage.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
-                    sliderPage = currentPage.toFloat()
+                }
+            }
+
+            DisposableEffect(Unit) {
+                onDispose { closeRendererSafely(deleteFile = false) }
+            }
+
+            LaunchedEffect(bookId, retryTrigger) {
+                loading = true
+                errorMsg = null
+                downloadProgress = -1f
+                try {
+                    if (!pdfFile.exists() || pdfFile.length() == 0L) {
+                        CatalogRepository.downloadFileAtomically(
+                            urlStr = url,
+                            targetFile = pdfFile,
+                            expectedKind = CatalogRepository.DownloadKind.PDF
+                        ) { dl, total ->
+                            if (total > 0L) downloadProgress = (dl.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                        }
+                    }
+                    withContext(Dispatchers.IO) {
+                        renderMutex.withLock {
+                            runCatching { rendererHolder?.close() }
+                            runCatching { pfdHolder?.close() }
+                            val pfd = ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                            val renderer = PdfRenderer(pfd)
+                            pfdHolder = pfd
+                            rendererHolder = renderer
+                            pageCount = renderer.pageCount
+                        }
+                    }
+                    loading = false
                 } catch (e: Exception) {
-                    errorMsg = "تعذّر فتح الكتاب. تحقق من الاتصال ثم أعد المحاولة.\n(${e.localizedMessage ?: e.javaClass.simpleName})"
-                } finally {
+                    if (pdfFile.exists() && rendererHolder == null) {
+                        runCatching { pdfFile.delete() }
+                    }
+                    errorMsg = "تعذّر فتح الكتاب: ${e.localizedMessage ?: "خطأ غير متوقع"}"
                     loading = false
                 }
             }
 
-            LaunchedEffect(pageCount, currentPage) {
-                val doc = document ?: return@LaunchedEffect
-                if (pageCount == 0) return@LaunchedEffect
-                try {
-                    val bmp = withContext(Dispatchers.Default) { doc.render(currentPage, maxWidth) }
-                    bitmap = bmp
+            LaunchedEffect(loading, currentPage, rendererHolder) {
+                val renderer = rendererHolder ?: return@LaunchedEffect
+                if (!loading && errorMsg == null && pageCount > 0) {
                     scale = 1f
-                    pan = Offset.Zero
-                    CatalogRepository.savePosition(this@PdfReaderActivity, "book_$bookId", currentPage.toLong())
-                } catch (e: Exception) {
-                    errorMsg = "تعذّر عرض الصفحة ${currentPage + 1}"
+                    offsetX = 0f
+                    offsetY = 0f
+                    val safePage = currentPage.coerceIn(0, pageCount - 1)
+                    if (safePage != currentPage) currentPage = safePage
+                    sliderPage = safePage.toFloat()
+
+                    val rendered = withContext(Dispatchers.IO) {
+                        renderMutex.withLock {
+                            if (rendererHolder !== renderer) return@withLock null
+                            CatalogRepository.savePosition(this@PdfReaderActivity, "book_$bookId", safePage.toLong())
+                            renderer.openPage(safePage).use { page ->
+                                val rawW = page.width.coerceAtLeast(1)
+                                val rawH = page.height.coerceAtLeast(1)
+                                val targetW = minOf(rawW * 2, MAX_RENDER_WIDTH_PX)
+                                val targetH = ((targetW.toLong() * rawH) / rawW).toInt().coerceAtLeast(1)
+                                val bmp = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.RGB_565)
+                                bmp.eraseColor(android.graphics.Color.WHITE)
+                                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                bmp
+                            }
+                        }
+                    }
+                    if (rendered != null) bitmap = rendered
                 }
             }
 
@@ -174,62 +169,79 @@ class PdfReaderActivity : ComponentActivity() {
                 else -> null
             }
 
-            fun goTo(p: Int) {
-                val target = p.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
-                currentPage = target
-                sliderPage = target.toFloat()
-            }
-
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                Column(modifier = Modifier.fillMaxSize().background(bgColor).systemBarsPadding()) {
+                Column(modifier = Modifier.fillMaxSize().background(bgColor)) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(NavSurface).padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFF101010)).padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = { finish() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", tint = AntiqueGold)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", tint = Color(0xFFD4AF37))
                         }
-                        Text(title, color = TextMain, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        if (pdfFile.exists() && !loading) {
+                            IconButton(onClick = {
+                                closeRendererSafely(deleteFile = true)
+                                finish()
+                            }) {
+                                Icon(Icons.Default.DeleteOutline, contentDescription = "حذف النسخة المحمّلة", tint = Color(0xFFFF8A80))
+                            }
+                        }
                         TextButton(onClick = { themeMode = (themeMode + 1) % 3 }) {
-                            Text(when (themeMode) { 0 -> "ليلي"; 1 -> "سيبيا"; else -> "نهاري" }, color = AntiqueGold)
+                            Text(when (themeMode) { 0 -> "ليلي"; 1 -> "سيبيا"; else -> "نهاري" }, color = Color(0xFFD4AF37))
                         }
                     }
 
                     Box(
                         modifier = Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) {
-                            detectTransformGestures { _, panChange, zoom, _ ->
-                                scale = (scale * zoom).coerceIn(1f, 4f)
-                                pan = if (scale > 1f) pan + panChange else Offset.Zero
+                            detectTransformGestures { _, pan, zoom, _ ->
+                                val newScale = (scale * zoom).coerceIn(1f, 3.5f)
+                                scale = newScale
+                                if (newScale > 1f) {
+                                    offsetX += pan.x
+                                    offsetY += pan.y
+                                } else {
+                                    offsetX = 0f
+                                    offsetY = 0f
+                                }
                             }
                         },
                         contentAlignment = Alignment.Center
                     ) {
                         when {
                             loading -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                CircularProgressIndicator(color = AntiqueGold)
-                                if (progress > 0f) {
-                                    Spacer(Modifier.height(12.dp))
-                                    Text("جارٍ تحميل الكتاب ${(progress * 100).toInt()}٪", color = AntiqueGold)
+                                if (downloadProgress >= 0f) {
+                                    CircularProgressIndicator(progress = { downloadProgress }, color = Color(0xFFD4AF37))
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("جاري تحميل الكتاب... ${(downloadProgress * 100).toInt()}%", color = Color(0xFFD4AF37))
+                                } else {
+                                    CircularProgressIndicator(color = Color(0xFFD4AF37))
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("جاري تجهيز الكتاب...", color = Color(0xFFD4AF37))
                                 }
                             }
                             errorMsg != null -> Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.padding(24.dp)
                             ) {
-                                Text(errorMsg!!, color = DangerText, textAlign = TextAlign.Center)
-                                Spacer(Modifier.height(16.dp))
+                                Text(errorMsg!!, color = Color(0xFFFF6B6B))
+                                Spacer(Modifier.height(12.dp))
                                 Button(
-                                    onClick = { progress = 0f; retryKey++ },
-                                    colors = ButtonDefaults.buttonColors(containerColor = AntiqueGold, contentColor = MaterialTheme.colorScheme.onPrimary)
-                                ) { Text("إعادة المحاولة") }
+                                    onClick = { retryTrigger++ },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD4AF37))
+                                ) {
+                                    Text("إعادة المحاولة", color = Color.Black)
+                                }
                             }
                             bitmap != null -> Image(
                                 bitmap = bitmap!!.asImageBitmap(),
                                 contentDescription = "صفحة ${currentPage + 1}",
                                 colorFilter = colorFilter,
                                 modifier = Modifier.fillMaxSize().graphicsLayer(
-                                    scaleX = scale, scaleY = scale,
-                                    translationX = pan.x, translationY = pan.y
+                                    scaleX = scale,
+                                    scaleY = scale,
+                                    translationX = offsetX,
+                                    translationY = offsetY
                                 )
                             )
                         }
@@ -237,37 +249,35 @@ class PdfReaderActivity : ComponentActivity() {
 
                     if (pageCount > 0) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().background(NavSurface).padding(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth().background(Color(0xFF101010)).padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // الكتاب العربي: الصفحة التالية إلى اليسار
-                            IconButton(onClick = { goTo(currentPage - 1) }, enabled = currentPage > 0) {
-                                Icon(Icons.Default.ChevronRight, contentDescription = "الصفحة السابقة", tint = AntiqueGold)
+                            IconButton(
+                                onClick = { if (currentPage > 0) currentPage-- },
+                                enabled = currentPage > 0
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "السابقة", tint = Color(0xFFD4AF37))
                             }
-                            Text("${sliderPage.toInt() + 1} / $pageCount", color = AntiqueGold)
+                            Text("${sliderPage.toInt() + 1} / $pageCount", color = Color(0xFFD4AF37))
                             Spacer(Modifier.width(8.dp))
                             Slider(
                                 value = sliderPage,
                                 onValueChange = { sliderPage = it },
-                                // تُرسم الصفحة عند رفع الإصبع فقط، لا مع كل حركة
-                                onValueChangeFinished = { goTo(sliderPage.toInt()) },
+                                onValueChangeFinished = { currentPage = sliderPage.toInt().coerceIn(0, pageCount - 1) },
                                 valueRange = 0f..(pageCount - 1).coerceAtLeast(1).toFloat(),
                                 modifier = Modifier.weight(1f),
-                                colors = SliderDefaults.colors(thumbColor = AntiqueGold, activeTrackColor = AntiqueGold)
+                                colors = SliderDefaults.colors(thumbColor = Color(0xFFD4AF37), activeTrackColor = Color(0xFFD4AF37))
                             )
-                            IconButton(onClick = { goTo(currentPage + 1) }, enabled = currentPage < pageCount - 1) {
-                                Icon(Icons.Default.ChevronLeft, contentDescription = "الصفحة التالية", tint = AntiqueGold)
+                            IconButton(
+                                onClick = { if (currentPage < pageCount - 1) currentPage++ },
+                                enabled = currentPage < pageCount - 1
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "التالية", tint = Color(0xFFD4AF37))
                             }
                         }
                     }
                 }
             }
-        } }
-    }
-
-    override fun onDestroy() {
-        document?.close()
-        document = null
-        super.onDestroy()
+        }
     }
 }

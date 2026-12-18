@@ -15,12 +15,13 @@ android {
         applicationId = "com.adab.arabic"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.9.3"
+        versionCode = 16
+        versionName = "2.3.1"
         vectorDrawables { useSupportLibrary = true }
     }
 
-    // مفتاح التوقيع: من keystore.properties (محليًا، خارج Git) أو من أسرار GitHub Actions
+    // مفتاح التوقيع: من keystore.properties (محليًا، خارج Git) أو من أسرار GitHub Actions.
+    // لا يوجد توقيع احتياطي: نسخة release بلا مفتاح «أدب» لا تُبنى موقّعة ولا تُنشر.
     val keyProps = Properties().apply {
         val f = rootProject.file("keystore.properties")
         if (f.exists()) f.inputStream().use { load(it) }
@@ -41,8 +42,9 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")
-            isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -71,7 +73,6 @@ dependencies {
 
     val media3 = "1.4.1"
     implementation("androidx.media3:media3-exoplayer:$media3")
-    implementation("androidx.media3:media3-ui:$media3")
     implementation("androidx.media3:media3-session:$media3")
     implementation("androidx.media3:media3-common:$media3")
 

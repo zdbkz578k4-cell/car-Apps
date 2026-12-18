@@ -1,11 +1,10 @@
 package com.adab.arabic.audio
 
-import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
+import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -13,171 +12,186 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.audio.AudioSink
-import androidx.media3.exoplayer.audio.DefaultAudioSink
-import androidx.media3.exoplayer.audio.TeeAudioProcessor
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionError
-import com.adab.arabic.data.Artwork
+import com.adab.arabic.R
 import com.adab.arabic.data.AudioItem
 import com.adab.arabic.data.CatalogRepository
-import com.adab.arabic.data.DownloadSettings
-import com.adab.arabic.data.OfflineStore
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
+import java.util.concurrent.Executors
 
 @OptIn(UnstableApi::class)
 class AdabMediaLibraryService : MediaLibraryService() {
 
     private var mediaLibrarySession: MediaLibrarySession? = null
     private lateinit var player: ExoPlayer
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val main = Handler(Looper.getMainLooper())
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var periodicSaveJob: Job? = null
+
+    private var activeTrackId: String? = null
+    private var activeTrackPosMs: Long = 0L
+    private var lastRestoredMediaId: String? = null
+
+    /** طلبات Android Auto تُجهَّز في خيط خلفي حتى لا تتجمد الواجهة أو يتأخر الرد على السيارة. */
+    private val libraryExecutor = Executors.newSingleThreadExecutor { r -> Thread(r, "adab-library").apply { isDaemon = true } }
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     companion object {
         const val ROOT_ID = "adab_root"
         const val TAB_PODCASTS = "tab_podcasts"
-        const val TAB_QAWL = "tab_qawl"
-        const val TAB_ALL = "tab_all"
+        const val TAB_HERITAGE = "tab_heritage"
+        const val TAB_HISTORY = "tab_history"
         const val TAB_DOWNLOADED = "tab_downloaded"
-        private const val DL_SECTION = "dl_section:"
-        private const val DL_SERIES = "dl_series:"
+        private const val CONTENT_STYLE_SUPPORTED = "android.media.browse.CONTENT_STYLE_SUPPORTED"
+    }
 
-        // غير معرّف في Media3 1.4.1، فيُكتب المفتاح كما يقرؤه Android Auto
-        const val EXTRAS_KEY_CONTENT_STYLE_SUPPORTED = "android.media.browse.CONTENT_STYLE_SUPPORTED"
+    private fun saveTrackPosition(trackId: String?, posMs: Long, forceZero: Boolean = false) {
+        if (trackId.isNullOrBlank()) return
+        if (!forceZero && posMs < 2_000L) return
+        CatalogRepository.savePosition(this, "audio_$trackId", posMs.coerceAtLeast(0L))
+        CatalogRepository.saveLastAudioId(this, trackId)
+    }
 
-        private const val POS_PREFIX = "aud_"
+    private fun startPeriodicPositionSaver() {
+        if (periodicSaveJob?.isActive == true) return
+        periodicSaveJob = serviceScope.launch {
+            while (isActive) {
+                delay(5_000L)
+                if (player.isPlaying) {
+                    val id = player.currentMediaItem?.mediaId
+                    val pos = player.currentPosition
+                    if (!id.isNullOrBlank() && pos >= 2_000L) {
+                        activeTrackId = id
+                        activeTrackPosMs = pos
+                        saveTrackPosition(id, pos)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun stopPeriodicPositionSaver() {
+        periodicSaveJob?.cancel()
+        periodicSaveJob = null
     }
 
     override fun onCreate() {
         super.onCreate()
-        // الصوت يمر بمحلل الطيف قبل السماعة، فتتحرك أعمدة المشغّل مع الكلام نفسه
-        val renderers = object : DefaultRenderersFactory(this) {
-            override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-                DefaultAudioSink.Builder(context)
-                    .setAudioProcessors(arrayOf(TeeAudioProcessor(SpectrumSink())))
-                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                    .build()
-        }
-        player = ExoPlayer.Builder(this, renderers)
+        player = ExoPlayer.Builder(this)
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
                     .setUsage(C.USAGE_MEDIA)
                     .build(),
-                true // يتوقف عند المكالمة ويخفض صوته مع تنبيهات الملاحة
+                true
             )
-            .setHandleAudioBecomingNoisy(true) // يتوقف عند فصل السماعة أو البلوتوث
-            .setSeekBackIncrementMs(10_000)
-            .setSeekForwardIncrementMs(30_000)
+            .setHandleAudioBecomingNoisy(true)
             .build()
-        player.addListener(playerListener)
+
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                val previousId = activeTrackId
+                val previousPos = activeTrackPosMs
+                if (previousId != null && previousId != mediaItem?.mediaId && previousPos >= 2_000L) {
+                    saveTrackPosition(previousId, previousPos)
+                }
+
+                val newId = mediaItem?.mediaId
+                activeTrackId = newId
+                activeTrackPosMs = 0L
+                if (newId.isNullOrBlank()) return
+
+                CatalogRepository.saveLastAudioId(this@AdabMediaLibraryService, newId)
+                if (newId != lastRestoredMediaId) {
+                    val saved = CatalogRepository.getPosition(this@AdabMediaLibraryService, "audio_$newId")
+                    if (saved > 3_000L && player.currentPosition < 2_000L) {
+                        player.seekTo(saved)
+                        activeTrackPosMs = saved
+                    }
+                    lastRestoredMediaId = newId
+                }
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) {
+                    startPeriodicPositionSaver()
+                } else {
+                    stopPeriodicPositionSaver()
+                    val id = player.currentMediaItem?.mediaId ?: activeTrackId
+                    val pos = player.currentPosition
+                    if (pos >= 2_000L) {
+                        activeTrackPosMs = pos
+                        saveTrackPosition(id, pos)
+                    }
+                }
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                val id = player.currentMediaItem?.mediaId ?: activeTrackId
+                when (playbackState) {
+                    Player.STATE_ENDED -> {
+                        stopPeriodicPositionSaver()
+                        activeTrackPosMs = 0L
+                        saveTrackPosition(id, 0L, forceZero = true)
+                    }
+                    Player.STATE_READY -> {
+                        if (!id.isNullOrBlank() && id != lastRestoredMediaId) {
+                            val saved = CatalogRepository.getPosition(this@AdabMediaLibraryService, "audio_$id")
+                            val dur = player.duration
+                            if (saved > 3_000L && (dur <= 0L || saved < dur - 5_000L) && player.currentPosition < 2_000L) {
+                                player.seekTo(saved)
+                                activeTrackPosMs = saved
+                            }
+                            lastRestoredMediaId = id
+                        }
+                    }
+                }
+            }
+        })
 
         mediaLibrarySession = MediaLibrarySession.Builder(this, player, LibraryCallback()).build()
-
-        scope.launch(Dispatchers.IO) { OfflineStore.init(applicationContext) }
-        scope.launch { PlayerExtras.skipSilence.collect { player.skipSilenceEnabled = it } }
-        scope.launch {
-            PlayerExtras.sleepAt.collect { at ->
-                main.removeCallbacks(sleepRunnable)
-                if (at > 0) main.postDelayed(sleepRunnable, (at - SystemClock.elapsedRealtime()).coerceAtLeast(0))
-            }
-        }
-        // حفظ موضع الاستماع كل 10 ثوانٍ
-        scope.launch {
-            while (isActive) {
-                delay(10_000)
-                if (player.isPlaying) savePosition()
-            }
-        }
-    }
-
-    private val sleepRunnable = Runnable {
-        player.pause()
-        PlayerExtras.sleepAt.value = 0L
-    }
-
-    private val playerListener = object : Player.Listener {
-        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            val id = mediaItem?.mediaId ?: return
-            autoDownload(id)
-        }
-
-        override fun onIsPlayingChanged(isPlaying: Boolean) {
-            if (!isPlaying) {
-                savePosition()
-                AudioSpectrum.silence()
-            }
-        }
-
-        override fun onPlaybackStateChanged(state: Int) {
-            // انتهت الحلقة: يُنسى موضعها حتى تبدأ من أولها لاحقًا
-            if (state == Player.STATE_ENDED) player.currentMediaItem?.mediaId?.let {
-                CatalogRepository.savePosition(this@AdabMediaLibraryService, POS_PREFIX + it, 0L)
-            }
-        }
-    }
-
-    private fun savePosition() {
-        val id = player.currentMediaItem?.mediaId ?: return
-        val pos = player.currentPosition
-        val dur = player.duration
-        // آخر 20 ثانية تُعد انتهاءً
-        val keep = if (dur > 0 && pos > dur - 20_000) 0L else pos
-        CatalogRepository.savePosition(this, POS_PREFIX + id, keep)
-    }
-
-    /** يحفظ الحلقة التي تُسمع، ويجهّز الحلقتين التاليتين في سلسلتها. */
-    private fun autoDownload(id: String) {
-        val ctx = applicationContext
-        scope.launch(Dispatchers.IO) {
-            OfflineStore.init(ctx)
-            if (DownloadSettings.autoDownload.value) OfflineStore.enqueue(ctx, id)
-            if (DownloadSettings.prefetchNext.value) {
-                val catalog = CatalogRepository.loadCatalog(ctx)
-                val sid = catalog.audios.firstOrNull { it.id == id }?.seriesId ?: return@launch
-                val queue = CatalogRepository.playQueue(sid)
-                val i = queue.indexOf(id)
-                if (i >= 0) queue.drop(i + 1).take(2).forEach { OfflineStore.enqueue(ctx, it, showNotification = false) }
-            }
-        }
+        // تجهيز المكتبة مسبقًا حتى يكون أول تصفح في السيارة فوريًا
+        libraryExecutor.execute { runCatching { CatalogRepository.loadIndexedCatalogSync(this) } }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? =
         mediaLibrarySession
 
     override fun onDestroy() {
-        savePosition()
-        scope.cancel()
-        main.removeCallbacks(sleepRunnable)
+        stopPeriodicPositionSaver()
+        val id = player.currentMediaItem?.mediaId ?: activeTrackId
+        val pos = player.currentPosition.coerceAtLeast(activeTrackPosMs)
+        saveTrackPosition(id, pos)
+        serviceScope.cancel()
+        libraryExecutor.shutdown()
         mediaLibrarySession?.run {
             player.release()
             release()
             mediaLibrarySession = null
         }
-        AudioSpectrum.silence()
         super.onDestroy()
     }
 
-    private fun art(name: String): Uri = Artwork.uri(packageName, name)
-    private fun artworkForSeries(seriesId: String): Uri = art(Artwork.nameFor(seriesId))
-
-    private fun AudioItem.toMediaItem(): MediaItem {
-        // المحفوظة على الجهاز تُشغَّل منه دون إنترنت
-        val uri = OfflineStore.localUri(this@AdabMediaLibraryService, id) ?: Uri.parse(url)
+    private fun AudioItem.toMediaItem(downloaded: Set<String>? = null): MediaItem {
+        val local: File? = if (downloaded == null || id in downloaded) {
+            CatalogRepository.findExistingOfflineAudio(this@AdabMediaLibraryService, id)
+        } else null
+        val uri = if (local != null) Uri.fromFile(local) else Uri.parse(url)
         return MediaItem.Builder()
             .setMediaId(id)
             .setUri(uri)
@@ -186,7 +200,7 @@ class AdabMediaLibraryService : MediaLibraryService() {
                     .setTitle(title)
                     .setArtist(author)
                     .setAlbumTitle(seriesTitle)
-                    .setArtworkUri(artworkForSeries(seriesId))
+                    .setArtworkUri(AdabArtworkProvider.uriForSeries(seriesId))
                     .setIsBrowsable(false)
                     .setIsPlayable(true)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE)
@@ -195,25 +209,11 @@ class AdabMediaLibraryService : MediaLibraryService() {
             .build()
     }
 
-    private fun episodesLabel(n: Int): String = when {
-        n == 1 -> "حلقة واحدة"
-        n == 2 -> "حلقتان"
-        n in 3..10 -> "$n حلقات"
-        else -> "$n حلقة"
-    }
-
-    private fun searchAudios(all: List<AudioItem>, query: String): List<AudioItem> {
-        val words = query.split(' ').filter { it.length > 1 }
-        val bySeries = all.filter { a -> a.seriesTitle.contains(query, true) || a.author.contains(query, true) }
-        if (bySeries.isNotEmpty()) return bySeries.take(50)
-        return all.filter { a -> words.all { w -> a.title.contains(w, true) || a.seriesTitle.contains(w, true) } }.take(50)
-    }
-
     private fun folderItem(
         id: String,
         title: String,
         subtitle: String,
-        artwork: Uri,
+        @DrawableRes artRes: Int,
         gridStyle: Boolean = true
     ): MediaItem {
         val extras = Bundle().apply {
@@ -233,7 +233,7 @@ class AdabMediaLibraryService : MediaLibraryService() {
                 MediaMetadata.Builder()
                     .setTitle(title)
                     .setSubtitle(subtitle)
-                    .setArtworkUri(artwork)
+                    .setArtworkUri(AdabArtworkProvider.uriForRes(artRes))
                     .setIsBrowsable(true)
                     .setIsPlayable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
@@ -251,6 +251,36 @@ class AdabMediaLibraryService : MediaLibraryService() {
         return items.subList(from, to)
     }
 
+    private fun searchAudioItems(query: String): List<AudioItem> {
+        val indexed = CatalogRepository.loadIndexedCatalogSync(this)
+        val norm = CatalogRepository.normalizeArabic(query.trim())
+        if (norm.isEmpty()) return indexed.adabAudios.take(25)
+        val words = norm.split(' ').filter { it.isNotBlank() }
+        return indexed.raw.audios.filter { a ->
+            val key = indexed.audioSearchKey[a.id].orEmpty()
+            words.all { key.contains(it) }
+        }.take(50)
+    }
+
+    private fun searchAudios(query: String): List<MediaItem> {
+        val downloaded = CatalogRepository.listOfflineAudioIds(this)
+        return searchAudioItems(query).map { it.toMediaItem(downloaded) }
+    }
+
+    /** الحلقة المطلوبة وما بعدها من سلسلتها (حتى 50) للانتقال التلقائي. */
+    private fun seriesQueueFrom(audio: AudioItem): MutableList<MediaItem> {
+        val indexed = CatalogRepository.loadIndexedCatalogSync(this)
+        val seriesList = indexed.adabAudioBySeries[audio.seriesId]
+            ?: indexed.historyAudioBySeries[audio.seriesId]
+            ?: listOf(audio)
+        val downloaded = CatalogRepository.listOfflineAudioIds(this)
+        val idx = seriesList.indexOfFirst { it.id == audio.id }.coerceAtLeast(0)
+        return seriesList.subList(idx, minOf(idx + 50, seriesList.size)).map { it.toMediaItem(downloaded) }.toMutableList()
+    }
+
+    private fun <T> onLibraryThread(block: () -> T): ListenableFuture<T> =
+        Futures.submit(java.util.concurrent.Callable { block() }, libraryExecutor)
+
     private inner class LibraryCallback : MediaLibrarySession.Callback {
 
         override fun onGetLibraryRoot(
@@ -259,7 +289,7 @@ class AdabMediaLibraryService : MediaLibraryService() {
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<MediaItem>> {
             val rootExtras = Bundle().apply {
-                putBoolean(EXTRAS_KEY_CONTENT_STYLE_SUPPORTED, true)
+                putBoolean(CONTENT_STYLE_SUPPORTED, true)
                 putInt(
                     MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE,
                     MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM
@@ -270,7 +300,7 @@ class AdabMediaLibraryService : MediaLibraryService() {
                 )
             }
             val rootParams = LibraryParams.Builder().setExtras(rootExtras).build()
-            val root = folderItem(ROOT_ID, "أدب", "السلاسل والبودكاست الأدبية", art("art_adab_default"))
+            val root = folderItem(ROOT_ID, "أدب", "السلاسل والبودكاست الأدبية والتاريخية", R.drawable.art_adab_default)
             return Futures.immediateFuture(LibraryResult.ofItem(root, rootParams))
         }
 
@@ -279,12 +309,11 @@ class AdabMediaLibraryService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             mediaId: String
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            val catalog = CatalogRepository.loadCatalog(this@AdabMediaLibraryService)
-            val found = catalog.audios.firstOrNull { it.id == mediaId }?.toMediaItem()
-            return if (found != null) {
-                Futures.immediateFuture(LibraryResult.ofItem(found, null))
-            } else {
-                Futures.immediateFuture(LibraryResult.ofError(SessionError.ERROR_BAD_VALUE))
+            return onLibraryThread {
+                val indexed = CatalogRepository.loadIndexedCatalogSync(this@AdabMediaLibraryService)
+                val found = indexed.audioById[mediaId]?.toMediaItem()
+                if (found != null) LibraryResult.ofItem(found, null)
+                else LibraryResult.ofError<MediaItem>(SessionError.ERROR_BAD_VALUE)
             }
         }
 
@@ -295,101 +324,85 @@ class AdabMediaLibraryService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: LibraryParams?
-        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
-            val ctx = this@AdabMediaLibraryService
-            val catalog = CatalogRepository.loadCatalog(ctx)
-            val podcastIds = setOf(
-                "podcast_asmar", "podcast_atlal", "podcast_alsahood",
-                "podcast_rouh_alqaseed", "podcast_bayt_alqaseed", "podcast_isaloo_altarikh"
-            )
-            val downloadedAudios by lazy { catalog.audios.filter { OfflineStore.isDownloaded(ctx, it.id) } }
-            fun seriesFolders(list: List<AudioItem>, prefix: String = "series:") = list
-                .groupBy { it.seriesId }
-                .map { (sid, eps) -> folderItem("$prefix$sid", eps.first().seriesTitle, episodesLabel(eps.size), artworkForSeries(sid)) }
-
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = onLibraryThread {
+            val indexed = CatalogRepository.loadIndexedCatalogSync(this@AdabMediaLibraryService)
+            val downloaded = CatalogRepository.listOfflineAudioIds(this@AdabMediaLibraryService)
             val allItems: List<MediaItem> = when {
-                // 4 تبويبات (الحد الرسمي في Android Auto): الأدب + التراث + التاريخ + المحمّلة
                 parentId == ROOT_ID -> listOf(
-                    folderItem(TAB_PODCASTS, "البودكاست الأدبي", "أسمار، أطلال، بيت القصيد، اسألوا التاريخ", art("art_asmar")),
-                    folderItem(TAB_QAWL, "التراث وقصص العرب", "قول على قول، مقامات الحريري، أيام العرب، المعلقات", art("art_qawl")),
-                    folderItem(TAB_ALL, "التاريخ", "الأندلس، التاريخ الإسلامي، ابن خلدون، البداية والنهاية", art("art_history_tab")),
-                    folderItem(TAB_DOWNLOADED, "المحمّلة", "للاستماع دون إنترنت", art("art_downloads"), gridStyle = false)
+                    folderItem(TAB_PODCASTS, "البودكاست الأدبي", "أسمار، أطلال، بيت القصيد، لسان عربي", R.drawable.art_asmar),
+                    folderItem(TAB_HERITAGE, "التراث وقصص العرب", "قول على قول، مقامات الحريري، المعلقات، كليلة ودمنة", R.drawable.art_qawl),
+                    folderItem(TAB_HISTORY, "التاريخ", "الأندلس، البداية والنهاية، بودكاست د. العويد", R.drawable.art_history_tab),
+                    folderItem(TAB_DOWNLOADED, "المحمّلة", "للاستماع دون إنترنت", R.drawable.art_downloads, gridStyle = false)
                 )
-                parentId == TAB_PODCASTS -> seriesFolders(catalog.audios.filter { it.category != "history" && it.seriesId in podcastIds })
-                parentId == TAB_QAWL -> seriesFolders(catalog.audios.filter { it.category != "history" && it.seriesId !in podcastIds })
-                parentId == TAB_ALL -> seriesFolders(catalog.audios.filter { it.category == "history" })
+                parentId == TAB_PODCASTS -> indexed.podcastSeries.map { (sid, eps) ->
+                    folderItem("series:$sid", eps.first().seriesTitle, "${eps.size} حلقة", com.adab.arabic.ui.SeriesArtwork.resForSeries(sid))
+                }
+                parentId == TAB_HERITAGE -> indexed.heritageSeries.map { (sid, eps) ->
+                    folderItem("series:$sid", eps.first().seriesTitle, "${eps.size} حلقة", com.adab.arabic.ui.SeriesArtwork.resForSeries(sid))
+                }
+                parentId == TAB_HISTORY -> indexed.historySeries.map { (sid, eps) ->
+                    folderItem("series:$sid", eps.first().seriesTitle, "${eps.size} حلقة", com.adab.arabic.ui.SeriesArtwork.resForSeries(sid))
+                }
                 parentId.startsWith("series:") -> {
                     val sid = parentId.removePrefix("series:")
-                    catalog.audios.filter { it.seriesId == sid }.map { it.toMediaItem() }
+                    val eps = indexed.adabAudioBySeries[sid] ?: indexed.historyAudioBySeries[sid].orEmpty()
+                    eps.map { it.toMediaItem(downloaded) }
                 }
-                // المحمّلة مرتبة في أقسامها ثم سلاسلها، كما على الجهاز
                 parentId == TAB_DOWNLOADED -> {
-                    val bySection = downloadedAudios.groupBy { if (it.category == "history") OfflineStore.SECTION_HISTORY_AUDIO else OfflineStore.SECTION_AUDIO }
-                    bySection.map { (section, list) ->
-                        folderItem("$DL_SECTION$section", section, episodesLabel(list.size),
-                            art(if (section == OfflineStore.SECTION_AUDIO) "art_downloads" else "art_history_tab"), gridStyle = false)
-                    }
-                }
-                parentId.startsWith(DL_SECTION) -> {
-                    val section = parentId.removePrefix(DL_SECTION)
-                    val hist = section == OfflineStore.SECTION_HISTORY_AUDIO
-                    seriesFolders(downloadedAudios.filter { (it.category == "history") == hist }, DL_SERIES)
-                }
-                parentId.startsWith(DL_SERIES) -> {
-                    val sid = parentId.removePrefix(DL_SERIES)
-                    downloadedAudios.filter { it.seriesId == sid }.map { it.toMediaItem() }
+                    // بترتيب المكتبة نفسه، لا بترتيب أسماء الملفات العشوائي
+                    indexed.raw.audios.filter { it.id in downloaded }.map { it.toMediaItem(downloaded) }
                 }
                 else -> emptyList()
             }
             val paged = paginate(allItems, page, pageSize)
-            return Futures.immediateFuture(LibraryResult.ofItemList(ImmutableList.copyOf(paged), params))
+            LibraryResult.ofItemList(ImmutableList.copyOf(paged), params)
+        }
+
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<Void>> {
+            libraryExecutor.execute {
+                val count = runCatching { searchAudioItems(query).size }.getOrDefault(0)
+                mainHandler.post { session.notifySearchResultChanged(browser, query, count, params) }
+            }
+            return Futures.immediateFuture(LibraryResult.ofVoid())
+        }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = onLibraryThread {
+            val paged = paginate(searchAudios(query), page, pageSize)
+            LibraryResult.ofItemList(ImmutableList.copyOf(paged), params)
         }
 
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>
-        ): ListenableFuture<MutableList<MediaItem>> {
-            val catalog = CatalogRepository.loadCatalog(this@AdabMediaLibraryService)
-            val byId = catalog.audios.associateBy { it.id }
-            val resolved = mediaItems.flatMap { req ->
-                byId[req.mediaId]?.let { return@flatMap listOf(it.toMediaItem()) }
-                // البحث الصوتي في السيارة: «شغّل قول على قول في أدب»
-                val query = req.requestMetadata.searchQuery?.trim().orEmpty()
-                if (query.isNotEmpty()) searchAudios(catalog.audios, query).map { it.toMediaItem() }
-                else emptyList()
-            }.toMutableList()
-            return Futures.immediateFuture(resolved)
-        }
-
-        /**
-         * اختيار حلقة واحدة (من الجوال أو السيارة) يشغّل سلسلتها كلها بترتيب الاستماع،
-         * ويبدأ من الموضع الذي توقف عنده المستمع.
-         */
-        override fun onSetMediaItems(
-            mediaSession: MediaSession,
-            controller: MediaSession.ControllerInfo,
-            mediaItems: MutableList<MediaItem>,
-            startIndex: Int,
-            startPositionMs: Long
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-            val ctx = this@AdabMediaLibraryService
-            val catalog = CatalogRepository.loadCatalog(ctx)
-            val byId = catalog.audios.associateBy { it.id }
-            val single = mediaItems.singleOrNull()?.mediaId?.let { byId[it] }
-            if (single != null) {
-                val queue = CatalogRepository.playQueue(single.seriesId).mapNotNull { byId[it] }.ifEmpty { listOf(single) }
-                val index = queue.indexOfFirst { it.id == single.id }.coerceAtLeast(0)
-                val saved = CatalogRepository.getPosition(ctx, POS_PREFIX + single.id)
-                val start = if (startPositionMs != C.TIME_UNSET && startPositionMs > 0) startPositionMs else saved
-                return Futures.immediateFuture(
-                    MediaSession.MediaItemsWithStartPosition(queue.map { it.toMediaItem() }, index, start)
-                )
+        ): ListenableFuture<MutableList<MediaItem>> = onLibraryThread {
+            val indexed = CatalogRepository.loadIndexedCatalogSync(this@AdabMediaLibraryService)
+            if (mediaItems.size == 1) {
+                val req = mediaItems[0]
+                // طلب صوتي («شغّل بيت القصيد»): أول نتيجة بحث ثم بقية سلسلتها
+                val voice = req.requestMetadata.searchQuery
+                val audio = indexed.audioById[req.mediaId]
+                    ?: if (!voice.isNullOrBlank()) searchAudioItems(voice).firstOrNull() else null
+                // حلقة واحدة من السيارة: تُضاف بقية السلسلة للانتقال التلقائي
+                if (audio != null) return@onLibraryThread seriesQueueFrom(audio)
             }
-            val resolved = onAddMediaItems(mediaSession, controller, mediaItems).get()
-            return Futures.immediateFuture(
-                MediaSession.MediaItemsWithStartPosition(resolved, if (startIndex == C.INDEX_UNSET) 0 else startIndex, startPositionMs)
-            )
+            val downloaded = CatalogRepository.listOfflineAudioIds(this@AdabMediaLibraryService)
+            mediaItems.mapNotNull { req ->
+                indexed.audioById[req.mediaId]?.toMediaItem(downloaded)
+                    ?: req.takeIf { it.localConfiguration != null }
+            }.toMutableList()
         }
     }
 }

@@ -20,11 +20,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/**
- * التحديث الهوائي (OTA): يقرأ ملف adab/update.json من مستودع car-Apps على GitHub،
- * وإذا وُجد إصدار أحدث ينزّل الـ APK ويتحقق من بصمته SHA-256 ومن توقيعه
- * (يجب أن يطابق مفتاح «أدب» نفسه) قبل تسليمه لمثبّت النظام.
- */
+/** التحديث الهوائي: يتحقق من وجود إصدار أحدث، وينزّله ويتأكد من سلامته قبل تثبيته. */
 @Serializable
 data class UpdateInfo(
     val versionCode: Long,
@@ -45,7 +41,6 @@ sealed interface UpdateState {
 object AppUpdater {
     const val UPDATE_URL = "https://raw.githubusercontent.com/zdbkz578k4-cell/car-Apps/main/adab/update.json"
 
-    /** بصمة شهادة توقيع «أدب» (SHA-256). أي APK بتوقيع مختلف يُرفض. */
     private const val SIGNING_CERT_SHA256 = "7aeeb51a5dbe9cd680891c3d594f23aeb3f3abba5b8f18d77f45a8232b431e85"
 
     private const val PREFS = "adab_update"
@@ -103,7 +98,7 @@ object AppUpdater {
     }
 
     /** يُستدعى من خيط خلفي: تنزيل ثم تحقق ثم تثبيت. */
-    fun downloadAndInstall(context: Context, info: UpdateInfo) {
+    suspend fun downloadAndInstall(context: Context, info: UpdateInfo) {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { if (!it.name.startsWith("adab-${info.versionCode}")) it.delete() }
         val apk = File(dir, "adab-${info.versionCode}.apk")
@@ -111,12 +106,17 @@ object AppUpdater {
             if (!apk.exists() || !sha256(apk).equals(info.sha256, true)) {
                 apk.delete()
                 _state.value = UpdateState.Downloading(info, 0f)
-                CatalogRepository.download(info.apkUrl, apk) { p -> _state.value = UpdateState.Downloading(info, p) }
+                CatalogRepository.downloadFileAtomically(info.apkUrl, apk, CatalogRepository.DownloadKind.APK) { dl, total ->
+                    if (total > 0L) _state.value = UpdateState.Downloading(info, (dl.toFloat() / total).coerceIn(0f, 1f))
+                }
             }
             if (!sha256(apk).equals(info.sha256, true)) { apk.delete(); fail(info, "الملف المنزَّل تالف، أعد المحاولة"); return }
-            if (!signedByAdab(context, apk)) { apk.delete(); fail(info, "توقيع التحديث لا يطابق توقيع التطبيق، أُلغي التثبيت"); return }
+            if (!signedByAdab(context, apk)) { apk.delete(); fail(info, "تعذّر التحقق من سلامة التحديث، فأُلغي التثبيت"); return }
             _state.value = UpdateState.Installing(info)
             install(context, apk)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            _state.value = UpdateState.Available(info)
+            throw e
         } catch (e: Exception) {
             fail(info, "تعذّر تنزيل التحديث، تحقق من الاتصال")
         }
