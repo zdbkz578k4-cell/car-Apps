@@ -32,6 +32,20 @@ object SeriesArtwork {
         seriesId == "podcast_mimma_qarat" -> R.drawable.art_mimma
         seriesId == "hist_bidayah_nihayah" -> R.drawable.art_bidayah
         seriesId == "hist_abdulaziz_owaid" -> R.drawable.art_owaid
+        seriesId == "muallaqat_faisal" -> R.drawable.art_s_muallaqat_faisal
+        seriesId == "alkamil_mubarrad" -> R.drawable.art_s_kamil
+        seriesId == "abu_alatahiyah" -> R.drawable.art_s_atahiyah
+        seriesId == "sharh_muallaqat_shanqiti" -> R.drawable.art_s_muallaqat_shanqiti
+        seriesId == "ayyam_alarab_jahiliyyah" -> R.drawable.art_s_ayyam
+        seriesId == "qisas_alamthal_alarab" -> R.drawable.art_s_amthal
+        seriesId == "akhbar_alarab_kamali" -> R.drawable.art_s_kamali
+        seriesId == "albukhala_jahiz" -> R.drawable.art_s_bukhala
+        seriesId == "akhbar_alzurraf" -> R.drawable.art_s_zurraf
+        seriesId == "hist_andalus_sarjani" -> R.drawable.art_s_andalus_sarjani
+        seriesId == "hist_andalus_suwaidan" -> R.drawable.art_s_andalus_suwaidan
+        seriesId == "hist_islamic_mahmoud" -> R.drawable.art_s_islamic
+        seriesId == "hist_muqaddimah_khaldun" -> R.drawable.art_s_khaldun
+        seriesId == "hist_sarjani_encyclopedia" -> R.drawable.art_s_sarjani
         seriesId.startsWith("hist_") -> R.drawable.art_history_tab
         seriesId in setOf("qawl_ala_qawl", "qawl_ala_qawl_extra", "qawl_mutaat_alhadith") -> R.drawable.art_qawl
         else -> R.drawable.art_adab_default
