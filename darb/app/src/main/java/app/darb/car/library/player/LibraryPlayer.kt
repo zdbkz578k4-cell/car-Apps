@@ -194,6 +194,8 @@ internal class LibraryPlayer(
         private var hearingSince = 0L
         private val heardMs: Long get() = heardBeforeMs + if (hearingSince != 0L) SystemClock.elapsedRealtime() - hearingSince else 0
         private var ticking: Job? = null
+        /** Something was heard that the lists don't show yet. */
+        private var toShow = false
 
         /** Tracks left out in a row because their site didn't have them. */
         private var skipped = 0
@@ -289,11 +291,18 @@ internal class LibraryPlayer(
             if (exo.isPlaying) {
                 if (hearingSince == 0L) hearingSince = SystemClock.elapsedRealtime()
                 if (ticking?.isActive != true) ticking = scope.launch { tick() }
+                toShow = true
             } else if (hearingSince != 0L) {
                 heardBeforeMs = heardMs
                 hearingSince = 0
                 ticking?.cancel()
                 keepPlace()
+            }
+            // Waiting for more of it to come isn't a stop: on a road where that happens again and
+            // again, the lists aren't made anew each time.
+            val waits = exo.playbackState == Player.STATE_BUFFERING && exo.playWhenReady
+            if (toShow && !exo.isPlaying && !waits) {
+                toShow = false
                 exo.currentMediaItem?.let { this@LibraryPlayer.events.placeChanged(it.mediaId) }
             }
         }

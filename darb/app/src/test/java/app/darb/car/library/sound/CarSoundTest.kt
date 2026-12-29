@@ -55,7 +55,7 @@ class CarSoundTest {
         var written = 0
         val part = sound(100)
         while (out.write(part.duplicate(), 1, 0)) written += 100
-        assertEquals("half a second ahead of the car, no more", 500, written)
+        assertEquals("a second ahead of the car, no more", 1_000, written)
         val refused = part.duplicate()
         assertFalse(out.write(refused, 1, 0))
         assertEquals("a refused part stays whole", part.remaining(), refused.remaining())
@@ -90,6 +90,74 @@ class CarSoundTest {
             heard += samples(buf, buf.size / 2)
         }
         assertEquals(List(heard.size) { it % 30_000 + 1 }, heard)
+    }
+
+    @Test fun aStartWaitsForEnoughToGoOnWith() {
+        val out = output()
+        val source = source()
+        out.play()
+        val buf = car.ms(40)
+        repeat(4) { part ->
+            out.write(sound(100), 1, 0)
+            source.read(buf, 0, buf.size)
+            assertTrue("${(part + 1) * 100} ms aren't enough", buf.all { it == 0.toByte() })
+        }
+        assertEquals("nor is any of it gone", 0, out.positionUs)
+        out.write(sound(100), 1, 0)
+        source.read(buf, 0, buf.size)
+        assertEquals(listOf(1, 2, 3), samples(buf))
+        assertEquals(40_000, out.positionUs)
+    }
+
+    @Test fun soundThatRanOutGoesOnWholeOnceThereIsEnoughAgain() {
+        val out = output()
+        val source = source()
+        out.play()
+        val buf = car.ms(100)
+        repeat(5) { out.write(sound(100), 1, 0) }
+        repeat(5) { source.read(buf, 0, buf.size) }
+        assertEquals(500_000, out.positionUs)
+        // From here on the phone is slow: a part comes in after each one the car would have taken.
+        val heard = ArrayList<Int>()
+        repeat(8) {
+            source.read(buf, 0, buf.size)
+            heard += samples(buf, buf.size / 2).filter { it != 0 }
+            out.write(sound(26), 1, 0)
+        }
+        assertTrue("not a word of it in pieces", heard.isEmpty())
+        repeat(12) { out.write(sound(26), 1, 0) }
+        repeat(6) { source.read(buf, 0, buf.size); heard += samples(buf, buf.size / 2).filter { it != 0 } }
+        val from = 500 * 48 * 2
+        assertEquals(List(20 * 26 * 48 * 2) { (from + it) % 30_000 + 1 }, heard)
+    }
+
+    @Test fun whatIsShorterThanThatIsStillSaid() {
+        val out = output()
+        val source = source()
+        out.write(sound(100), 1, 0)
+        out.play()
+        out.stop()
+        val buf = car.ms(40)
+        source.read(buf, 0, buf.size)
+        assertEquals("its end is there: nothing to wait for", listOf(1, 2, 3), samples(buf))
+    }
+
+    @Test fun moreThatDoesNotComeIsNotWaitedForHere() {
+        val out = output()
+        val source = source()
+        out.write(sound(100), 1, 0)
+        out.play()
+        val buf = car.ms(40)
+        var silent = 0
+        while (true) {
+            source.read(buf, 0, buf.size)
+            if (buf.any { it != 0.toByte() }) break
+            silent += 40
+            assertTrue("a second at most, was $silent ms", silent <= 1_000)
+        }
+        repeat(2) { source.read(buf, 0, buf.size) }
+        // The player has nothing pending any more: it says that it's loading.
+        assertEquals(100_000, out.positionUs)
     }
 
     @Test fun aPauseIsSilentAndPlayingOnSaysTheLastMomentAgain() {
@@ -167,7 +235,7 @@ class CarSoundTest {
         val out = output()
         val source = source()
         out.play()
-        val part = ByteBuffer.allocate(4 * 4_800).order(ByteOrder.LITTLE_ENDIAN)
+        val part = ByteBuffer.allocate(4 * 48 * CarAudioOutput.START_MS).order(ByteOrder.LITTLE_ENDIAN)
         while (part.hasRemaining()) { part.putShort(20_000); part.putShort(-20_000) }
         part.flip()
         out.write(part, 1, 0)
@@ -181,7 +249,7 @@ class CarSoundTest {
         val old = output()
         val source = source()
         old.play()
-        old.write(sound(400), 1, 0)
+        old.write(sound(600), 1, 0)
         var released = 0
         old.addListener(object : AudioOutput.Listener {
             override fun onReleased() { released++ }
@@ -196,10 +264,10 @@ class CarSoundTest {
         source.read(buf, 0, buf.size)
         assertTrue("the old place isn't heard any more", buf.all { it == 0.toByte() })
         val new = output()
-        new.write(sound(400), 1, 0)
+        new.write(sound(600), 1, 0)
         new.play()
         source.read(buf, 0, buf.size)
-        assertEquals(400 * 48 * 2 % 30_000 + 1, samples(buf)[0])
+        assertEquals(600 * 48 * 2 % 30_000 + 1, samples(buf)[0])
         // Letting go of the old one late doesn't silence the new one.
         old.release()
         source.read(buf, 0, buf.size)

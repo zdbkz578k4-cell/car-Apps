@@ -10,7 +10,7 @@ import net.prototux.aare.aap.pcm.PcmFormat
 internal class SoundQueue(format: PcmFormat, replayMs: Int = REPLAY_MS) {
     private val frame = format.bytesPerFrame
     private val replayBytes = format.bytesFor(replayMs)
-    private var data = ByteArray(format.bytesFor(replayMs + 1_000))
+    private var data = ByteArray(format.bytesFor(replayMs + 1_500))
     // Counted in bytes since the start; their places in [data], going around it, are the remainders.
     private var put = 0L
     private var read = 0L

@@ -4,6 +4,7 @@ import net.prototux.aare.aap.pcm.PcmFormat
 import net.prototux.aare.player.downmixCoefficients
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -126,8 +127,14 @@ internal class PcmConverter(inRate: Int, private val inChannels: Int, private va
 
         fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
 
-        fun weights(phases: Int, half: Int, cutoff: Double): FloatArray {
+        /** The filters made so far: every recording needs its own from its first word, and most need the same. */
+        private val made = ConcurrentHashMap<Triple<Int, Int, Double>, FloatArray>()
+
+        fun weights(phases: Int, half: Int, cutoff: Double): FloatArray = made.getOrPut(Triple(phases, half, cutoff)) { make(phases, half, cutoff) }
+
+        private fun make(phases: Int, half: Int, cutoff: Double): FloatArray {
             val taps = 2 * half
+            val top = bessel(BETA)
             val all = FloatArray(phases * taps)
             val row = DoubleArray(taps)
             for (p in 0 until phases) {
@@ -137,7 +144,7 @@ internal class PcmConverter(inRate: Int, private val inChannels: Int, private va
                     val x = PI * cutoff * t
                     val sinc = if (abs(x) < 1e-9) 1.0 else sin(x) / x
                     val r = t / half
-                    val window = if (abs(r) >= 1) 0.0 else bessel(BETA * sqrt(1 - r * r)) / bessel(BETA)
+                    val window = if (abs(r) >= 1) 0.0 else bessel(BETA * sqrt(1 - r * r)) / top
                     row[k] = sinc * window
                     sum += row[k]
                 }

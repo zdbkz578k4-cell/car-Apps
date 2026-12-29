@@ -67,6 +67,7 @@ class DarbLibraryServiceTest {
     }
 
     @After fun close() {
+        server.holdAfter = null
         stop()
         car?.leave()
         server.close()
@@ -314,6 +315,23 @@ class DarbLibraryServiceTest {
         server.silent = false
         until("the surah", seconds = 20, condition = heard(6))
         assertEquals(1, notices.size)
+    }
+
+    @Test fun `a wait for the road isn't a stop to the lists`() {
+        carArrives()
+        await(browser.subscribe("quran", null))
+        val surah = surahs()[1]
+        server.holdAfter = 5
+        choose(surah)
+        until("the surah", condition = heard(2))
+        changedLists.clear()
+        until("no more of it") { browser.playbackState == Player.STATE_BUFFERING }
+        pump(300)
+        assertTrue(browser.playWhenReady)
+        assertEquals(emptyList<String>(), changedLists)
+        browser.pause()
+        until("it's left there, and the list says so") { "quran" in changedLists }
+        server.holdAfter = null
     }
 
     @Test fun `play with nothing chosen goes on with what was on last`() {

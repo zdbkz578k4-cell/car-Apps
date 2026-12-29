@@ -22,6 +22,8 @@ class SoundServer(private val seconds: Int = 40) : AutoCloseable {
     val asked = CopyOnWriteArrayList<String>()
     /** Answers nothing at all: a road without a network. */
     @Volatile var silent = false
+    /** Gives this many seconds of a sound, and the rest only once this is null again. */
+    @Volatile var holdAfter: Int? = null
 
     private val pool = Executors.newCachedThreadPool()
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0).apply {
@@ -44,7 +46,13 @@ class SoundServer(private val seconds: Int = 40) : AutoCloseable {
         if (from > 0) call.responseHeaders.add("Content-Range", "bytes $from-${sound.size - 1}/${sound.size}")
         runCatching {
             call.sendResponseHeaders(if (from > 0) 206 else 200, (sound.size - from).toLong())
-            call.responseBody.use { it.write(sound, from, sound.size - from) }
+            call.responseBody.use { body ->
+                val first = holdAfter?.let { minOf(it * RATE * 2, sound.size - from) } ?: (sound.size - from)
+                body.write(sound, from, first)
+                body.flush()
+                while (holdAfter != null) Thread.sleep(20)
+                body.write(sound, from + first, sound.size - from - first)
+            }
         }
         call.close()
     }
