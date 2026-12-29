@@ -124,6 +124,9 @@ internal class MediaConnection(
     /** Connects if not connected or connecting; safe to call often. */
     fun connect() {
         if (released || connectJob?.isActive == true || browser?.isConnected == true) return
+        // Said at once: the work itself may begin a moment later, and whoever waits for its outcome
+        // would be given the last attempt's.
+        _status.value = Status.Connecting
         connectJob = scope.launch { doConnect() }
     }
 
@@ -155,7 +158,7 @@ internal class MediaConnection(
             return
         }
         val b = try {
-            withTimeout(CONNECT_TIMEOUT_MS) { future.await() }
+            withTimeout(if (app.packageName == context.packageName) OWN_TIMEOUT_MS else CONNECT_TIMEOUT_MS) { future.await() }
         } catch (e: TimeoutCancellationException) {
             MediaController.releaseFuture(future)
             fail(context.getString(R.string.media_error_not_responding, app.label))
@@ -604,6 +607,9 @@ internal class MediaConnection(
         private const val PLACE_CHECK_MS = 3_000L
         private const val PLACE_OFF_MS = 1_500L
         private const val CONNECT_TIMEOUT_MS = 10_000L
+
+        /** Darb's own library is there for sure: late, it's the phone that's busy, with a car just joined. */
+        private const val OWN_TIMEOUT_MS = 60_000L
         private const val SEARCH_NOTIFY_TIMEOUT_MS = 3_000L
         private const val NOTICE_MS = 10_000L
         private const val MAX_RECONNECTS = 5

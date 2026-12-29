@@ -4,6 +4,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.os.Binder
+import android.os.Handler
+import android.os.IBinder
+import android.os.IInterface
 import android.os.Looper
 import android.os.SystemClock
 import androidx.media3.common.MediaItem
@@ -14,14 +18,17 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionToken
+import app.darb.car.LastHeard
 import app.darb.car.library.player.AudioCache
 import app.darb.car.library.sound.CarSound
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import net.prototux.aare.aap.pcm.PcmFormat
 import net.prototux.aare.media.ArtLoader
+import net.prototux.aare.media.DefaultMediaHub
 import net.prototux.aare.media.MediaApp
 import net.prototux.aare.media.MediaConnection
 import net.prototux.aare.player.CarPlayerAudio
@@ -44,6 +51,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 import java.io.File
 import java.io.IOException
+import java.lang.reflect.Proxy
 import java.time.Duration
 import kotlin.math.abs
 
@@ -84,14 +92,15 @@ class DarbLibraryServiceTest {
 
     private fun start() {
         service = Robolectric.buildService(DarbLibraryService::class.java).create()
-        val component = ComponentName(context, DarbLibraryService::class.java)
-        val intent = Intent(MediaLibraryService.SERVICE_INTERFACE).setComponent(component)
-        shadowOf(RuntimeEnvironment.getApplication()).setComponentNameAndServiceForBindService(component, service.get().onBind(intent))
-        browser = await(MediaBrowser.Builder(context, SessionToken(context, component)).setListener(object : MediaBrowser.Listener {
+        answers(service.get().onBind(asked())!!)
+        browser = await(MediaBrowser.Builder(context, SessionToken(context, component())).setListener(object : MediaBrowser.Listener {
             override fun onChildrenChanged(browser: MediaBrowser, parentId: String, itemCount: Int, params: MediaLibraryService.LibraryParams?) { changedLists += parentId }
             override fun onError(controller: MediaController, sessionError: SessionError) { notices += sessionError.message }
         }).buildAsync())
     }
+
+    private fun component() = ComponentName(context, DarbLibraryService::class.java)
+    private fun asked() = Intent(MediaLibraryService.SERVICE_INTERFACE).setComponent(component())
 
     private fun stop() {
         browser.release()
@@ -380,6 +389,55 @@ class DarbLibraryServiceTest {
         } finally {
             screens.release()
             scope.cancel()
+        }
+    }
+
+    /** The car session's own way to the library, on a phone that answers as [binder] does. */
+    private fun joinedThrough(binder: IBinder, test: (DefaultMediaHub, LastHeard) -> Unit) {
+        answers(binder)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val hub = DefaultMediaHub(context, scope)
+        try {
+            until("the library is found") { hub.apps.value.any { it.packageName == context.packageName } }
+            test(hub, LastHeard(hub, scope).also { it.takeUp(context.packageName, play = false) })
+        } finally {
+            hub.release()
+            scope.cancel()
+        }
+    }
+
+    private fun answers(binder: IBinder) = shadowOf(RuntimeEnvironment.getApplication()).setComponentNameAndServiceForBindService(component(), binder)
+
+    /** So much of the phone's time goes by, without waiting for it. */
+    private fun later(ms: Long) = repeat((ms / 100).toInt()) {
+        ShadowSystemClock.advanceBy(Duration.ofMillis(100))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    @Test fun `a phone busy with the car just joined has its time to answer`() {
+        carArrives()
+        val real = service.get().onBind(asked())!!
+        val type = Class.forName("androidx.media3.session.IMediaSessionService")
+        val main = Handler(Looper.getMainLooper())
+        // Hears the call at once, and gets round to it twenty seconds later.
+        val busy = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, call, with -> main.postDelayed({ call.invoke(real, *with) }, 20_000); null }
+        joinedThrough(Binder().apply { attachInterface(busy as IInterface, type.name) }) { hub, last ->
+            later(15_000)
+            assertTrue("${hub.connection.value?.status?.value}", hub.connection.value?.status?.value is MediaConnection.Status.Connecting)
+            last.playPause(context.packageName)
+            later(6_000)
+            until("it plays, pressed once", condition = heard(1))
+        }
+    }
+
+    @Test fun `a press on play tries again when the library couldn't be reached`() {
+        carArrives()
+        joinedThrough(Binder()) { hub, last ->
+            later(90_000)
+            assertTrue("${hub.connection.value?.status?.value}", hub.connection.value?.status?.value is MediaConnection.Status.Failed)
+            answers(service.get().onBind(asked())!!)
+            last.playPause(context.packageName)
+            until("it plays, pressed once", condition = heard(1))
         }
     }
 
