@@ -76,6 +76,19 @@ class PcmConverterTest {
         }
     }
 
+    @Test fun eachOfTwoChannelsKeepsItsOwnTone() {
+        val left = tone(440.0, 44_100, 44_100)
+        val right = tone(3_000.0, 44_100, 44_100, 12_000.0)
+        val both = samples(convert(PcmConverter(44_100, 2, PcmFormat(48_000, 2)), pcm(ShortArray(2 * left.size) { if (it % 2 == 0) left[it / 2] else right[it / 2] })))
+        fun channel(c: Int) = ShortArray(both.size / 2) { both[2 * it + c] }
+        val l = clean(channel(0), 440.0, 48_000)
+        val r = clean(channel(1), 3_000.0, 48_000, 12_000.0)
+        assertTrue("$l and $r dB clean", l > 75 && r > 75)
+        // One channel at a time, as on a car's single one, comes to the same.
+        assertArrayEquals(samples(convert(PcmConverter(44_100, 1, PcmFormat(48_000, 1)), pcm(left))), channel(0))
+        assertArrayEquals(samples(convert(PcmConverter(44_100, 1, PcmFormat(48_000, 1)), pcm(right))), channel(1))
+    }
+
     @Test fun lowRatesOfOldRecordingsAndRadiosAreRaisedCleanly() {
         for (rate in listOf(8_000, 11_025, 16_000, 22_050, 24_000, 32_000)) for (car in listOf(44_100, 48_000)) {
             val sound = samples(convert(PcmConverter(rate, 1, PcmFormat(car, 1)), pcm(tone(1_000.0, rate, rate))))

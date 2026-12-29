@@ -50,7 +50,7 @@ internal class CarAudioOutput(private val config: OutputConfig, val format: PcmF
     @Volatile private var volume = 1f
     private val listeners = CopyOnWriteArrayList<AudioOutput.Listener>()
 
-    /** Waiting for enough to go on with, for [held] bytes of silence already. The car's thread's. */
+    /** Waiting for enough to go on with, for [held] bytes of silence since there was any. The car's thread's. */
     private var gathering = true
     private var held = 0
 
@@ -97,7 +97,8 @@ internal class CarAudioOutput(private val config: OutputConfig, val format: PcmF
         if (gathering) {
             // Not for ever: sound that doesn't come is for the player to wait for, and to say so,
             // which it does as soon as nothing is left here.
-            if (!stopped && held < longest && queue.pending < enough) { held += length; return 0 }
+            val ready = queue.pending
+            if (!stopped && ready < enough && held < longest) { if (ready > 0) held += length; return 0 }
             gathering = false
             held = 0
         }

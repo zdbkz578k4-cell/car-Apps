@@ -160,6 +160,23 @@ class CarSoundTest {
         assertEquals(100_000, out.positionUs)
     }
 
+    @Test fun howeverLongNothingCameTheFirstWordIsNotSaidAlone() {
+        val source = source()
+        val buf = car.ms(40)
+        for (reads in 1..60) {
+            val out = output()
+            out.play()
+            repeat(reads) { source.read(buf, 0, buf.size) }
+            made = 0
+            out.write(sound(26), 1, 0)
+            repeat(5) { source.read(buf, 0, buf.size); assertTrue("after ${reads * 40} ms it waits for the rest", buf.all { it == 0.toByte() }) }
+            repeat(20) { out.write(sound(26), 1, 0) }
+            source.read(buf, 0, buf.size)
+            assertEquals(listOf(1, 2, 3), samples(buf))
+            out.release()
+        }
+    }
+
     @Test fun aPauseIsSilentAndPlayingOnSaysTheLastMomentAgain() {
         val out = output()
         var source = source()
