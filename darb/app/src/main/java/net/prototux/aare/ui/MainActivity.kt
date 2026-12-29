@@ -62,6 +62,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -132,6 +133,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.graphics.drawable.toBitmap
+import app.darb.car.Digits
+import app.darb.car.phone.LibraryPage
 import java.text.DateFormat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -200,6 +203,11 @@ import rikka.shizuku.Shizuku
 
 /** The phone side: what's connected, what's set up, and the settings. */
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        Digits.over(newBase)?.let(::applyOverrideConfiguration)
+    }
+
     // Each time the app comes to the front, not only when it starts: a release published while
     // AARE stayed in memory shows the next time it's opened (UpdateChecker limits how often it asks).
     override fun onResume() {
@@ -236,6 +244,7 @@ class MainActivity : ComponentActivity() {
 
 /** The settings pages, Android Auto style: one per topic, opened from the home page. */
 private enum class Page(val titleRes: Int, val subtitleRes: Int, val icon: ImageVector, val parent: Page? = null) {
+    LIBRARY(R.string.darb_page_title, R.string.darb_page_subtitle, Icons.AutoMirrored.Rounded.LibraryBooks),
     CAR_SCREEN(R.string.setup_page_car_screen_title, R.string.setup_page_car_screen_subtitle, Icons.Rounded.Dashboard),
     FACES(R.string.faces_page_title, R.string.faces_page_title, Icons.Rounded.Schedule, parent = CAR_SCREEN),
     APPS(R.string.setup_page_apps_title, R.string.setup_page_apps_subtitle, Icons.Rounded.Apps),
@@ -306,6 +315,7 @@ private fun Home() {
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     when (p) {
+                        Page.LIBRARY -> item { LibraryPage() }
                         Page.CAR_SCREEN -> {
                             item { CarScreenSettings(settings, refresh) { page = Page.FACES } }
                             item { TouchCalibrationCard() }
@@ -353,7 +363,7 @@ private fun CategoryRow(page: Page, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Header() = app.darb.car.ui.PhoneHeader(night = isSystemInDarkTheme())
+private fun Header() = app.darb.car.phone.PhoneHeader(night = isSystemInDarkTheme())
 
 @Composable
 internal fun Section(title: String, content: @Composable () -> Unit) {

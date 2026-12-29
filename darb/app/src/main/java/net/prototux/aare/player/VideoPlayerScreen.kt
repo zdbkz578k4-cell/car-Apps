@@ -58,6 +58,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import android.os.SystemClock
+import app.darb.car.ui.LeftToRight
 import net.prototux.aare.ui.car.CarFocusVisibility
 import net.prototux.aare.ui.car.carAdjustable
 import androidx.compose.ui.graphics.Brush
@@ -448,12 +449,14 @@ private fun Controls(
                 Box(Modifier.size(10.dp).clip(CircleShape).background(Color(0xFFE53935)))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.live_tv_live), color = Color.White, style = MaterialTheme.typography.labelLarge)
-            } else Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(formatTime(position), color = Color.White, style = MaterialTheme.typography.labelLarge)
-                SeekBar(position, duration, onSeekTo, onScrub, Modifier.weight(1f).padding(horizontal = 12.dp))
-                Text(if (duration > 0) formatTime(duration) else "--:--", color = Color.White, style = MaterialTheme.typography.labelLarge)
+            } else LeftToRight {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(formatTime(position), color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    SeekBar(position, duration, onSeekTo, onScrub, Modifier.weight(1f).padding(horizontal = 12.dp))
+                    Text(if (duration > 0) formatTime(duration) else "--:--", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            LeftToRight { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 // Picture size, on the left: pressing goes fit, zoom, stretch.
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
                     CircleButton(Icons.Rounded.AspectRatio, stringResource(R.string.video_fit_change), onClick = onFit)
@@ -488,7 +491,7 @@ private fun Controls(
                     }
                     CircleButton(Icons.Rounded.Add, stringResource(R.string.video_sync_later), onClick = { onSync(SYNC_STEP_MS) })
                 }
-            }
+            } }
         }
     }
 }

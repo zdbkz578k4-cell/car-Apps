@@ -107,6 +107,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.darb.car.ui.LeftToRight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -1062,7 +1063,7 @@ private fun MediaCard(state: CarUiState, actions: CarActions, compact: Boolean, 
                 Art(np, 80)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) { content() }
-                MediaButtons(np, actions)
+                LeftToRight { Row(verticalAlignment = Alignment.CenterVertically) { MediaButtons(np, actions) } }
             }
         } else {
             Column(Modifier.fillMaxSize().padding(pad)) {
@@ -1089,7 +1090,7 @@ private fun MediaCard(state: CarUiState, actions: CarActions, compact: Boolean, 
                     )
                     Spacer(Modifier.height(if (narrow) 8.dp else 12.dp))
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { MediaButtons(np, actions, skips = skips) }
+                LeftToRight { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { MediaButtons(np, actions, skips = skips) } }
             }
         }
     } }

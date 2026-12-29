@@ -17,9 +17,10 @@ import app.darb.car.drive.LocalSpeedSource
 import app.darb.car.drive.ShownSpeed
 import app.darb.car.library.LibraryNow
 import app.darb.car.library.Section
+import app.darb.car.phone.LibraryPage
+import app.darb.car.phone.PhoneHeader
 import app.darb.car.prayer.Place
 import app.darb.car.ui.LocalWallClock
-import app.darb.car.ui.PhoneHeader
 import com.android.resources.Density
 import com.android.resources.LayoutDirection
 import com.android.resources.ScreenOrientation
@@ -148,7 +149,7 @@ class DarbMockups {
         return b
     }
 
-    private object NoActions : CarActions {
+    internal object NoActions : CarActions {
         override fun openApp(app: CarAppEntry) = Unit
         override fun goHome() = Unit
         override fun openLauncher() = Unit
@@ -175,6 +176,18 @@ class DarbPhoneMockups {
         deviceConfig = DeviceConfig.PIXEL_5.copy(softButtons = false, locale = "ar-rSA", layoutDirection = LayoutDirection.RTL),
         theme = "android:Theme.Material.Light.NoActionBar", supportsRtl = true,
     )
+
+    @Test fun library() = page(false, adab = true)
+    @Test fun libraryNight() = page(true, adab = null)
+
+    /** The library's page, with and without the Adab app on the phone. */
+    private fun page(night: Boolean, adab: Boolean?) = paparazzi.snapshot {
+        PhoneTheme(dark = night) {
+            Surface(Modifier.fillMaxSize()) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 48.dp)) { LibraryPage(adab, {}, 126L * 1024 * 1024) {} }
+            }
+        }
+    }
 
     @Test fun headerDay() = header(false)
     @Test fun headerNight() = header(true)

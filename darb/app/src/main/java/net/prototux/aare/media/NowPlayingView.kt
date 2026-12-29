@@ -69,7 +69,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.graphicsLayer
+import app.darb.car.ui.LeftToRight
 import kotlinx.coroutines.delay
+import net.prototux.aare.BuildConfig
 import net.prototux.aare.R
 import net.prototux.aare.ui.theme.LocalCarDimens
 import net.prototux.aare.ui.car.CarFocusVisibility
@@ -124,7 +126,8 @@ internal fun NowPlayingView(hub: DefaultMediaHub, source: PlaybackSource, state:
         // a soft backdrop of the art, fading into the background
         // While driving there's no visual at all: the plain player, its controls always there.
         val visualOn = NowPlayingVisuals.onNowPlaying(hub.settings.nowPlayingVisual, driving) != null
-        if (info.art != null && (!visualOn || hub.settings.visualizerArtBackground)) {
+        // Not behind the signs of Darb's library: their big plain figures would run through the text.
+        if (info.art != null && info.packageName != BuildConfig.APPLICATION_ID && (!visualOn || hub.settings.visualizerArtBackground)) {
             Image(info.art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.22f)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
         }
@@ -181,7 +184,8 @@ internal fun NowPlayingView(hub: DefaultMediaHub, source: PlaybackSource, state:
                                 strip(Modifier.weight(1f).fillMaxWidth())
                             }
                         }
-                        IslandControls(hub, source, state, setView, wake, wakeKey = info.title to info.playing, Modifier.align(Alignment.BottomCenter), playFocus)
+                        val bottom = Modifier.align(Alignment.BottomCenter)
+                        LeftToRight { IslandControls(hub, source, state, setView, wake, wakeKey = info.title to info.playing, bottom, playFocus) }
                     }
                 } else {
                     Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -192,7 +196,7 @@ internal fun NowPlayingView(hub: DefaultMediaHub, source: PlaybackSource, state:
                 }
                 if (portrait || visual == null) {
                     Spacer(Modifier.height(12.dp))
-                    Controls(hub, source, state, setView, playFocus)
+                    LeftToRight { Controls(hub, source, state, setView, playFocus) }
                 }
             }
         }
@@ -294,7 +298,8 @@ private fun Details(state: SourceState, info: PlaybackInfo, source: PlaybackSour
         }
     }
     Spacer(Modifier.height(16.dp))
-    Progress(info, state.canSeek, source::seekTo)
+    // A Row's or a Column's child stays one, whichever way its own content runs.
+    LeftToRight { Column { Progress(info, state.canSeek, source::seekTo) } }
 }
 
 /**

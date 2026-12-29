@@ -1,4 +1,4 @@
-package app.darb.car.ui
+package app.darb.car.phone
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +17,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.darb.car.ui.LocalSignScale
+import app.darb.car.ui.RoadColors
+import app.darb.car.ui.RoadScene
+import app.darb.car.ui.RoadSign
+import app.darb.car.ui.SignPaint
+import app.darb.car.ui.signText
 import net.prototux.aare.R
 
 /** The top of the phone app: the car screen's road, with Darb's name on its sign. */

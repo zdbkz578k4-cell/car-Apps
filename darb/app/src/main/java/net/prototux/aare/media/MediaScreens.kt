@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +59,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
@@ -66,6 +69,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
+import app.darb.car.library.Library
+import app.darb.car.library.LibraryNow
+import net.prototux.aare.BuildConfig
 import net.prototux.aare.R
 import net.prototux.aare.ui.theme.LocalCarDimens
 import kotlinx.coroutines.delay
@@ -184,21 +190,27 @@ private fun TopBar(app: MediaApp, ui: MediaUi, status: MediaConnection.Status, s
         Modifier.fillMaxWidth().height(d.touchTarget + 16.dp).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val tabs = ui.tabs
         if (ui.canGoBack) {
             CircleButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.common_back), onClick = ui::back)
-        } else {
+            Spacer(Modifier.width(12.dp))
+        } else if (!app.isDarb || tabs.isNullOrEmpty()) {
             Box(Modifier.size(d.touchTarget), contentAlignment = Alignment.Center) { AppBadge(app, 48) }
-        }
-        Spacer(Modifier.width(12.dp))
-        val tabs = ui.tabs
+            Spacer(Modifier.width(12.dp))
+        } // Darb's own tabs say where one is, and need the room.
         Box(Modifier.weight(1f)) {
             when {
-                ui.view == MediaView.NOW_PLAYING -> Title(app.label)
+                ui.view == MediaView.NOW_PLAYING -> Title(if (app.isDarb) darbSection() ?: app.label else app.label)
                 ui.view == MediaView.QUEUE -> Title(stringResource(R.string.media_queue_title))
                 ui.view == MediaView.SEARCH -> Title(ui.query.ifEmpty { stringResource(R.string.media_search_app, app.label) })
                 ui.stack.isNotEmpty() -> Title(ui.stack.last().title)
                 !tabs.isNullOrEmpty() -> Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    tabs.forEachIndexed { i, item -> Pill(item.titleText, selected = i == ui.tab, onClick = { ui.selectTab(i) }) }
+                    tabs.forEachIndexed { i, item ->
+                        // The one that's open is never half out of sight.
+                        val shown = remember { BringIntoViewRequester() }
+                        if (i == ui.tab) LaunchedEffect(shown) { shown.bringIntoView() }
+                        Box(Modifier.bringIntoViewRequester(shown)) { Pill(item.titleText, selected = i == ui.tab, onClick = { ui.selectTab(i) }) }
+                    }
                 }
                 else -> Title(app.label)
             }
@@ -213,7 +225,7 @@ private fun TopBar(app: MediaApp, ui: MediaUi, status: MediaConnection.Status, s
         if (ui.view == MediaView.NOW_PLAYING) {
             CircleButton(Icons.Rounded.LibraryMusic, stringResource(R.string.media_action_browse), onClick = { ui.opened = true; ui.view = MediaView.BROWSE })
         } else if (ui.view == MediaView.BROWSE && source.info != null) {
-            NowPlayingChip(source) { ui.opened = true; ui.view = MediaView.NOW_PLAYING }
+            NowPlayingChip(source, if (app.isDarb) MaterialTheme.shapes.small else CircleShape) { ui.opened = true; ui.view = MediaView.NOW_PLAYING }
         }
     }
 }
@@ -234,16 +246,23 @@ internal fun AppBadge(app: MediaApp, sizeDp: Int) {
     }
 }
 
-/** Small "now playing" shortcut: the art with an equalizer badge. */
+/** Darb's own library, among the media apps. */
+private val MediaApp.isDarb: Boolean get() = packageName == BuildConfig.APPLICATION_ID
+
+/** The section of what plays in it. */
 @Composable
-private fun NowPlayingChip(source: SourceState, onClick: () -> Unit) {
+private fun darbSection(): String? = LibraryNow.section.collectAsState().value?.let { stringResource(Library.title(it)) }
+
+/** Small "now playing" shortcut: the art, round or as a sign is ([shape]), with an equalizer badge. */
+@Composable
+private fun NowPlayingChip(source: SourceState, shape: Shape, onClick: () -> Unit) {
     val info = source.info ?: return
     Row(
         Modifier.height(64.dp).clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.secondaryContainer)
             .carClickable(MaterialTheme.shapes.extraLarge, onClick = onClick).padding(start = 8.dp, end = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ArtBox(info.art, Icons.Rounded.MusicNote, Modifier.size(48.dp), CircleShape)
+        ArtBox(info.art, Icons.Rounded.MusicNote, Modifier.size(48.dp), shape)
         Spacer(Modifier.width(12.dp))
         Icon(
             if (info.playing) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow, stringResource(R.string.media_now_playing_label),

@@ -12,7 +12,8 @@ import java.io.File
 /** What was heard lately, kept in the app's cache: a surah heard again, or a place gone back to, needs no network. */
 @OptIn(UnstableApi::class)
 internal object AudioCache {
-    private const val MOST_BYTES = 300L * 1024 * 1024
+    /** As the phone counts them: "300 MB" is what its page says. */
+    private const val MOST_BYTES = 300L * 1000 * 1000
 
     // The application's context, which lives as long as this does.
     @SuppressLint("StaticFieldLeak")

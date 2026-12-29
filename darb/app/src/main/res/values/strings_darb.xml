@@ -126,6 +126,24 @@
     <string name="darb_no_maps_title">No maps app for the car screen</string>
     <string name="darb_no_maps_text">Install Organic Maps or OsmAnd on the phone. Google Maps and Waze show their next turn here while they guide on the phone.</string>
 
+    <!-- The phone app's page of the library -->
+    <string name="darb_page_title">Darb\'s library</string>
+    <string name="darb_page_subtitle">Quran, podcasts, literature and radio</string>
+    <string name="darb_page_adab">The Adab sign</string>
+    <string name="darb_page_adab_app">Open the Adab app</string>
+    <string name="darb_page_adab_app_text">The sign in the car opens the app on this phone, with its downloads and the places you stopped at, instead of Darb\'s own section</string>
+    <string name="darb_page_kept">Kept on the phone</string>
+    <string name="darb_page_kept_text">What you listened to lately stays for a while, up to 300 MB, so it goes on where the network doesn\'t reach. The oldest makes room for the newest.</string>
+    <string name="darb_page_clear">Clear</string>
+    <string name="darb_page_sources">Where it comes from</string>
+    <string name="darb_source_quran">The Quran and its stations</string>
+    <string name="darb_source_podcasts">Podcasts</string>
+    <string name="darb_source_podcasts_text">Their makers\' own feeds, played from their servers</string>
+    <string name="darb_source_adab">Literature and history</string>
+    <string name="darb_source_adab_text">The Adab app\'s catalogue of books and lessons read aloud</string>
+    <string name="darb_source_radio">Stations from Saudi Arabia</string>
+    <string name="darb_source_owners">All of it belongs to its makers. Darb plays it from where they put it, and doesn\'t publish it again.</string>
+
     <string name="darb_about_source">Darb\'s source code</string>
     <string name="darb_about_fonts">Fonts</string>
 </resources>

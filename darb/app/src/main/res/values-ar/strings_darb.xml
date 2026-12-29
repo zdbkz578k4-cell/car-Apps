@@ -140,6 +140,23 @@
     <string name="darb_no_maps_title">لا يوجد تطبيق خرائط لشاشة السيارة</string>
     <string name="darb_no_maps_text">ثبّت «أورجانيك مابس» أو «أوسماند» على الهاتف. أما خرائط جوجل وويز فتظهر هنا إرشاداتهما للمنعطف التالي وهما تعملان على الهاتف.</string>
 
+    <string name="darb_page_title">مكتبة «درب»</string>
+    <string name="darb_page_subtitle">القرآن والبودكاست والأدب والراديو</string>
+    <string name="darb_page_adab">لوحة «أدب»</string>
+    <string name="darb_page_adab_app">افتح تطبيق «أدب»</string>
+    <string name="darb_page_adab_app_text">تفتح اللوحة في السيارة التطبيق المثبّت على هذا الهاتف، بتنزيلاته ومواضع التوقف فيه، بدل قسم «درب»</string>
+    <string name="darb_page_kept">المحفوظ على الهاتف</string>
+    <string name="darb_page_kept_text">يبقى ما سمعته أخيرًا مدةً على الهاتف، حتى 300 م.ب، ليُكمل الصوت حيث لا تصل الشبكة. ويُحذف الأقدم ليحل محله الأحدث.</string>
+    <string name="darb_page_clear">امسح</string>
+    <string name="darb_page_sources">مصادر المحتوى</string>
+    <string name="darb_source_quran">القرآن الكريم وإذاعاته</string>
+    <string name="darb_source_podcasts">البودكاست</string>
+    <string name="darb_source_podcasts_text">من خلاصات أصحابه، ويُشغَّل من خوادمهم</string>
+    <string name="darb_source_adab">الأدب والتاريخ</string>
+    <string name="darb_source_adab_text">فهرس تطبيق «أدب» من الكتب والدروس المسموعة</string>
+    <string name="darb_source_radio">إذاعات من السعودية</string>
+    <string name="darb_source_owners">المحتوى كله لأصحابه. يشغّله «درب» من حيث وضعوه، ولا يعيد نشره.</string>
+
     <string name="darb_about_source">مصدر «درب»</string>
     <string name="darb_about_fonts">الخطوط</string>
 </resources>

@@ -5,7 +5,7 @@ import net.prototux.aare.R
 /** The project's own links, for the About screen. Not translatable: URLs, not UI text. */
 object AboutLinks {
     /** Darb's own source code: what's on this phone, as the licence asks. */
-    const val DARB = "https://github.com/zdbkz578k4-cell/car-Apps/tree/main/darb"
+    const val DARB = "https://github.com/zdbkz578k4-cell/car-Apps"
     const val REPOSITORY = "https://github.com/prototux/AARE"
     const val ISSUES = "https://github.com/prototux/AARE/issues"
     const val DISCUSSIONS = "https://github.com/prototux/AARE/discussions"

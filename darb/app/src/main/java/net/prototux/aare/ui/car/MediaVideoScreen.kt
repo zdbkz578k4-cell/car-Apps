@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.darb.car.ui.LeftToRight
 import net.prototux.aare.launch.AppLauncher
 import net.prototux.aare.ui.theme.carBackdrop
 import net.prototux.aare.R
@@ -132,10 +133,14 @@ private fun ControlBar(np: NowPlaying?, app: MediaApp, actions: CarActions, vide
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        RoundIcon(Icons.Rounded.SkipPrevious, stringResource(R.string.media_action_previous), filled = false) { actions.mediaPrevious() }
-        RoundIcon(if (np?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            stringResource(R.string.media_action_play_pause), filled = true) { actions.mediaPlayPause() }
-        RoundIcon(Icons.Rounded.SkipNext, stringResource(R.string.media_action_next), filled = false) { actions.mediaNext() }
+        LeftToRight {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RoundIcon(Icons.Rounded.SkipPrevious, stringResource(R.string.media_action_previous), filled = false) { actions.mediaPrevious() }
+                RoundIcon(if (np?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    stringResource(R.string.media_action_play_pause), filled = true) { actions.mediaPlayPause() }
+                RoundIcon(Icons.Rounded.SkipNext, stringResource(R.string.media_action_next), filled = false) { actions.mediaNext() }
+            }
+        }
         if (video) RoundIcon(Icons.Rounded.Fullscreen, stringResource(R.string.media_video_full_screen), filled = false, onClick = onFullScreen)
         RoundIcon(Icons.Rounded.Close, stringResource(R.string.media_video_close), filled = false, onClick = onClose)
     }
