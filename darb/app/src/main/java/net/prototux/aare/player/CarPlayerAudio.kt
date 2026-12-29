@@ -30,8 +30,16 @@ object CarPlayerAudio {
     @Volatile var playing = false
         private set
 
+    /**
+     * Darb: its library (the Quran, podcasts...) means to play. Its sound has a way of its own to
+     * the car (app.darb.car.library.sound.CarSound); only which of the two has the media channel is
+     * decided here. They don't play together: each takes the phone's audio focus from the other.
+     */
+    @Volatile var library = false
+        private set
+
     /** The player's sound should have the car's media channel now. */
-    val wantsChannel: Boolean get() = active && playing
+    val wantsChannel: Boolean get() = active && playing || library
 
     /**
      * Called (any thread) when [wantsChannel] may have changed. The car session sets it while it
@@ -55,6 +63,12 @@ object CarPlayerAudio {
     fun setPlaying(on: Boolean) {
         if (playing == on) return
         playing = on
+        listener?.invoke()
+    }
+
+    fun setLibrary(on: Boolean) {
+        if (library == on) return
+        library = on
         listener?.invoke()
     }
 

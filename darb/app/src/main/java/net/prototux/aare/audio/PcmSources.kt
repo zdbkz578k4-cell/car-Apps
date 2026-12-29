@@ -35,6 +35,11 @@ interface PcmSource {
     /** Blocking read, like AudioRecord.read; -1 once the source is gone. */
     fun read(buf: ByteArray, offset: Int, length: Int): Int
     fun release()
+    /**
+     * Darb: for a source that waits for its reader (CarAudioOut's "patient" one). The car's stream
+     * closed before the car had played all it was given, so the next read starts a moment back.
+     */
+    fun replay() = Unit
     /** Why [start] returned false, for the car audio screen (the root cause, short); null if unknown. */
     val failure: String? get() = null
 }

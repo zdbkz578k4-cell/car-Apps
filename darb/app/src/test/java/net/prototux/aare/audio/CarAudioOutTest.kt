@@ -26,10 +26,10 @@ class CarAudioOutTest {
     private data object Quiet : Step
     private data object End : Step
 
-    private class FakeFocus(granted: Boolean) : CarAudioOut.Focus {
+    private class FakeFocus(granted: Boolean, private val onRequest: (FakeFocus) -> Unit = {}) : CarAudioOut.Focus {
         @Volatile override var granted = granted
         val requests: MutableList<Boolean> = java.util.Collections.synchronizedList(mutableListOf())
-        override fun request(playing: Boolean) { requests += playing }
+        override fun request(playing: Boolean) { requests += playing; if (playing) onRequest(this) }
     }
 
     /** The car's channel: records what reaches it, always with room. */
@@ -74,6 +74,9 @@ class CarAudioOutTest {
         private var at = 0
         val played = CountDownLatch(1)
         val released = AtomicInteger()
+        /** Where the reading was at each replay (Darb's patient source). */
+        val replays: MutableList<Int> = java.util.Collections.synchronizedList(mutableListOf())
+        override fun replay() { replays += at }
         override fun start(): Boolean { whileStarting(); return starts }
         override fun read(buf: ByteArray, offset: Int, length: Int): Int {
             if (at == steps.size) { played.countDown(); Thread.sleep(1); return 0 }
@@ -103,16 +106,19 @@ class CarAudioOutTest {
         silenceMs: Long = CarAudioOut.SILENCE_MS,
         sink: FakeSink = FakeSink(stream),
         holdThroughStalls: Boolean = false,
+        patient: Boolean = false,
+        /** The car's answer to a request, from another thread, as in a session. */
+        onRequest: (FakeFocus, AtomicLong) -> Unit = { _, _ -> },
         before: (FakeFocus, Int) -> Unit = { _, _ -> },
     ): Pair<Run, ScriptedSource> {
         val clock = AtomicLong(100_000)
-        val focus = FakeFocus(granted)
+        val focus = FakeFocus(granted) { onRequest(it, clock) }
         val failures = AtomicInteger()
         val endings = java.util.Collections.synchronizedList(mutableListOf<CarAudioOut.Ended>())
         val failed = CountDownLatch(1)
         val source = ScriptedSource(steps, clock, starts) { before(focus, it) }
         val out = CarAudioOut(source, sink, focus, onFailed = { endings += it; failures.incrementAndGet(); failed.countDown() },
-            clock = { clock.get() }, nanoClock = { clock.get() * 1_000_000 }, silenceMs = silenceMs, holdThroughStalls = holdThroughStalls)
+            clock = { clock.get() }, nanoClock = { clock.get() * 1_000_000 }, silenceMs = silenceMs, holdThroughStalls = holdThroughStalls, patient = patient)
         out.start()
         assertTrue("the capture was read to its end", source.played.await(5, TimeUnit.SECONDS) || failed.await(5, TimeUnit.SECONDS))
         if (steps.lastOrNull() == End || !starts) failed.await(5, TimeUnit.SECONDS)
@@ -200,6 +206,59 @@ class CarAudioOutTest {
         assertEquals(2, r.sink.events.count { it == "start" })
         assertFalse("the message that found focus gone isn't sent", 6 in r.sink.sent)
         assertEquals(listOf(7, 8, 9, 10), r.sink.sent.dropWhile { it != 7 }.take(4))
+    }
+
+    /** Lets [ms] pass in the test's clock while the pump waits, then [then]. */
+    private fun later(clock: AtomicLong, ms: Long, then: () -> Unit) = Thread {
+        Thread.sleep(60) // the pump is waiting by now
+        clock.addAndGet(ms)
+        then()
+    }.start()
+
+    @Test fun aPatientSourceLosesNothingWhileTheCarThinks() {
+        // Two seconds until the car grants the focus: every sound is still there, from the first.
+        val (r, source) = run(sounds(0..19), granted = false, patient = true,
+            onRequest = { focus, clock -> later(clock, 2_000) { focus.granted = true } })
+        assertEquals((0..19).toList(), r.sink.sent)
+        assertTrue(source.replays.isEmpty())
+        // And its time is the one it plays at: no gap after the first message.
+        val ts = r.sink.timestamps
+        assertTrue("one message apart", ts.zipWithNext().all { (a, b) -> b - a == chunk / 2 * 1_000_000L / 16_000 })
+        assertTrue("stamped after the wait", ts.first() >= (100_000L + 2_000) * 1_000)
+    }
+
+    @Test fun aPatientSourceGoesOnAMomentBackWhenTheCarHadTakenTheFocus() {
+        lateinit var time: AtomicLong
+        val (r, source) = run(sounds(0..19), patient = true, onRequest = { _, clock -> time = clock }) { f, i ->
+            if (i == 8) { f.granted = false; later(time, 4_000) { f.granted = true } }
+        }
+        assertEquals(2, r.sink.events.count { it == "start" })
+        // Asked once to go back: this test's source can't, so what was read then is what's missing.
+        assertEquals(listOf(9), source.replays)
+        assertEquals((0..7).toList() + (9..19).toList(), r.sink.sent)
+        assertEquals("the focus was asked for once, and given back at the end", listOf(true, false), r.focus.requests)
+        val ts = r.sink.timestamps
+        assertTrue("time only goes forward", ts.zipWithNext().all { (a, b) -> b > a })
+    }
+
+    @Test fun aLongSilenceStillClosesAPatientStream() {
+        val (r, _) = run(sounds(0..4) + List(50) { Quiet }, patient = true)
+        assertEquals(listOf(true, false), r.focus.requests)
+        assertFalse(r.sink.started)
+    }
+
+    @Test fun stoppingWhileAPatientSourceWaitsGivesTheFocusBack() {
+        val focus = FakeFocus(false)
+        val clock = AtomicLong(100_000)
+        val source = ScriptedSource(sounds(0..5), clock)
+        val out = CarAudioOut(source, FakeSink(AudioStreamType.AUDIO_STREAM_MEDIA), focus, clock = { clock.get() },
+            nanoClock = { clock.get() * 1_000_000 }, patient = true)
+        out.start()
+        Thread.sleep(100)
+        assertEquals("one message read, then it waits", 1L, source.played.count)
+        out.stop()
+        assertEquals(1, source.released.get())
+        assertEquals(listOf(true, false), focus.requests)
     }
 
     @Test fun aCaptureThatEndsByItselfReportsAFailure() {

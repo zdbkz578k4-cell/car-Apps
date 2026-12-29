@@ -109,6 +109,7 @@ import net.prototux.aare.audio.PhoneRecording
 import net.prototux.aare.aap.pcm.PcmFormat
 import net.prototux.aare.tts.CarVoice
 import net.prototux.aare.player.CarPlayerAudio
+import app.darb.car.library.sound.CarSound
 import net.prototux.aare.R
 import net.prototux.aare.host.CarRuntime
 import net.prototux.aare.media.MediaHub
@@ -1660,6 +1661,8 @@ class CarSession(
     private var mediaChannel: AudioChannel? = null
     /** True while [audioOuts] holds the video player's own stream on the media channel (main thread). */
     private var playerHasMedia = false
+    /** Darb: the player that has it is its library, not the video player (main thread). */
+    private var playerIsLibrary = false
 
     /** This session's CarNotificationListener.sink: a field, so teardown can tell it from a newer session's. */
     private val notificationSink: (net.prototux.aare.notify.CarNotificationListener.Message) -> Unit = { m ->
@@ -1680,7 +1683,7 @@ class CarSession(
             if (!closed && ch != null) {
                 // Only switch when the owner changes: a repeat call mustn't restart the stream.
                 if (CarPlayerAudio.wantsChannel) {
-                    if (!playerHasMedia) startPlayerAudio(ch)
+                    if (!playerHasMedia || playerIsLibrary != CarPlayerAudio.library) startPlayerAudio(ch)
                 } else if (playerHasMedia) {
                     audioOuts.remove(AudioStreamType.AUDIO_STREAM_MEDIA)?.stop()
                     playerHasMedia = false
@@ -1699,18 +1702,20 @@ class CarSession(
         // The capture's stream is gone: nothing to mute the phone for.
         audioMethods.remove(channel.streamType)
         playerHasMedia = true
-        DiagLog.add("car video: the player's sound goes to the car's media channel (${cfg.samplingRate} Hz x ${cfg.numberOfChannels})")
+        playerIsLibrary = CarPlayerAudio.library
+        DiagLog.add("${if (playerIsLibrary) "library" else "car video"}: the player's sound goes to the car's media channel (${cfg.samplingRate} Hz x ${cfg.numberOfChannels})")
         val silence = StartSilence.configured(wireless, guidance = false, aap.headUnitVersion?.first,
             vehicleOverride?.wifiMediaStartSilence, vehicleOverride?.wifiGuidanceStartSilence)
         lateinit var out: CarAudioOut
-        out = CarAudioOut(CarPlayerAudio.Source(PcmFormat(cfg.samplingRate, cfg.numberOfChannels)), AudioChannelSink(channel), audioFocus.media, silence, onFailed = { _ ->
+        val format = PcmFormat(cfg.samplingRate, cfg.numberOfChannels)
+        out = CarAudioOut(if (playerIsLibrary) CarSound.Source(format) else CarPlayerAudio.Source(format), AudioChannelSink(channel), audioFocus.media, silence, onFailed = { _ ->
             main.post {
                 if (audioOuts.remove(channel.streamType, out)) {
                     playerHasMedia = false
-                    DiagLog.add("car video: the player's sound stream stopped")
+                    DiagLog.add("${if (playerIsLibrary) "library" else "car video"}: the player's sound stream stopped")
                 }
             }
-        })
+        }, silenceMs = if (playerIsLibrary) CarAudioOut.LIBRARY_SILENCE_MS else CarAudioOut.SILENCE_MS, patient = playerIsLibrary)
         audioOuts[channel.streamType] = out.also { it.start() }
         updatePhoneMute()
     }

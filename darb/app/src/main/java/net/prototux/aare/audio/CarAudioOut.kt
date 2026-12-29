@@ -37,6 +37,12 @@ class CarAudioOut(
      * for a while instead of cutting (see [onCongested]). Off for USB, prompts and AARE's player.
      */
     private val holdThroughStalls: Boolean = false,
+    /**
+     * Darb: sound with no picture to be late for, from a source that waits for its reader (Darb's
+     * library). Nothing of it is dropped while the car grants the focus: it's read on only then, so
+     * a surah starts with its first word. When the car falls behind, up to [MAX_QUEUED_MS] is kept.
+     */
+    private val patient: Boolean = false,
 ) {
     /** How a capture ended by itself. */
     enum class Ended {
@@ -63,7 +69,8 @@ class CarAudioOut(
     private val primeChunks = chunksFor(PRIME_MS)
     private val underflowBacklog = chunksFor(UNDERFLOW_BACKLOG_MS)
     private val guidance = channel.streamType == AudioStreamType.AUDIO_STREAM_GUIDANCE
-    private val baseBacklog = if (guidance) queueLimit else chunksFor(LIVE_BACKLOG_MS)
+    private val keepAll = guidance || patient
+    private val baseBacklog = if (keepAll) queueLimit else chunksFor(LIVE_BACKLOG_MS)
     /** Until when (elapsedRealtime) to keep the larger backlog after the car reported an underflow. */
     @Volatile private var underflowUntil = 0L
     private val stallBacklog = chunksFor(STALL_BACKLOG_MS)
@@ -161,8 +168,29 @@ class CarAudioOut(
             if (!channel.sendPcm(b, 10, chunk, ts)) return
             if (!guidance) PcmTap.ring?.write(b, 10, chunk, clock())
         }
+        // Darb: a patient source's sound waited with it, so its time starts now.
+        fun restamp() {
+            val late = (nanoClock() / 1_000 - clockStartUs) * rate / 1_000_000 - frames
+            if (late <= 0) return
+            frames += late
+            repeat(queued.size) { queued.removeFirst().let { (b, t) -> queued.addLast(b to t + late * 1_000_000L / rate) } }
+        }
         try {
             while (running) {
+                if (patient && playing && !focus.granted) {
+                    // Not granted yet, or taken back: nothing is read, so nothing is lost.
+                    if (channel.started) {
+                        noteStream(clock())
+                        channel.stopPlayback()
+                        stoppedAtMs = clock()
+                        queued.clear()
+                        if (!guidance) PcmTap.ring?.clear()
+                        source.replay()
+                    }
+                    Thread.sleep(PATIENT_MS)
+                    restamp()
+                    continue
+                }
                 var got = 0
                 while (got < chunk && running) {
                     val n = source.read(buf, 10 + got, chunk - got)
@@ -203,7 +231,7 @@ class CarAudioOut(
                     // behind real time (video lip sync) for the whole stream. Use the base backlog,
                     // not a raised one left over from the last stream's underflow. The silence
                     // counts towards it: on top, it would put the music further behind the video.
-                    val keep = StartSilence.soundKept(baseBacklog, silent, keepAll = channel.streamType == AudioStreamType.AUDIO_STREAM_GUIDANCE)
+                    val keep = StartSilence.soundKept(baseBacklog, silent, keepAll = keepAll)
                     while (queued.size > keep) queued.removeFirst()
                     if (silent > 0) {
                         val at = queued.firstOrNull()?.second ?: ts
@@ -221,6 +249,7 @@ class CarAudioOut(
                     stoppedAtMs = now
                     queued.clear()
                     if (!guidance) PcmTap.ring?.clear()
+                    if (patient) source.replay()
                     continue
                 }
                 if (priming) {
@@ -308,6 +337,10 @@ class CarAudioOut(
          * soon after one ends, and this is still long enough for the pause between two sentences.
          */
         const val VOICE_ENGINE_SILENCE_MS = 800L
+        /** For Darb's library, which says when it stops: a reciter's pause between two verses may be longer than [SILENCE_MS]. */
+        const val LIBRARY_SILENCE_MS = 60_000L
+        /** How often a patient source's reader looks whether the car granted the focus. */
+        private const val PATIENT_MS = 10L
         /** Sound kept while waiting for the car's focus grant. */
         private const val MAX_QUEUED_MS = 1_000
         /** Backlog kept once media plays. */
