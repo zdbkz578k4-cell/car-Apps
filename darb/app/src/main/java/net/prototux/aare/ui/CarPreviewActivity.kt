@@ -1,5 +1,6 @@
 package net.prototux.aare.ui
 
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.view.WindowManager
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
+import app.darb.car.Digits
 import net.prototux.aare.Settings
 import net.prototux.aare.audio.MicRouter
 import net.prototux.aare.host.CarRuntime
@@ -24,6 +26,11 @@ import net.prototux.aare.ui.car.CarScreen
 class CarPreviewActivity : ComponentActivity() {
     private lateinit var runtime: CarRuntime
     private val mic = MicRouter({ null }, {})
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        Digits.over(newBase)?.let(::applyOverrideConfiguration)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()

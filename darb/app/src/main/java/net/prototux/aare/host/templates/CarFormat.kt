@@ -22,7 +22,7 @@ internal object CarFormat {
      * and value (Distance.displayDistance/displayUnit); the _P1 units ask for one decimal, plain
      * km and miles get one when there is one to show ("0.4 mi" must not read "0 mi").
      */
-    fun distance(value: Double, unit: Int, locale: Locale = Locale.getDefault()): String {
+    fun distance(value: Double, unit: Int, locale: Locale = Locale.getDefault(Locale.Category.FORMAT)): String {
         val v = if (value.isFinite()) maxOf(value, 0.0) else 0.0
         return when (unit) {
             UNIT_KILOMETERS_P1 -> String.format(locale, "%.1f km", v)

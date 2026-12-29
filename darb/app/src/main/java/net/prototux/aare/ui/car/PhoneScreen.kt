@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.darb.car.Digits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -249,7 +250,7 @@ private fun recents(context: Context): List<Callee> = runCatching {
             // Withheld and unknown callers have an empty number, not null: nothing to call back.
             val number = c.getString(0)?.takeIf { it.isNotBlank() } ?: continue
             if (!seen.add(number)) continue
-            val ago = DateUtils.getRelativeTimeSpanString(c.getLong(3), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+            val ago = Digits.latin(DateUtils.getRelativeTimeSpanString(c.getLong(3), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))
             out += Callee(c.getString(1).orEmpty(), number, ago, c.getInt(2))
         }
     }

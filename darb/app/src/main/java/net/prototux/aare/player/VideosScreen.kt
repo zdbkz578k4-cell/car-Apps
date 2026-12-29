@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.darb.car.Digits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.prototux.aare.R
@@ -231,7 +232,7 @@ private fun localRow(context: android.content.Context, v: LocalVideo, showFolder
     val parts = listOfNotNull(
         v.durationMs.takeIf { it > 0 }?.let(::formatTime),
         v.folder.takeIf { showFolder && it.isNotBlank() },
-        DateUtils.getRelativeTimeSpanString(v.addedSec * 1000, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS).toString(),
+        Digits.latin(DateUtils.getRelativeTimeSpanString(v.addedSec * 1000, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS)),
     )
     return VideoRow("local:${v.id}", v.title, parts.joinToString(" · "), Icons.Rounded.Movie,
         thumb = { LocalVideos.thumbnail(context, v, THUMB_W, THUMB_H) },

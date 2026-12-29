@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.car.app.model.CarIcon
+import app.darb.car.Digits
 import kotlinx.coroutines.delay
 import net.prototux.aare.R
 import net.prototux.aare.car.CarData
@@ -128,7 +129,7 @@ internal fun TripCard(state: CarUiState, actions: CarActions, compact: Boolean, 
             val dest = trip.destinationTravelEstimates.firstOrNull()
             arrival = dest?.arrivalTimeAtDestination?.let { DateFormat.getTimeFormat(context).format(it.timeSinceEpochMillis) }
             arrivalShort = dest?.arrivalTimeAtDestination?.let {
-                if (DateFormat.is24HourFormat(context)) arrival else java.text.SimpleDateFormat("h:mm", java.util.Locale.getDefault()).format(java.util.Date(it.timeSinceEpochMillis))
+                if (DateFormat.is24HourFormat(context)) arrival else java.text.SimpleDateFormat("h:mm", Locale.getDefault(Locale.Category.FORMAT)).format(java.util.Date(it.timeSinceEpochMillis))
             }
             timeLeft = dest?.remainingTimeSeconds?.let(CarFormat::duration)
             distanceLeft = dest?.remainingDistance?.let { CarFormat.distance(it.displayDistance, it.displayUnit) }
@@ -248,7 +249,7 @@ internal fun PlainClock(modifier: Modifier) {
     val context = LocalContext.current
     BoxWithConstraints(modifier.padding(cardPadding(12.dp)), contentAlignment = Alignment.Center) {
         val time = DateFormat.format(if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm", now).toString()
-        val date = DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd"), now).toString()
+        val date = Digits.latin(DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd"), now))
         // As big as the card allows, the date growing with it: the time is about 2.6 em wide and
         // 1.15 em high, the date (0.26 of it) adds about 0.35 em. FitText shrinks what's still too wide.
         val showDate = maxHeight > 90.dp

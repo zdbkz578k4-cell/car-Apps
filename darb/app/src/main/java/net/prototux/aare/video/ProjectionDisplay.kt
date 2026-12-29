@@ -31,6 +31,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import app.darb.car.Digits
 import net.prototux.aare.ui.car.CarCursors
 import net.prototux.aare.ui.car.CarFocusVisibility
 import net.prototux.aare.ui.car.CarKnobCapture
@@ -183,7 +184,7 @@ class ProjectionDisplay(
             // Android 7's Presentation leaves its window an application one, which only an activity
             // may show; from Android 8 on it picks a presentation type by itself.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) window?.setType(TYPE_PRIVATE_PRESENTATION)
-            val view = ComposeView(context).apply { setContent(content) }
+            val view = ComposeView(Digits.on(context)).apply { setContent(content) }
             val decor: View = window!!.decorView
             decor.setViewTreeLifecycleOwner(this)
             decor.setViewTreeSavedStateRegistryOwner(this)

@@ -167,7 +167,7 @@ private fun rememberFaceData(spec: FaceSpec, state: CarUiState): FaceData {
 @Composable
 private fun clockData(now: Long): FaceData {
     val context = LocalContext.current
-    val locale = java.util.Locale.getDefault()
+    val locale = java.util.Locale.getDefault(java.util.Locale.Category.FORMAT)
     val long = remember(locale) { DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM") }
     val short = remember(locale) { DateFormat.getBestDateTimePattern(locale, "EEEdMMM") }
     return FaceData(now, hours24 = DateFormat.is24HourFormat(context), longDate = long, shortDate = short,
