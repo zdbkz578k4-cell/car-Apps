@@ -142,7 +142,10 @@ class ShowsShelf(override val section: Section, shows: List<Show>, private val p
     }
 
     private fun id(show: Show, episode: Episode) = "$prefix${show.id}/${episode.key}"
-    private fun art(show: Show): Art = show.cover?.let(Art::Web) ?: Art.Plate(section, Words.sign(Words.of(show.title).firstOrNull().orEmpty()))
+    private fun art(show: Show): Art {
+        val sign = Art.Plate(section, Words.sign(Words.of(show.title).firstOrNull().orEmpty()))
+        return show.cover?.let { Art.Web(it, sign) } ?: sign
+    }
 
     /** The part's own title, or its number when it has none but that and the show's name. */
     private fun title(show: Show, episode: Episode): String = Show.clean(episode.title, show.title, show.author)

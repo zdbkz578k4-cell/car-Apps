@@ -2,6 +2,7 @@ package app.darb.car.library
 
 import android.content.Context
 import android.util.Log
+import app.darb.car.library.signs.Covers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -18,7 +19,7 @@ import java.util.Calendar
 /**
  * The library's lists on this phone. They start from what the app carries, so there's something to
  * hear from the first moment, and follow the sites they come from: once a week for the reciters and
- * the stations, and a podcast's own feed when it's opened.
+ * the stations, and a podcast's own feed when it's opened. The podcasts' covers are read once.
  */
 internal class Content(private val context: Context, private val places: Places, private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis) {
@@ -52,6 +53,7 @@ internal class Content(private val context: Context, private val places: Places,
                 build()
             }
             follow()
+            covers()
         }
     }
 
@@ -101,10 +103,30 @@ internal class Content(private val context: Context, private val places: Places,
         }
     }
 
+    private val covering = Mutex()
+
+    /** The covers that aren't here yet. */
+    private suspend fun covers() {
+        if (!covering.tryLock()) return
+        try {
+            val new = HashSet<Section>()
+            var failed = 0
+            for (show in shows) {
+                val cover = show.cover?.takeIf { !Covers.kept(context, it) } ?: continue
+                // One may be gone from its site; two are a road without a network.
+                if (Covers.fetch(context, cover)) new += show.section else if (++failed == 2) break
+            }
+            new.forEach { changed.emit(it.id) }
+        } finally {
+            covering.unlock()
+        }
+    }
+
     /** The list [id] was opened: if it's a podcast's, see whether there's something new in its feed. */
     fun opened(id: String) {
         scope.launch(Dispatchers.IO) {
             library()
+            if (id == Section.PODCAST.id || id == Section.ADAB.id) return@launch covers()
             val name = id.substringAfter('/', "").takeIf { it.isNotEmpty() && '/' !in it } ?: return@launch
             val show = shows.firstOrNull { it.id == name && it.section == Section.ofMediaId(id) } ?: return@launch
             val feed = show.feed ?: return@launch

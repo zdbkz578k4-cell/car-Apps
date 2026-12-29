@@ -22,8 +22,8 @@ data class Entry(
 
 /** The picture of a row, a tile or what plays. */
 sealed interface Art {
-    /** A picture on the web: a podcast's cover. */
-    data class Web(val url: String) : Art
+    /** A picture on the web, a podcast's cover; [until] it's been read, a sign. See signs/Covers. */
+    data class Web(val url: String, val until: Plate) : Art
 
     /**
      * A road sign in its section's colours, drawn on the phone: [face] is a surah's number, one

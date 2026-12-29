@@ -1,6 +1,8 @@
 package app.darb.car.library
 
 import android.content.Context
+import android.graphics.Bitmap
+import app.darb.car.library.signs.Covers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,7 +21,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -29,6 +33,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /** The lists follow their sites, and never lose what they have to a site that's gone, late or wrong. */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "ar", application = android.app.Application::class)
 class ContentTest {
     private lateinit var context: Context
@@ -40,7 +45,7 @@ class ContentTest {
     private val asked = CopyOnWriteArrayList<Pair<String, String?>>()
     private var site: (String, String?) -> Reply = { _, _ -> throw IOException("no network") }
 
-    private class Reply(val code: Int, val body: String = "", val etag: String? = null)
+    private class Reply(val code: Int, val body: String = "", val etag: String? = null, val bytes: ByteArray = body.toByteArray())
 
     @Before fun open() {
         context = RuntimeEnvironment.getApplication()
@@ -61,7 +66,7 @@ class ContentTest {
         override fun setRequestProperty(key: String, value: String) { if (key == "If-None-Match") mark = value; if (key == "User-Agent") agent = value }
         override fun getResponseCode() = reply.code
         override fun getHeaderField(name: String): String? = if (name == "ETag") reply.etag else null
-        override fun getInputStream(): InputStream = ByteArrayInputStream(reply.body.toByteArray())
+        override fun getInputStream(): InputStream = ByteArrayInputStream(reply.bytes)
         override fun connect() = Unit
         override fun disconnect() = Unit
         override fun usingProxy() = false
@@ -143,7 +148,7 @@ class ContentTest {
     @Test fun `opening a podcast looks for new episodes, once in a while`() {
         site = { url, mark ->
             when {
-                "mp3quran" in url || "radio-browser" in url -> throw IOException()
+                "mp3quran" in url || "radio-browser" in url || "mzstatic" in url -> throw IOException()
                 mark == "v1" -> Reply(304)
                 else -> Reply(200, feed("الحلقة الثانية", "الحلقة الأولى"), etag = "v1")
             }
@@ -157,7 +162,7 @@ class ContentTest {
         assertEquals(listOf("الحلقة الثانية", "الحلقة الأولى"), after.take(2))
         assertEquals("the older ones are still there", before, after.drop(2))
 
-        fun feeds() = asked.filter { "mp3quran" !in it.first && "radio-browser" !in it.first }
+        fun feeds() = asked.filter { "mp3quran" !in it.first && "radio-browser" !in it.first && "mzstatic" !in it.first }
         assertEquals(1, feeds().size)
         content.opened(show)
         Thread.sleep(200)
@@ -176,12 +181,38 @@ class ContentTest {
         assertNotNull(content.now().queue(content.now().list(show)!!.first().id))
     }
 
+    private fun covers() = asked.map { it.first }.filter { "mzstatic" in it }
+
+    @Test fun `the covers are read with the first network there is, once`() {
+        val picture = ByteArrayOutputStream().also { Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val content = content()
+        content.now()
+        until("tried, and gave up") { covers().size == 2 }
+        Thread.sleep(200)
+        assertEquals("a road without a network isn't asked for all of them", 2, covers().size)
+        assertTrue(content.now().list("podcast")!!.none { it.plays })
+
+        site = { url, _ -> if ("mzstatic" in url) Reply(200, bytes = picture) else throw IOException() }
+        asked.clear()
+        content.opened("podcast")
+        until("the podcasts have them") { changed.contains("podcast") }
+        val all = covers()
+        assertEquals("each once", all.toSet().size, all.size)
+        assertTrue("${all.size}", all.size > 10)
+        assertTrue(content.now().list("podcast")!!.mapNotNull { it.art as? Art.Web }.all { Covers.kept(context, it.url) })
+        asked.clear()
+        content.opened("podcast")
+        Thread.sleep(200)
+        assertTrue("and never again", covers().isEmpty())
+    }
+
     @Test fun `a list that isn't a podcast's asks nobody`() {
         val content = content()
         content.now()
-        until("the start is over") { asked.count { "radio-browser" in it.first } == 4 }
+        until("the start is over") { asked.count { "radio-browser" in it.first } == 4 && covers().size == 2 }
+        Thread.sleep(100)
         asked.clear()
-        for (id in listOf("darb", "quran", "quran/all", "podcast", "adab", "radio", "podcast/none", "")) content.opened(id)
+        for (id in listOf("darb", "quran", "quran/all", "radio", "podcast/none", "")) content.opened(id)
         Thread.sleep(300)
         assertTrue(asked.toString(), asked.isEmpty())
     }

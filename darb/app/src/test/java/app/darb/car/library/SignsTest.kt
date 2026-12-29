@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
+import app.darb.car.library.signs.Covers
 import app.darb.car.library.signs.SignFace
 import app.darb.car.library.signs.SignProvider
 import net.prototux.aare.media.ArtLoader
@@ -20,8 +21,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 
 /** The library's small signs, drawn on the phone for whoever shows its lists. */
 @RunWith(RobolectricTestRunner::class)
@@ -57,6 +63,44 @@ class SignsTest {
         assertNull(SignFace.of(listOf("quran", "..")))
         assertTrue(runCatching { context.contentResolver.openOutputStream(Uri.parse("content://${SignProvider.AUTHORITY}/quran/2")) }.isFailure)
         assertEquals(0, context.contentResolver.delete(Uri.parse("content://${SignProvider.AUTHORITY}/quran/2"), null, null))
+    }
+
+    private fun picture(width: Int, height: Int): ByteArray = ByteArrayOutputStream().also { out ->
+        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(20, 90, 160)) }.compress(Bitmap.CompressFormat.PNG, 100, out)
+    }.toByteArray()
+
+    private class Answer(url: URL, val bytes: ByteArray?) : HttpURLConnection(url) {
+        override fun getResponseCode() = if (bytes == null) 404 else 200
+        override fun getInputStream() = ByteArrayInputStream(bytes!!)
+        override fun connect() = Unit
+        override fun disconnect() = Unit
+        override fun usingProxy() = false
+    }
+
+    @Test fun `a show has its sign until its cover is here, small, for good`() {
+        val cover = Art.Web("https://example.org/covers/3000.png", Art.Plate(Section.PODCAST, "ف"))
+        Web.open = { Answer(it, picture(3000, 2000)) }
+        assertEquals(SignProvider.uri(cover.until), Covers.uri(context, cover))
+        assertTrue(Covers.fetch(context, cover.url))
+        Web.open = { throw IOException("no network") }
+        val address = Covers.uri(context, cover)
+        assertNotEquals("another address, so what was kept of the sign isn't taken for it", SignProvider.uri(cover.until), address)
+        val read = context.contentResolver.openInputStream(address)!!.use(BitmapFactory::decodeStream)
+        assertEquals(512 to 341, read.width to read.height)
+        assertEquals("image/jpeg", context.contentResolver.getType(address))
+        assertTrue(ArtLoader.allowed(context, address, context.packageName))
+        assertFalse(ArtLoader.allowed(context, address, "com.example.other"))
+    }
+
+    @Test fun `an answer that's no picture is no cover`() {
+        val url = "https://example.org/covers/none.jpg"
+        Web.open = { Answer(it, "<html>not here</html>".toByteArray()) }
+        assertFalse(Covers.fetch(context, url))
+        Web.open = { Answer(it, null) }
+        assertFalse(Covers.fetch(context, url))
+        assertFalse(Covers.kept(context, url))
+        assertFalse("only over https", Covers.fetch(context, "http://example.org/a.png"))
+        for (path in listOf("cover/", "cover/x", "cover/..", "cover/${"0".repeat(40)}", "cover/..%2Fplaces", "cover/${"0".repeat(40)}/x")) assertTrue(path, refused(path))
     }
 
     @Test fun `the car screen opens them for the library alone`() {

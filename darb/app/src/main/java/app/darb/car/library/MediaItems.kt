@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaConstants
+import app.darb.car.library.signs.Covers
 import app.darb.car.library.signs.SignProvider
 import net.prototux.aare.R
 
@@ -63,7 +64,7 @@ internal class MediaItems(private val context: Context) {
 
     private fun uri(art: Art?): Uri? = when (art) {
         null -> null
-        is Art.Web -> Uri.parse(art.url)
+        is Art.Web -> Covers.uri(context, art)
         is Art.Plate -> SignProvider.uri(art)
     }
 
