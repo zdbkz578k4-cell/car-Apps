@@ -109,6 +109,7 @@ import net.prototux.aare.audio.PhoneRecording
 import net.prototux.aare.aap.pcm.PcmFormat
 import net.prototux.aare.tts.CarVoice
 import net.prototux.aare.player.CarPlayerAudio
+import app.darb.car.SoundHint
 import app.darb.car.library.sound.CarSound
 import net.prototux.aare.R
 import net.prototux.aare.host.CarRuntime
@@ -232,7 +233,9 @@ class CarSession(
             guidanceChanged(hosted = false, guiding = g != null)
             navBridge?.updatePhone(g)
         }
+        runtime.onOpened = { soundHint.opened(it, context.packageName) }
         runtime.start()
+        scope.launch { media.playback.collect { if (it?.playing == true) soundHint.plays(it.packageName, context.packageName) } }
         settings.registerListener(carKeyPrefsListener)
         watchCaptureMeans()
         listener.onStatus(this, context.getString(R.string.notif_status_connecting_to, transport.name))
@@ -1486,16 +1489,16 @@ class CarSession(
             }
             CaptureOrder.Plan.NoMethod -> {
                 publishCapture(active = null)
-                // Screen capture is all that's left, and Android only asks for it on the phone.
-                val onlyCapture = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && p == null && !CaptureMethods.env(context, false).let { it.root || it.shizuku || it.privileged }
-                runtime.notice(context.getString(R.string.audio_settings_title),
-                    context.getString(if (onlyCapture) R.string.audio_notice_allow_capture else R.string.audio_notice_setup_hint))
+                soundHint.passes = false
                 return
             }
             is CaptureOrder.Plan.Capture -> plan.method
         }
         // The music channel's method is the one the car audio screen shows.
-        if (!guidance) publishCapture(active = method)
+        if (!guidance) {
+            publishCapture(active = method)
+            soundHint.passes = true
+        }
         val rate = cfg.samplingRate
         val ch = cfg.numberOfChannels
         val source: PcmSource = when (method) {
@@ -1520,6 +1523,14 @@ class CarSession(
         }
         DiagLog.add(if (guidance) "car audio, navigation channel (${rate} Hz, $ch ch): ${method.label}" else "car audio: ${method.label}")
         startOut(channel, source, method)
+    }
+
+    /** Tells the driver how the phone's apps get heard here (main thread). */
+    private val soundHint = SoundHint {
+        // Screen capture is all that's left, and Android only asks for it on the phone.
+        val onlyCapture = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && projection() == null && !CaptureMethods.env(context, false).let { it.root || it.shizuku || it.privileged }
+        runtime.notice(context.getString(R.string.audio_settings_title),
+            context.getString(if (onlyCapture) R.string.audio_notice_allow_capture else R.string.audio_notice_setup_hint))
     }
 
     /** Runs [source] to [channel], replacing what ran there. [method] is null for AARE's voice engine. */

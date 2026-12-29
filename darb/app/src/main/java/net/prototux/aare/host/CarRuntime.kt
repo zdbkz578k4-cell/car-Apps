@@ -185,6 +185,9 @@ class CarRuntime(
     /** The driving restrictions came on or went off (the car's signal, or the passenger-mode setting). */
     var onDrivingRestricted: (() -> Unit)? = null
 
+    /** An app was opened on the car screen, alone or beside another. */
+    var onOpened: ((CarAppEntry) -> Unit)? = null
+
     // ------------------------------------------------------------------ HostEnvironment
 
     override val driving: Boolean get() = ui.drivingRestricted
@@ -1061,6 +1064,7 @@ class CarRuntime(
      * keep following the active one.
      */
     private fun start(app: CarAppEntry, beside: Boolean = false) {
+        onOpened?.invoke(app)
         if (beside && app.isNavigationLike()) { connection(app.id)?.connect(); return }
         when (app.kind) {
             CarAppKind.MEDIA -> {
