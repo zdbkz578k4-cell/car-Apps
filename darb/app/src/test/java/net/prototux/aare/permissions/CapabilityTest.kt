@@ -16,9 +16,16 @@ class CapabilityTest {
         for (c in Capability.entries) {
             val first = since[c] ?: Build.VERSION_CODES.M
             for (sdk in Build.VERSION_CODES.M..Build.VERSION_CODES.CINNAMON_BUN) {
-                assertEquals("$c on $sdk", sdk >= first, c.appliesOn(sdk))
+                assertEquals("$c on $sdk", sdk >= first, c.appliesOn(sdk, light = false))
             }
         }
+    }
+
+    @Test
+    fun theLightBuildAsksForNeitherMessagesNorTouch() {
+        val sdk = Build.VERSION_CODES.CINNAMON_BUN
+        assertEquals(setOf(Capability.NOTIFICATION_LISTENER, Capability.ACCESSIBILITY_TOUCH),
+            Capability.entries.filterTo(HashSet()) { it.appliesOn(sdk, light = false) && !it.appliesOn(sdk, light = true) })
     }
 
     @Test

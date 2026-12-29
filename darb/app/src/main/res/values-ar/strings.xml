@@ -23,7 +23,7 @@
     <string name="common_loading">جارٍ التحميل</string>
 
     <string name="setup_page_car_screen_title">شاشة السيارة</string>
-    <string name="setup_page_car_screen_subtitle">الألوان، موضع الشريط، شاشة الهاتف</string>
+    <string name="setup_page_car_screen_subtitle">الألوان، موضع الشريط، الخلفية</string>
     <string name="setup_page_apps_title">التطبيقات</string>
     <string name="setup_page_apps_subtitle">التطبيقات التي تظهر في السيارة</string>
     <string name="setup_page_connection_title">الاتصال</string>
@@ -262,7 +262,7 @@
     <string name="setup_switch_audio_next_connection">صوت الهاتف في السيارة (الاتصال التالي)</string>
 
     <string name="cert_section_title">شهادات الهاتف</string>
-    <string name="cert_hint">تتحقق وحدات التحكم من شهادة الهاتف. تقبل وحدات التحكم مفتوحة المصدر الشهادة المُولَّدة؛ أما السيارات التي تستخدم برنامج وحدة تحكم Google فلا تقبل إلا شهادة صادرة عن Google، وهو ما لا يمكن لـ«درب» تضمينه. يمكنك استيراد شهادة لديك الحق في استخدامها (شهادة PEM + مفتاح PKCS#8، أو PKCS#12). يمكنك أيضًا تنزيل الشهادة المستخرجة من أحدث إصدار من تطبيق Android Auto (github.com/iscle/android-auto-certificates).</string>
+    <string name="cert_hint">أكثر السيارات لا تقبل من الهاتف إلا شهادة تطبيق Android Auto نفسه، ولا يمكن أن يأتي بها «درب» معه. اضغط «تنزيل الشهادة» مرة واحدة، فينزّلها هاتفك من مستودع مفتوح على الإنترنت (github.com/iscle/android-auto-certificates). ولها تاريخ انتهاء ينبّهك «درب» قبله بأسبوعين. ويمكنك أيضًا استيراد شهادة لديك الحق في استخدامها: شهادة PEM مع مفتاح PKCS#8، أو ملف PKCS#12.</string>
     <string name="cert_entry_subtitle">%1$s · حتى %2$s</string>
     <string name="cert_action_remove">إزالة</string>
     <string name="cert_action_import">استيراد شهادة…</string>

@@ -29,7 +29,7 @@
 
     <!-- setup: MainActivity home/settings screens -->
     <string name="setup_page_car_screen_title">Car screen</string>
-    <string name="setup_page_car_screen_subtitle">Colors, bar position, phone screen</string>
+    <string name="setup_page_car_screen_subtitle">Colors, bar position, wallpaper</string>
     <string name="setup_page_apps_title">Apps</string>
     <string name="setup_page_apps_subtitle">Which apps show in the car</string>
     <string name="setup_page_connection_title">Connection</string>
@@ -673,7 +673,7 @@
 
     <!-- cert: certificate management -->
     <string name="cert_section_title">Phone certificates</string>
-    <string name="cert_hint">Head units check the phone\'s certificate. Open-source head units accept the generated one; cars using Google\'s head unit software only accept a certificate issued by Google, which Darb cannot include. You can import one you have the right to use (PEM certificate + PKCS#8 key, or PKCS#12), or download the one from the latest Android Auto app (from github.com/iscle/android-auto-certificates).</string>
+    <string name="cert_hint">Most cars only accept a phone with the certificate of the Android Auto app itself, which Darb cannot include. Press Download certificate once, and the phone gets it from an open repository (github.com/iscle/android-auto-certificates). It has an end date, and Darb warns two weeks before it. You can also import a certificate you have the right to use: a PEM certificate with its PKCS#8 key, or a PKCS#12 file.</string>
     <string name="cert_entry_subtitle">%1$s · until %2$s</string>
     <string name="cert_action_remove">Remove</string>
     <string name="cert_action_import">Import certificate…</string>

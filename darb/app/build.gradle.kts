@@ -8,6 +8,9 @@ plugins {
 val mockups = providers.gradleProperty("mockups").isPresent
 if (mockups) apply(plugin = libs.plugins.paparazzi.get().pluginId)
 
+// Darb's light build, for phones that refuse the whole app over two of its services: see src/light.
+val light = providers.gradleProperty("darb.light").isPresent
+
 android {
     namespace = "net.prototux.aare"
     compileSdk {
@@ -35,7 +38,10 @@ android {
         // for stores that update the app themselves (F-Droid).
         // Darb: off unless asked for, as AARE's releases aren't Darb's.
         buildConfigField("boolean", "UPDATE_CHECK", (providers.gradleProperty("aare.updateCheck").orNull == "true").toString())
+        buildConfigField("boolean", "LIGHT", light.toString())
+        if (light) versionNameSuffix = "-light"
     }
+    if (light) for (type in listOf("debug", "release")) sourceSets[type].manifest.srcFile("src/light/AndroidManifest.xml")
 
     signingConfigs {
         // Release key from the environment (the release workflow's secrets). Without it the

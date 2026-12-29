@@ -150,4 +150,6 @@
     <string name="darb_restricted_text">The phone may block this for apps installed from a file. To allow it: open "App info", then the three dots at the top, then "Allow restricted settings", then come back here and press "Set up".</string>
     <string name="darb_cert_generated">Made by Darb on this phone</string>
     <string name="darb_restricted_open">App info</string>
+    <string name="darb_cert_step_title">Certificate for cars</string>
+    <string name="darb_cert_step_text">Most cars refuse a phone without it. Download it once, before the first drive</string>
 </resources>

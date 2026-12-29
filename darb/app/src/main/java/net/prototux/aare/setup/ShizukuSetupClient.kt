@@ -35,7 +35,7 @@ class ShizukuSetupClient(context: Context) {
             val granted = Capability.hasPermission(context, p)
             Item(permissionLabel(p), granted, if (granted) "" else r.failure())
         }
-        if (notificationAccess()) items
+        if (notificationAccess() || !Capability.NOTIFICATION_LISTENER.applies) items
         else {
             val r = logged(s.allowNotificationListener())
             val allowed = notificationAccess() || r.ok

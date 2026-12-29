@@ -62,6 +62,26 @@ class PlayerSignTest {
         assertEquals(true, playing("سورة البقرة", lengthMs = 0, playing = true).playWanted)
     }
 
+    @Test fun `a sound that takes long to come is said to be loading`() {
+        val by = "ماهر المعيقلي"
+        val loading = "جارٍ التحميل"
+        fun surah(playing: Boolean, playWanted: Boolean) = playing("سورة الفاتحة", lengthMs = 0, playing = playing, playWanted = playWanted, by = by)
+        LibraryNow.set(Section.QURAN)
+        val state = stateWith(surah(playing = false, playWanted = true))
+        home(state).use { screen ->
+            screen.said().let { assertTrue("$it", by in it && loading !in it) }
+            // The screen's own waits are in real time.
+            var said = emptySet<String>()
+            for (i in 1..80) if (loading !in said) { Thread.sleep(100); said = screen.said() }
+            assertTrue("$said", loading in said && by !in said)
+            // Heard, or no longer asked for: nothing is on its way.
+            state.nowPlaying = surah(playing = true, playWanted = true)
+            screen.said().let { assertTrue("$it", by in it && loading !in it) }
+            state.nowPlaying = surah(playing = false, playWanted = false)
+            screen.said().let { assertTrue("$it", by in it && loading !in it) }
+        }
+    }
+
     @Test fun `who recites is written whole, and how only where it fits`() {
         fun by(who: String) = sign(Section.QURAN, playing("سورة البقرة", lengthMs = 90_000, playing = true, by = who))
         assertTrue("عبدالرحمن السديس" in by("عبدالرحمن السديس · حفص عن عاصم، مرتل"))
@@ -74,12 +94,16 @@ class PlayerSignTest {
     /** Everything written or named on the home screen while [np] plays. */
     private fun sign(section: Section, np: NowPlaying): Set<String> {
         LibraryNow.set(section)
-        val state = CarUiState().apply {
-            apps += CarAppEntry(np.appId, "app", "تطبيق", Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), CarAppKind.MEDIA)
-            activeMediaAppId = np.appId
-            nowPlaying = np
-        }
-        return DrawnScreen.car { CarTheme(night = false) { RoadHome(state, DrawnScreen.noActions, Modifier) } }
-            .use { screen -> screen.nodes().flatMap { listOfNotNull(it.words, it.called) }.toSet() }
+        return home(stateWith(np)).use { it.said() }
     }
+
+    private fun stateWith(np: NowPlaying) = CarUiState().apply {
+        apps += CarAppEntry(np.appId, "app", "تطبيق", Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), CarAppKind.MEDIA)
+        activeMediaAppId = np.appId
+        nowPlaying = np
+    }
+
+    private fun home(state: CarUiState) = DrawnScreen.car { CarTheme(night = false) { RoadHome(state, DrawnScreen.noActions, Modifier) } }
+
+    private fun DrawnScreen<*>.said(): Set<String> = nodes().flatMap { listOfNotNull(it.words, it.called) }.toSet()
 }

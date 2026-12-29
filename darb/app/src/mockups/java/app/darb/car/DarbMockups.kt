@@ -65,7 +65,7 @@ class DarbMockups {
     @Test fun homeSmall() = shot(640, 360, night = false)
     @Test fun homeRightHand() = shot(800, 480, night = true) { driverOnRight = true; railOnRight = true }
     @Test fun homeLoading() = shot(800, 480, night = false, section = Section.QURAN) {
-        nowPlaying = NowPlaying(LibraryNow.APP_ID, "سورة البقرة", "محمد صديق المنشاوي، المصحف المرتل", null, playing = false, positionMs = 0, durationMs = 0, updatedAtMs = 0, playWanted = true)
+        nowPlaying = NowPlaying(LibraryNow.APP_ID, "سورة البقرة", "محمد صديق المنشاوي · حفص عن عاصم، مرتل", null, playing = false, positionMs = 0, durationMs = 0, updatedAtMs = 0, playWanted = true)
     }
     @Test fun homeOtherApp() = shot(800, 480, night = true, section = null)
     @Test fun homeNothing() = shot(800, 480, night = false) { nowPlaying = null; activeMediaAppId = null; weather = null; place = null }
@@ -130,9 +130,9 @@ class DarbMockups {
         activeNavAppId = "maps"
         activeMediaAppId = if (section != null) LibraryNow.APP_ID else "music"
         nowPlaying = when (section) {
-            Section.QURAN -> playing(LibraryNow.APP_ID, "سورة الكهف", "محمد صديق المنشاوي، المصحف المرتل", 432_000, 1_900_000)
+            Section.QURAN -> playing(LibraryNow.APP_ID, "سورة الكهف", "محمد صديق المنشاوي · حفص عن عاصم، مرتل", 432_000, 1_900_000)
             Section.PODCAST -> playing(LibraryNow.APP_ID, "الحلقة الخامسة: كيف تُبنى العادات وكيف تُترك", "أسمار", 1_100_000, 3_125_000)
-            Section.ADAB -> playing(LibraryNow.APP_ID, "قول على قول", "حسن سعيد الكرمي، الحلقة 1", 728_000, 4_787_000)
+            Section.ADAB -> playing(LibraryNow.APP_ID, "الحلقة 02", "قول على قول · حسن سعيد الكرمي", 728_000, 4_787_000)
             Section.RADIO -> playing(LibraryNow.APP_ID, "إذاعة تلاوات خاشعة", "إذاعات القرآن الكريم", 0, 0)
             null -> playing("music", "أغنية بعنوان طويل بعض الشيء", "فنان", 95_000, 240_000)
         }

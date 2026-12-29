@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Darb's light build (-Pdarb.light): without the two services for which Google Play Protect may
+  refuse an app installed from a file as a whole: notification access and accessibility. What needs
+  them is left out of the screens too (Capability.appliesOn).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <service android:name="net.prototux.aare.notify.CarNotificationListener" tools:node="remove" />
+        <service android:name="net.prototux.aare.mirror.MirrorTouchService" tools:node="remove" />
+    </application>
+</manifest>

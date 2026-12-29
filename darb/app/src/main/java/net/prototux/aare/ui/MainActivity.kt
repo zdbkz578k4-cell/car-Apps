@@ -136,6 +136,7 @@ import androidx.core.graphics.drawable.toBitmap
 import app.darb.car.Digits
 import app.darb.car.phone.LibraryPage
 import app.darb.car.phone.RestrictedHint
+import app.darb.car.phone.rememberCertificateStep
 import java.text.DateFormat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -258,7 +259,10 @@ private enum class Page(val titleRes: Int, val subtitleRes: Int, val icon: Image
     ADVANCED(R.string.setup_page_advanced_title, R.string.setup_page_advanced_subtitle, Icons.Rounded.Tune),
     ABOUT(R.string.setup_page_about_title, R.string.setup_page_about_subtitle, Icons.Rounded.Info),
     /** Opened from [AUDIO], not listed on the home screen. */
-    VISUALS(R.string.visuals_title, R.string.visualizer_toggle_subtitle, Icons.Rounded.GraphicEq, parent = AUDIO),
+    VISUALS(R.string.visuals_title, R.string.visualizer_toggle_subtitle, Icons.Rounded.GraphicEq, parent = AUDIO);
+
+    /** Whether the home page lists it: Darb's light build reads no messages. */
+    val listed get() = parent == null && (this != MESSAGES || Capability.NOTIFICATION_LISTENER.applies)
 }
 
 @Composable
@@ -299,7 +303,7 @@ private fun Home() {
                 item { Setup(state, refresh, { refresh++ }) { page = it } }
                 item {
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
-                        Page.entries.filter { it.parent == null }.forEach { CategoryRow(it) { page = it } }
+                        Page.entries.filter { it.listed }.forEach { CategoryRow(it) { page = it } }
                     }
                 }
             }
@@ -332,9 +336,10 @@ private fun Home() {
                         Page.CAR_DATA -> item { CarDataCard() }
                         Page.HOME_ACTIONS -> item { HomeActionsSettings() }
                         Page.ADVANCED -> {
+                            // Darb: first, as it's what most people come here for.
+                            item { CertificatesCard(certs, state) }
                             item { RootCard(settings) }
                             item { HeadUnitServerSettings(settings) }
-                            item { CertificatesCard(certs, state) }
                             item { VehicleOverridesCard() }
                             item { CarQuirksCard(settings) }
                             item { LogCard() }
@@ -542,11 +547,15 @@ private fun Setup(state: ProjectionService.State, refresh: Int, recheck: () -> U
     // Shown even once everything is granted: the result is the confirmation.
     var granted by remember { mutableStateOf<List<ShizukuSetupClient.Item>?>(null) }
     granted?.let { ShizukuGrantResult(it) { granted = null } }
-    if (rows.isEmpty()) return
+    val certificate = rememberCertificateStep(refresh, state.connected)
+    if (rows.isEmpty() && certificate != false) return
 
     val scope = rememberCoroutineScope()
     var granting by remember { mutableStateOf(false) }
     var askedAccess by rememberSaveable { mutableStateOf(false) }
+    val certificateRow = @Composable {
+        if (certificate != null) Check(stringResource(R.string.darb_cert_step_title), stringResource(R.string.darb_cert_step_text), certificate) { open(Page.ADVANCED) }
+    }
     Section(stringResource(R.string.setup_finish_title)) {
         for (row in rows) when (row.item) {
             SetupChecklist.Item.SHIZUKU_GRANT -> Check(stringResource(R.string.shizuku_setup_title),
@@ -577,9 +586,12 @@ private fun Setup(state: ProjectionService.State, refresh: Int, recheck: () -> U
                 // Darb: Android 13 and later refuse it to an app installed from a file, until its owner allows it.
                 if (askedAccess && !row.done && Build.VERSION.SDK_INT >= 33) RestrictedHint { ctx.startSafely(appDetails(ctx)) }
             }
-            SetupChecklist.Item.AUDIO ->
+            SetupChecklist.Item.AUDIO -> {
+                certificateRow()
                 Check(stringResource(R.string.audio_settings_title), stringResource(R.string.setup_check_audio_subtitle), row.done) { open(Page.AUDIO) }
+            }
         }
+        if (rows.isEmpty()) certificateRow()
     }
 }
 
@@ -1275,7 +1287,7 @@ private fun CarScreenSettings(settings: Settings, refresh: Int, openFaces: () ->
                 passenger = it; settings.ignoreDriving = it
             }
         }
-        Section(stringResource(R.string.phone_section_title)) {
+        if (Capability.ACCESSIBILITY_TOUCH.applies) Section(stringResource(R.string.phone_section_title)) {
             Toggle(stringResource(R.string.phone_toggle_enable_title), stringResource(R.string.phone_toggle_enable_subtitle), phoneScreen) {
                 phoneScreen = it; settings.phoneScreen = it
             }
@@ -1439,7 +1451,7 @@ private fun AppsCard(settings: Settings) {
             val messagingOnly = AndroidAutoApps.messagingOnly(messaging)
             val media = AndroidAutoApps.mediaApps(ctx).filter { it.packageName !in carPkgs && it.packageName !in messagingOnly }
             val shown = carPkgs + media.map { it.packageName }
-            val messages = messaging.filter { it.packageName !in shown }
+            val messages = if (Capability.NOTIFICATION_LISTENER.applies) messaging.filter { it.packageName !in shown } else emptyList()
             // Every pick, also one whose package has a native entry: launcherCandidates keeps it
             // when that entry is hidden, as the car does (CarRuntime.inAppList).
             val launched = if (settings.standaloneApps && launcher) settings.standaloneAppPackages else emptySet()
@@ -1484,7 +1496,8 @@ private fun AppsCard(settings: Settings) {
             // car-side settings from the car itself.
             AppRow(null, stringResource(R.string.setup_app_entry_phone), stringResource(R.string.setup_app_builtin_subtitle), CarRuntime.PHONE_ID !in hidden) { toggle(CarRuntime.PHONE_ID, it) }
             AppRow(null, stringResource(R.string.setup_app_entry_notifications), stringResource(R.string.setup_app_builtin_subtitle), CarRuntime.NOTIFICATIONS_ID !in hidden) { toggle(CarRuntime.NOTIFICATIONS_ID, it) }
-            AppRow(null, stringResource(R.string.phone_section_title), stringResource(R.string.phone_app_row_subtitle), phoneScreen) { phoneScreen = it; settings.phoneScreen = it }
+            if (Capability.ACCESSIBILITY_TOUCH.applies)
+                AppRow(null, stringResource(R.string.phone_section_title), stringResource(R.string.phone_app_row_subtitle), phoneScreen) { phoneScreen = it; settings.phoneScreen = it }
             AppRow(null, stringResource(R.string.browser_app_label), stringResource(R.string.browser_app_row_subtitle), browser) { browser = it; settings.browser = it }
             if (browser) {
                 OutlinedTextField(
@@ -1964,9 +1977,10 @@ private fun CertificatesCard(certs: CertificateStore, state: ProjectionService.S
                 if (e.removable) TextButton(onClick = { certs.remove(e); entries = certs.entries() }) { Text(stringResource(R.string.cert_action_remove)) }
             }
         }
-        Row {
-            TextButton(onClick = { certPicker.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.cert_action_import)) }
-            TextButton(enabled = !downloading, onClick = {
+        // Darb: the download first, as a button that looks like one.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Pill(stringResource(if (downloading) R.string.cert_action_downloading else R.string.cert_action_download), null) {
+                if (downloading) return@Pill
                 downloading = true
                 error = null
                 scope.launch {
@@ -1978,7 +1992,8 @@ private fun CertificatesCard(certs: CertificateStore, state: ProjectionService.S
                     }.exceptionOrNull()?.let { downloadError(ctx, it) }
                     downloading = false
                 }
-            }) { Text(stringResource(if (downloading) R.string.cert_action_downloading else R.string.cert_action_download)) }
+            }
+            TextButton(onClick = { certPicker.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.cert_action_import)) }
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         Toggle(stringResource(R.string.cert_auto_update_title), stringResource(R.string.cert_auto_update_subtitle), autoUpdate) {

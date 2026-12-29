@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Recomposer
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -38,6 +39,7 @@ internal class DrawnScreen<A : ComponentActivity>(private val screen: ActivityCo
             window.draw(Canvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)))
             settle()
         }
+        check(Recomposer.runningRecomposers.value.isNotEmpty()) { "an error stopped the screen: it's in the test's output" }
         return all(root(window)!!.semanticsOwner.unmergedRootSemanticsNode)
     }
 
@@ -59,7 +61,14 @@ internal class DrawnScreen<A : ComponentActivity>(private val screen: ActivityCo
             DrawnScreen(Robolectric.buildActivity(ComponentActivity::class.java).setup(), 800, 480).also { it.activity.setContent(content = content) }
 
         /** Buttons that do nothing. */
-        val noActions = Proxy.newProxyInstance(DrawnScreen::class.java.classLoader, arrayOf(CarActions::class.java)) { _, _, _ -> null } as CarActions
+        val noActions = Proxy.newProxyInstance(DrawnScreen::class.java.classLoader, arrayOf(CarActions::class.java)) { me, method, with ->
+            when (method.name) {
+                // The screen compares them each time it's drawn anew.
+                "equals" -> me === with[0]
+                "hashCode" -> System.identityHashCode(me)
+                else -> null
+            }
+        } as CarActions
     }
 }
 

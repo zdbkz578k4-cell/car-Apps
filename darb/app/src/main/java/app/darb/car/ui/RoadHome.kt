@@ -213,6 +213,7 @@ internal fun playingOn(state: CarUiState, np: NowPlaying?): Playing {
 private fun PlayerSign(state: CarUiState, actions: CarActions, modifier: Modifier) {
     val np = state.nowPlaying
     val on = playingOn(state, np)
+    val late = isLate(np)
     RoadSign(on.paint, modifier.rotaryArea(), contentAlignment = Alignment.TopStart,
         onClick = on.app?.let { app -> { actions.openApp(app) } }) {
         Column(Modifier.fillMaxSize().padding(start = pt(22), end = pt(22), top = pt(16), bottom = pt(16)), verticalArrangement = Arrangement.SpaceBetween) {
@@ -229,7 +230,7 @@ private fun PlayerSign(state: CarUiState, actions: CarActions, modifier: Modifie
                         Text(on.kind, style = signText(17), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     TitleSign(np?.title?.ifBlank { on.kind } ?: stringResource(R.string.darb_nothing_title))
-                    val sub = if (np == null) stringResource(R.string.darb_nothing_text) else np.subtitle
+                    val sub = if (np == null) stringResource(R.string.darb_nothing_text) else if (late) stringResource(R.string.common_loading) else np.subtitle
                     if (sub.isNotBlank()) SubtitleSign(sub)
                 }
                 Spacer(Modifier.width(pt(14)))
@@ -248,6 +249,22 @@ private fun PlayerSign(state: CarUiState, actions: CarActions, modifier: Modifie
         }
     }
 }
+
+/** Play was asked for a while ago and nothing is heard yet: the sign then says that it's coming. */
+@Composable
+private fun isLate(np: NowPlaying?): Boolean {
+    val waits = np != null && np.playWanted && !np.playing
+    var late by remember(waits, np?.title) { mutableStateOf(false) }
+    LaunchedEffect(waits, np?.title) {
+        if (!waits) return@LaunchedEffect
+        delay(LATE_MS)
+        late = true
+    }
+    return late
+}
+
+/** How long a sound may take to come before the sign says that it's loading. */
+private const val LATE_MS = 4_000L
 
 /**
  * The time played, a bar, and the length, once it's known; for a broadcast ([live]), a full bar and

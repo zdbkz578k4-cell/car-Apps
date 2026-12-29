@@ -44,6 +44,7 @@ class CarPreviewActivity : ComponentActivity() {
         runtime.screenHeightDp = (dm.heightPixels / dm.density).toInt()
         runtime.microphone = { sink, stopped -> mic.open(sink, stopped) }
         runtime.start()
+        runtime.resumeMedia(play = false)
         setContent { runtime.Root(Modifier.fillMaxSize().systemBarsPadding()) }
         // Through the dispatcher: with predictive back (targetSdk 36+ on Android 16) onBackPressed
         // is no longer called. Back walks the car screen back to the dashboard, then leaves.

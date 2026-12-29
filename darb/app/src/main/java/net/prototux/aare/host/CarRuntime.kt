@@ -45,6 +45,7 @@ import androidx.compose.ui.input.key.type
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import app.darb.car.DarbPrefs
+import app.darb.car.LastHeard
 import app.darb.car.prayer.Daylight
 import app.darb.car.library.LibraryNow
 import app.darb.car.library.Section
@@ -54,6 +55,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import net.prototux.aare.permissions.Capability
 import net.prototux.aare.ui.theme.OverMap
 import net.prototux.aare.DiagLog
 import net.prototux.aare.R
@@ -771,7 +773,8 @@ class CarRuntime(
         if (settings.videos) {
             entries += CarAppEntry(VIDEOS_ID, context.packageName, context.getString(R.string.videos_app_label), builtinIcon(R.drawable.ic_car_videos), CarAppKind.VIDEOS)
         }
-        for (m in messaging) {
+        // Darb's light build can't read their messages.
+        if (Capability.NOTIFICATION_LISTENER.applies) for (m in messaging) {
             if (!inAppList(m.packageName, CarAppKind.MESSAGING, hidden) || entries.any { it.packageName == m.packageName }) continue
             entries += CarAppEntry(messagingId(m.packageName), m.packageName, m.label, m.icon, CarAppKind.MESSAGING)
         }
@@ -929,23 +932,14 @@ class CarRuntime(
         }
     }
 
-    /** Starts the last media app playing again (the "resume music" setting). */
-    fun resumeMedia() {
-        scope.launch {
-            // The app list and the media apps come in asynchronously: give them a moment.
-            kotlinx.coroutines.delay(1_500)
-            val app = media.apps.value.firstOrNull { it.packageName == settings.lastMediaApp } ?: return@launch
-            media.select(app)
-            // A play before the app is connected is dropped (playPause then only connects).
-            val waitMs = 10_000L
-            if (!media.awaitConnection(waitMs)) {
-                val line = "resume music: ${app.label} wasn't ready, not playing (waited up to ${waitMs / 1_000} s)"
-                Log.w(TAG, line)
-                DiagLog.add(line)
-                return@launch
-            }
-            if (media.playback.value?.playWanted != true) media.playPause()
-        }
+    private val lastHeard = LastHeard(media, scope)
+
+    /**
+     * Has the last media app back on the home screen, with what was on in it, paused; with [play] (the
+     * "resume music" setting) it plays again at once.
+     */
+    fun resumeMedia(play: Boolean) {
+        settings.lastMediaApp?.let { lastHeard.takeUp(it, play) }
     }
 
     /** How [Settings.appOrder] names an entry: its package, or its id for AARE's own apps. */
@@ -1100,7 +1094,7 @@ class CarRuntime(
         override fun goHome() { ui.secondaryAppId = null; ui.screen = CarScreen.Dashboard }
         override fun openLauncher() { ui.secondaryAppId = null; ui.screen = CarScreen.Launcher }
         override fun assistant() { this@CarRuntime.assistant() }
-        override fun mediaPlayPause() = media.playPause()
+        override fun mediaPlayPause() = lastHeard.playPause(ui.app(ui.activeMediaAppId)?.packageName)
         override fun mediaNext() = media.next()
         override fun mediaPrevious() = media.previous()
         override fun mediaSkipTo(track: QueueTrack) = media.skipTo(track.id)

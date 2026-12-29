@@ -15,6 +15,7 @@ import android.os.Process
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import net.prototux.aare.BuildConfig
 import net.prototux.aare.mirror.MirrorTouchService
 import net.prototux.aare.privileged.Privileged
 import net.prototux.aare.service.ProjectionService
@@ -140,8 +141,15 @@ enum class Capability(
     /** Whether it is granted now. Reads the phone; any thread. */
     abstract fun granted(context: Context): Boolean
 
-    /** Whether it exists on Android [sdk] (Build.VERSION.SDK_INT): a screen shows it only there. */
-    fun appliesOn(sdk: Int): Boolean = sdk >= since
+    /**
+     * Whether it exists on Android [sdk] (Build.VERSION.SDK_INT): a screen shows it only there.
+     * Darb's [light] build has no service for two of them (src/light).
+     */
+    fun appliesOn(sdk: Int, light: Boolean = BuildConfig.LIGHT): Boolean =
+        sdk >= since && !(light && (this == NOTIFICATION_LISTENER || this == ACCESSIBILITY_TOUCH))
+
+    /** [appliesOn] this phone. */
+    val applies: Boolean get() = appliesOn(Build.VERSION.SDK_INT)
 
     /**
      * The system screen (or dialog) that grants it, or null when AARE asks for it itself (a runtime

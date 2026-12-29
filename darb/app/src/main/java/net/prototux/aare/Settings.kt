@@ -8,6 +8,7 @@ import net.prototux.aare.launch.StandaloneDrivingRule
 import net.prototux.aare.launch.formatDrivingRules
 import net.prototux.aare.launch.parseDrivingRules
 import net.prototux.aare.aap.wireless.WirelessHandshake
+import net.prototux.aare.permissions.Capability
 import net.prototux.aare.transport.wireless.HandshakeChoice
 import java.util.UUID
 import net.prototux.aare.car.CarKeyMapCodec
@@ -526,9 +527,12 @@ class Settings(context: Context) {
         get() = prefs.getString("assistant_stop", ASSISTANT_STOP_VOICE_BUTTON) ?: ASSISTANT_STOP_VOICE_BUTTON
         set(v) = prefs.edit { putString("assistant_stop", v) }
 
-    /** Offer "Phone screen" in the car: the phone's own screen, for apps AARE can't host (Google Maps, Waze). */
+    /**
+     * Offer "Phone screen" in the car: the phone's own screen, for apps AARE can't host (Google Maps, Waze).
+     * Never in Darb's light build, which can't touch it.
+     */
     var phoneScreen: Boolean
-        get() = prefs.getBoolean("phone_screen", false)
+        get() = Capability.ACCESSIBILITY_TOUCH.applies && prefs.getBoolean("phone_screen", false)
         set(v) = prefs.edit { putBoolean("phone_screen", v) }
 
     /**

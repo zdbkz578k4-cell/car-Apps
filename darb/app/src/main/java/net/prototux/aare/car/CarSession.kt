@@ -461,7 +461,7 @@ class CarSession(
             if (settings.obdAdapter) net.prototux.aare.obd.ObdReader.start(context, simulated = settings.obdSimulated && BuildConfig.DEBUG, owner = this)
             net.prototux.aare.notify.CarNotificationListener.sink = notificationSink
             net.prototux.aare.notify.CarNotificationListener.removed = { key -> runtime.forget(key) }
-            if (settings.resumeMedia) runtime.resumeMedia()
+            runtime.resumeMedia(play = settings.resumeMedia)
             startPlaybackStatus()
             phoneBridge = PhoneStatusBridge(context, aap, phoneStatus).also { it.start() }
             if (settings.pauseWhileRecording) context.getSystemService(android.media.AudioManager::class.java)?.registerAudioRecordingCallback(recordings, main)
@@ -1203,8 +1203,8 @@ class CarSession(
             // button: while a call rings it answers. During a call it does nothing: an assistant
             // would take the microphone from the call. No call: the assistant, as before.
             KeyEvent.KEYCODE_SEARCH, KeyEvent.KEYCODE_VOICE_ASSIST, KeyEvent.KEYCODE_ASSIST -> if (!down && !callKey()) runtime.assistant()
-            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> if (!down) media.playPause()
-            KeyEvent.KEYCODE_MEDIA_PLAY -> if (!down && media.playback.value?.playWanted != true) media.playPause()
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> if (!down) runtime.actions.mediaPlayPause()
+            KeyEvent.KEYCODE_MEDIA_PLAY -> if (!down && media.playback.value?.playWanted != true) runtime.actions.mediaPlayPause()
             KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP -> if (!down) { pausedForRecording = false; media.pause() }
             KeyEvent.KEYCODE_MEDIA_NEXT -> if (!down) media.next()
             KeyEvent.KEYCODE_MEDIA_PREVIOUS -> if (!down) media.previous()
@@ -1245,7 +1245,7 @@ class CarSession(
             CarKeyAction.HOME -> runtime.actions.goHome()
             CarKeyAction.BACK -> back()
             CarKeyAction.ASSISTANT -> runtime.assistant()
-            CarKeyAction.PLAY_PAUSE -> media.playPause()
+            CarKeyAction.PLAY_PAUSE -> runtime.actions.mediaPlayPause()
             CarKeyAction.NEXT -> media.next()
             CarKeyAction.PREVIOUS -> media.previous()
             CarKeyAction.OPEN_NAVIGATION -> runtime.ui.app(runtime.ui.activeNavAppId)?.let(runtime.actions::openApp)

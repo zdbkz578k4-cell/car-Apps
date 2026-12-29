@@ -6,6 +6,7 @@ import app.darb.car.ui.DrawnScreen
 import app.darb.car.ui.layout
 import app.darb.car.ui.words
 import net.prototux.aare.R
+import net.prototux.aare.permissions.Capability
 import net.prototux.aare.ui.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -22,8 +23,10 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], application = android.app.Application::class)
 class PhonePagesTest {
-    private val pages = listOf(R.string.darb_page_title, R.string.setup_page_car_screen_title, R.string.setup_page_apps_title,
-        R.string.assistant_settings_title, R.string.msg_settings_title, R.string.audio_settings_title, R.string.setup_page_connection_title,
+    // The light build has no messages.
+    private val pages = listOfNotNull(R.string.darb_page_title, R.string.setup_page_car_screen_title, R.string.setup_page_apps_title,
+        R.string.assistant_settings_title, R.string.msg_settings_title.takeIf { Capability.NOTIFICATION_LISTENER.applies }, R.string.audio_settings_title,
+        R.string.setup_page_connection_title,
         R.string.setup_page_car_data_title, R.string.home_page_title, R.string.setup_page_advanced_title, R.string.setup_page_about_title)
 
     @Test fun `no word is cut in two in Arabic`() = assertEquals(emptyList<String>(), cutWords("ar-ldrtl"))
@@ -36,6 +39,10 @@ class PhonePagesTest {
         DrawnScreen(Robolectric.buildActivity(MainActivity::class.java).setup(), 360, HEIGHT).use { screen ->
             fun look(page: String) = screen.nodes().also { nodes -> found += nodes.mapNotNull { it.layout }.flatMap(::cut).map { "$page: $it" } }
             var home = look("the first page")
+            // It takes a moment to look for the certificate, and to say that it's missing.
+            val step = screen.activity.getString(R.string.darb_cert_step_title)
+            for (i in 1..50) if (home.none { it.words == step }) { Thread.sleep(100); home = look("the first page") }
+            assertTrue("the certificate is a step of the setup", home.any { it.words == step })
             for (title in pages.map(screen.activity::getString)) {
                 // The last row that says so: a page's own comes after the setup's.
                 val row = generateSequence(home.last { it.words == title }) { it.parent }.first { SemanticsActions.OnClick in it.config }
