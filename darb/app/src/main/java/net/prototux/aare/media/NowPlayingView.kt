@@ -427,17 +427,23 @@ internal fun knobSeekTarget(fromMs: Long, step: Int, durationMs: Long): Long =
 private fun ActionButton(hub: DefaultMediaHub, action: CustomAction) {
     val d = LocalCarDimens.current
     val icon = rememberIcon(hub.art, action.icon, 96)
+    // An icon takes a moment to load: until then an empty place, not a cut word that flashes by.
+    var noIcon by remember(action.icon) { mutableStateOf(action.icon == null) }
+    LaunchedEffect(action.icon) { delay(ICON_WAIT_MS); noIcon = true }
     Box(
         Modifier.size(d.touchTarget).clip(CircleShape).carClickable(CircleShape) { action.run() },
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null) {
             Icon(icon.asImageBitmap(), action.label, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(d.iconSize))
-        } else {
+        } else if (noIcon) {
             Text(action.label.take(6), style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }
 }
+
+/** How long an app's button waits for its icon before it shows its label. */
+private const val ICON_WAIT_MS = 1_500L
 
 /** The play queue; tapping an entry jumps to it. */
 @Composable

@@ -265,7 +265,7 @@ private fun NowPlayingChip(source: SourceState, shape: Shape, onClick: () -> Uni
         ArtBox(info.art, Icons.Rounded.MusicNote, Modifier.size(48.dp), shape)
         Spacer(Modifier.width(12.dp))
         Icon(
-            if (info.playing) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow, stringResource(R.string.media_now_playing_label),
+            if (source.showPause) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow, stringResource(R.string.media_now_playing_label),
             tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(32.dp),
         )
     }
