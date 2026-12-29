@@ -2,21 +2,9 @@ package app.darb.car.ui
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.os.Looper
-import android.view.View
-import android.view.ViewGroup
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.text.TextLayoutResult
 import net.prototux.aare.R
-import net.prototux.aare.ui.car.CarActions
 import net.prototux.aare.ui.car.CarNotice
 import net.prototux.aare.ui.car.CarUiState
 import net.prototux.aare.ui.car.NoticeOverlay
@@ -25,13 +13,10 @@ import net.prototux.aare.ui.theme.CarThemes
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.lang.reflect.Proxy
 
 /** A notice on the car's screen is read at a glance or not at all: none of Darb's own is cut short on 800 x 480. */
 @RunWith(RobolectricTestRunner::class)
@@ -80,26 +65,9 @@ class NoticesFitTest {
     /** The texts of [notice] that the car's screen would cut short. */
     private fun cut(notice: Notice): List<String> {
         val state = CarUiState().apply { theme = CarThemes.byId("darb"); notices += CarNotice("n", notice.title, notice.text, notice.icon) }
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
-        val actions = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(CarActions::class.java)) { _, _, _ -> null } as CarActions
-        activity.get().setContent { CarTheme(night = true, theme = state.theme) { NoticeOverlay(state, actions, Modifier) } }
-        val window = activity.get().window.decorView
-        window.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(480, View.MeasureSpec.EXACTLY))
-        window.layout(0, 0, 800, 480)
-        window.draw(Canvas(Bitmap.createBitmap(800, 480, Bitmap.Config.ARGB_8888)))
-        shadowOf(Looper.getMainLooper()).idle()
-        val texts = texts(root(window)!!.semanticsOwner.rootSemanticsNode)
+        val texts = DrawnScreen.car { CarTheme(night = true, theme = state.theme) { NoticeOverlay(state, DrawnScreen.noActions, Modifier) } }
+            .use { screen -> screen.nodes().mapNotNull { it.layout } }
         assertEquals("both are on the screen", listOf(notice.title, notice.text), texts.map { it.layoutInput.text.text })
         return texts.filter { r -> r.didOverflowHeight || (0 until r.lineCount).any(r::isLineEllipsized) }.map { it.layoutInput.text.text }
-            .also { activity.pause().stop().destroy() }
-    }
-
-    private fun root(view: View): ViewRootForTest? = view as? ViewRootForTest
-        ?: (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { root(group.getChildAt(it)) } }
-
-    private fun texts(node: SemanticsNode): List<TextLayoutResult> {
-        val out = mutableListOf<TextLayoutResult>()
-        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(out)
-        return out + node.children.flatMap(::texts)
     }
 }

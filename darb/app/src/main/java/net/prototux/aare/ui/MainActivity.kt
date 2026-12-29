@@ -135,6 +135,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.graphics.drawable.toBitmap
 import app.darb.car.Digits
 import app.darb.car.phone.LibraryPage
+import app.darb.car.phone.RestrictedHint
 import java.text.DateFormat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -459,6 +460,10 @@ private fun OldAndroidNotice(settings: Settings) {
     )
 }
 
+/** A certificate's name on the screens: the one made on the phone only has an English one. */
+@Composable
+private fun certificateName(name: String) = if (name == CertificateStore.GENERATED) stringResource(R.string.darb_cert_generated) else name
+
 @Composable
 private fun StatusCard(state: ProjectionService.State) {
     val ctx = LocalContext.current
@@ -466,7 +471,7 @@ private fun StatusCard(state: ProjectionService.State) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg).padding(24.dp)) {
         Text(if (state.connected) state.status else stringResource(R.string.notif_status_not_connected), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
-        val certLabel = stringResource(R.string.setup_status_certificate, state.certificate)
+        val certLabel = stringResource(R.string.setup_status_certificate, certificateName(state.certificate))
         val disconnectedHint = stringResource(R.string.setup_status_disconnected_hint)
         val detail = when {
             state.connected -> listOf(state.transport, state.video, certLabel).filter { it.isNotBlank() }.joinToString("\n")
@@ -475,7 +480,9 @@ private fun StatusCard(state: ProjectionService.State) {
         Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         state.lastError?.let {
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.setup_status_last_error, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            // Darb: a new car is no error, only a question.
+            if (state.pendingTrust != null) Text(it, style = MaterialTheme.typography.bodyMedium)
+            else Text(stringResource(R.string.setup_status_last_error, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         // The same Trust as the notification's, for when notifications are off.
         state.pendingTrust?.let { p ->
@@ -539,6 +546,7 @@ private fun Setup(state: ProjectionService.State, refresh: Int, recheck: () -> U
 
     val scope = rememberCoroutineScope()
     var granting by remember { mutableStateOf(false) }
+    var askedAccess by rememberSaveable { mutableStateOf(false) }
     Section(stringResource(R.string.setup_finish_title)) {
         for (row in rows) when (row.item) {
             SetupChecklist.Item.SHIZUKU_GRANT -> Check(stringResource(R.string.shizuku_setup_title),
@@ -560,8 +568,15 @@ private fun Setup(state: ProjectionService.State, refresh: Int, recheck: () -> U
                     settings.requestedPermissions = askedBefore + runtimePerms
                     permissions.launch(runtimePerms.toTypedArray())
                 }
-            SetupChecklist.Item.NOTIFICATION_ACCESS -> Check(stringResource(R.string.setup_check_notification_access_title),
-                stringResource(R.string.setup_check_notification_access_subtitle), row.done) { ctx.openFix(Capability.NOTIFICATION_LISTENER) }
+            SetupChecklist.Item.NOTIFICATION_ACCESS -> {
+                Check(stringResource(R.string.setup_check_notification_access_title),
+                    stringResource(R.string.setup_check_notification_access_subtitle), row.done) {
+                    askedAccess = true
+                    ctx.openFix(Capability.NOTIFICATION_LISTENER)
+                }
+                // Darb: Android 13 and later refuse it to an app installed from a file, until its owner allows it.
+                if (askedAccess && !row.done && Build.VERSION.SDK_INT >= 33) RestrictedHint { ctx.startSafely(appDetails(ctx)) }
+            }
             SetupChecklist.Item.AUDIO ->
                 Check(stringResource(R.string.audio_settings_title), stringResource(R.string.setup_check_audio_subtitle), row.done) { open(Page.AUDIO) }
         }
@@ -1942,7 +1957,7 @@ private fun CertificatesCard(certs: CertificateStore, state: ProjectionService.S
         entries.forEach { e ->
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(e.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(certificateName(e.name), style = MaterialTheme.typography.bodyLarge)
                     Text(stringResource(R.string.cert_entry_subtitle, e.subject.take(60), DateFormat.getDateInstance().format(e.notAfter)), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

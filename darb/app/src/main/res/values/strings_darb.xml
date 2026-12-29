@@ -146,4 +146,8 @@
 
     <string name="darb_about_source">Darb\'s source code</string>
     <string name="darb_about_fonts">Fonts</string>
+    <!-- Android's own words for the menu entry. -->
+    <string name="darb_restricted_text">The phone may block this for apps installed from a file. To allow it: open "App info", then the three dots at the top, then "Allow restricted settings", then come back here and press "Set up".</string>
+    <string name="darb_cert_generated">Made by Darb on this phone</string>
+    <string name="darb_restricted_open">App info</string>
 </resources>

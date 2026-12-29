@@ -1,21 +1,10 @@
 package app.darb.car.ui
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.os.Looper
 import android.os.SystemClock
-import android.view.View
-import android.view.ViewGroup
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import app.darb.car.library.LibraryNow
 import app.darb.car.library.Section
-import net.prototux.aare.ui.car.CarActions
 import net.prototux.aare.ui.car.CarAppEntry
 import net.prototux.aare.ui.car.CarAppKind
 import net.prototux.aare.ui.car.CarUiState
@@ -27,12 +16,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.lang.reflect.Proxy
 
 /** What the home screen's sign says of what plays, read off the screen itself. */
 @RunWith(RobolectricTestRunner::class)
@@ -76,8 +62,14 @@ class PlayerSignTest {
         assertEquals(true, playing("سورة البقرة", lengthMs = 0, playing = true).playWanted)
     }
 
-    private fun playing(title: String, atMs: Long = 0, lengthMs: Long, playing: Boolean, playWanted: Boolean = playing, app: String = LibraryNow.APP_ID) =
-        NowPlaying(app, title, "", null, playing, atMs, lengthMs, SystemClock.elapsedRealtime(), playWanted)
+    @Test fun `who recites is written whole, and how only where it fits`() {
+        fun by(who: String) = sign(Section.QURAN, playing("سورة البقرة", lengthMs = 90_000, playing = true, by = who))
+        assertTrue("عبدالرحمن السديس" in by("عبدالرحمن السديس · حفص عن عاصم، مرتل"))
+        assertTrue("الحصري · ورش" in by("الحصري · ورش"))
+    }
+
+    private fun playing(title: String, atMs: Long = 0, lengthMs: Long, playing: Boolean, playWanted: Boolean = playing, app: String = LibraryNow.APP_ID, by: String = "") =
+        NowPlaying(app, title, by, null, playing, atMs, lengthMs, SystemClock.elapsedRealtime(), playWanted)
 
     /** Everything written or named on the home screen while [np] plays. */
     private fun sign(section: Section, np: NowPlaying): Set<String> {
@@ -87,22 +79,7 @@ class PlayerSignTest {
             activeMediaAppId = np.appId
             nowPlaying = np
         }
-        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
-        activity.get().setContent { CarTheme(night = false) { RoadHome(state, noActions, Modifier) } }
-        val window = activity.get().window.decorView
-        window.measure(View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(480, View.MeasureSpec.EXACTLY))
-        window.layout(0, 0, 800, 480)
-        window.draw(Canvas(Bitmap.createBitmap(800, 480, Bitmap.Config.ARGB_8888)))
-        shadowOf(Looper.getMainLooper()).idle()
-        return words(root(window)!!.semanticsOwner.rootSemanticsNode).also { activity.pause().stop().destroy() }
+        return DrawnScreen.car { CarTheme(night = false) { RoadHome(state, DrawnScreen.noActions, Modifier) } }
+            .use { screen -> screen.nodes().flatMap { listOfNotNull(it.words, it.called) }.toSet() }
     }
-
-    private fun root(view: View): ViewRootForTest? = view as? ViewRootForTest
-        ?: (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { root(group.getChildAt(it)) } }
-
-    private fun words(node: SemanticsNode): Set<String> =
-        node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }.toSet() +
-            node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + node.children.flatMap(::words)
-
-    private val noActions = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(CarActions::class.java)) { _, _, _ -> null } as CarActions
 }

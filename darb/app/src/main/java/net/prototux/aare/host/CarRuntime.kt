@@ -828,9 +828,10 @@ class CarRuntime(
             ui.laterEvents = if (ui.nextEvents.isNotEmpty() || settings.calendarAgendaCount > 1 || !ui.dashboardUses(DashCard.CALENDAR)) emptyList()
                 else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DashboardInfo.nextEvents(context, 1, weekAhead = true) }
             // Every 5 minutes, or sooner when a layout starts (or stops) showing the weather or the calendar.
+            // Darb: every 15 seconds until the place is known for the first time, the next prayer waits for it.
             val uses = { weatherWanted() to calendarWanted() }
             val before = uses()
-            kotlinx.coroutines.withTimeoutOrNull(5 * 60_000L) {
+            kotlinx.coroutines.withTimeoutOrNull(if (ui.place == null) 15_000L else 5 * 60_000L) {
                 androidx.compose.runtime.snapshotFlow(uses).first { it != before }
             }
         }

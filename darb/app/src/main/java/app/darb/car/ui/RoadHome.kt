@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
@@ -229,7 +230,7 @@ private fun PlayerSign(state: CarUiState, actions: CarActions, modifier: Modifie
                     }
                     TitleSign(np?.title?.ifBlank { on.kind } ?: stringResource(R.string.darb_nothing_title))
                     val sub = if (np == null) stringResource(R.string.darb_nothing_text) else np.subtitle
-                    if (sub.isNotBlank()) Text(sub, style = signText(17), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (sub.isNotBlank()) SubtitleSign(sub)
                 }
                 Spacer(Modifier.width(pt(14)))
                 // Previous on the left and next on the right in every language, like the keys on the wheel.
@@ -286,6 +287,20 @@ internal fun clockTime(ms: Long): String {
     else String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60)
 }
 
+/** Who is heard, and what else is known with a " · " before it: as many of them as fit whole. */
+@Composable
+private fun SubtitleSign(text: String) = BoxWithConstraints {
+    val measurer = rememberTextMeasurer()
+    val style = signText(17)
+    val room = constraints.maxWidth
+    val shown = remember(text, room, style) {
+        val parts = text.split(" · ")
+        (parts.size downTo 1).map { parts.take(it).joinToString(" · ") }
+            .firstOrNull { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width <= room } ?: parts.first()
+    }
+    Text(shown, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
 /** What plays: on one line while it's big enough to read at a glance, a longer title on two. */
 @Composable
 private fun TitleSign(text: String) = BoxWithConstraints {
@@ -304,7 +319,7 @@ private fun TitleSign(text: String) = BoxWithConstraints {
 /** A sign's main words, from [max] points down to [min] until they fit in [lines] lines. */
 @Composable
 internal fun FitSign(text: String, max: Int, min: Int, lines: Int = 1, modifier: Modifier = Modifier, align: TextAlign? = null) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val density = LocalDensity.current
     val (small, big) = with(density) { pt(min).toSp() to pt(max).toSp() }
     // The line's height follows the size found: in em, not in points.
     val style = signText(max, FontWeight.ExtraBold).copy(lineHeight = TextUnit(1.36f, androidx.compose.ui.unit.TextUnitType.Em))
@@ -324,9 +339,10 @@ private fun TimeSign(state: CarUiState, actions: CarActions, nowMs: Long, modifi
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = pt(20), vertical = pt(16))) {
                 // An upright screen's sign is wide and low: the prayer goes beside the clock instead of under it.
                 val wide = maxWidth > maxHeight * 2.4f
-                val clock: @Composable () -> Unit = {
-                    Text(signClock(nowMs), style = signDigits(if (wide) 54 else 60), maxLines = 1, softWrap = false)
-                }
+                val time = signClock(nowMs)
+                // Beside its button with a little air between them, whatever the hour.
+                val size = if (wide) 54 else digitsThatFit(time, 60, maxWidth - pt(48 + 10))
+                val clock: @Composable () -> Unit = { Text(time, style = signDigits(size), maxLines = 1, softWrap = false) }
                 val button: @Composable () -> Unit = {
                     SignButton(if (state.night) RoadIcons.Sun else RoadIcons.Moon,
                         stringResource(if (state.night) R.string.darb_day_colors else R.string.darb_night_colors), paint, pt(48), pt(24)) { actions.switchDayNight() }
@@ -352,6 +368,19 @@ private fun TimeSign(state: CarUiState, actions: CarActions, nowMs: Long, modifi
         }
         if (state.unseen > 0) UnseenBadge(state.unseen, Modifier.align(Alignment.TopEnd).offset(x = pt(8), y = -pt(8)))
     }
+}
+
+/**
+ * The points, [max] at most, that write [text] in [width] with the font's widest digit in every place:
+ * the size mustn't change from one minute to the next, and a "1" is much narrower than a "0".
+ */
+@Composable
+private fun digitsThatFit(text: String, max: Int, width: Dp): Int {
+    val measurer = rememberTextMeasurer(cacheSize = 1)
+    val style = signDigits(max)
+    val needs = measurer.measure(text.map { if (it.isDigit()) '0' else it }.joinToString(""), style, softWrap = false, maxLines = 1).size.width
+    val has = with(LocalDensity.current) { width.toPx() }
+    return if (needs <= has) max else (max * has / needs).toInt()
 }
 
 @Composable

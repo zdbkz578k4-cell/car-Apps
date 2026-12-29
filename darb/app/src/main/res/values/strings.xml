@@ -221,7 +221,7 @@
     <string name="setup_check_permissions_subtitle">Microphone, location, Bluetooth, nearby Wi-Fi, notifications, calls, contacts and calendar</string>
     <string name="setup_check_notification_access_title">Notification access</string>
     <string name="setup_check_notification_access_subtitle">Messages, directions from Google Maps and Waze, now playing</string>
-    <string name="setup_check_audio_subtitle">Let the phone\'s sound reach the car</string>
+    <string name="setup_check_audio_subtitle">To hear the phone\'s other apps in the car. Darb\'s own library doesn\'t need it</string>
     <string name="setup_action_set_up">Set up</string>
     <string name="setup_old_android_title">Running on an older Android</string>
     <string name="setup_old_android_message">Darb also runs on Android 7, but Android 8 is the better-supported baseline. On Android 7, connection notifications can\'t be put in their own channel, so they can\'t be muted separately from Darb\'s other notices in system settings. Everything else works the same, or falls back to an older method automatically.</string>

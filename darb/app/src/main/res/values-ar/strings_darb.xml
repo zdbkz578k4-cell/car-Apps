@@ -159,4 +159,8 @@
 
     <string name="darb_about_source">مصدر «درب»</string>
     <string name="darb_about_fonts">الخطوط</string>
+    <!-- Android's own words for the menu entry, as its Arabic settings have them. -->
+    <string name="darb_restricted_text">قد يمنع الهاتف هذا الإذن عن التطبيقات المثبّتة من ملف. لتسمح به: افتح «معلومات التطبيق»، ثم النقاط الثلاث أعلى الصفحة، ثم «السماح بالإعدادات المحظورة»، ثم ارجع إلى هنا واضغط «إعداد».</string>
+    <string name="darb_cert_generated">شهادة صنعها «درب» على الهاتف</string>
+    <string name="darb_restricted_open">معلومات التطبيق</string>
 </resources>

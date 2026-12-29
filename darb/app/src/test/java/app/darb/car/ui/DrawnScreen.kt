@@ -1,0 +1,74 @@
+package app.darb.car.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
+import net.prototux.aare.ui.car.CarActions
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import java.lang.reflect.Proxy
+import java.time.Duration
+
+/**
+ * A screen of the app drawn by its own code, [width] x [height] pixels, to read off what stands on it.
+ * To be closed: a screen that leaves work undone keeps the next test's from ever changing.
+ */
+internal class DrawnScreen<A : ComponentActivity>(private val screen: ActivityController<A>, private val width: Int, private val height: Int) : AutoCloseable {
+    val activity: A get() = screen.get()
+
+    /** What stands on it now. */
+    fun nodes(): List<SemanticsNode> {
+        val window = activity.window.decorView
+        window.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+        window.layout(0, 0, width, height)
+        // Nothing has its place before it's drawn; drawn twice, what the first time set off is done too.
+        repeat(2) {
+            window.draw(Canvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)))
+            settle()
+        }
+        return all(root(window)!!.semanticsOwner.unmergedRootSemanticsNode)
+    }
+
+    fun settle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+
+    override fun close() {
+        screen.pause().stop().destroy()
+        settle()
+    }
+
+    private fun root(view: View): ViewRootForTest? = view as? ViewRootForTest
+        ?: (view as? ViewGroup)?.let { group -> (0 until group.childCount).firstNotNullOfOrNull { root(group.getChildAt(it)) } }
+
+    private fun all(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::all)
+
+    companion object {
+        /** The car's screen at its smallest, with [content] on it. */
+        fun car(content: @Composable () -> Unit): DrawnScreen<ComponentActivity> =
+            DrawnScreen(Robolectric.buildActivity(ComponentActivity::class.java).setup(), 800, 480).also { it.activity.setContent(content = content) }
+
+        /** Buttons that do nothing. */
+        val noActions = Proxy.newProxyInstance(DrawnScreen::class.java.classLoader, arrayOf(CarActions::class.java)) { _, _, _ -> null } as CarActions
+    }
+}
+
+/** What's written here. */
+internal val SemanticsNode.words: String? get() = config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }
+
+/** What this is called, for a picture or a button. */
+internal val SemanticsNode.called: String? get() = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("")
+
+/** How the words here are laid out. */
+internal val SemanticsNode.layout: TextLayoutResult?
+    get() = mutableListOf<TextLayoutResult>().also { config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(it) }.singleOrNull()

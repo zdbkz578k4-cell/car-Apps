@@ -31,7 +31,9 @@ internal object Digits {
     fun use() = LocaleList.setDefault(latin(LocaleList.getDefault()))
 
     /** [locale]'s language and country alone, for whoever would trip over the digits: a voice, a recognizer. */
-    fun language(locale: Locale = Locale.getDefault()): Locale = locale.stripExtensions()
+    fun language(locale: Locale = Locale.getDefault()): Locale =
+        // Locale.stripExtensions() does this, from Android 8 on.
+        if (locale.extensionKeys.isEmpty()) locale else Locale.Builder().setLocale(locale).clearExtensions().build()
 
     /** What to lay over [base]'s own settings for its texts and times to have them; null if they do. */
     fun over(base: Context): Configuration? = over(base.resources.configuration.locales, base)

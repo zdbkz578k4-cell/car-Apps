@@ -314,20 +314,23 @@ private fun TriedRow(
     allowCapture: () -> Unit,
     onInfo: (() -> Unit)? = null,
 ) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        val (icon, tint) = stateIcon(e.state)
-        Icon(icon, null, tint = tint)
-        Spacer(Modifier.width(12.dp))
-        Text(stringResource(e.method.title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (onInfo != null) {
-            IconButton(onClick = onInfo) {
-                Icon(Icons.Rounded.Info, stringResource(R.string.common_details), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    val asks = e.method == CaptureMethod.PLAYBACK_CAPTURE && offerCapture && e.state == State.NEEDS_SETUP
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val (icon, tint) = stateIcon(e.state)
+            Icon(icon, null, tint = tint)
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(e.method.title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            if (onInfo != null) {
+                IconButton(onClick = onInfo) {
+                    Icon(Icons.Rounded.Info, stringResource(R.string.common_details), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
+            if (!asks) Text(stateWord(e, connected), style = MaterialTheme.typography.labelMedium, color = tint)
         }
-        if (e.method == CaptureMethod.PLAYBACK_CAPTURE && offerCapture && e.state == State.NEEDS_SETUP) {
-            OutlinedButton(onClick = allowCapture) { Text(stringResource(R.string.audio_action_allow_capture)) }
-        } else {
-            Text(stateWord(e, connected), style = MaterialTheme.typography.labelMedium, color = tint)
+        // Darb: below the method's name. Beside it, the button left the name a few letters to a line.
+        if (asks) OutlinedButton(onClick = allowCapture, modifier = Modifier.padding(start = 36.dp)) {
+            Text(stringResource(R.string.audio_action_allow_capture))
         }
     }
 }

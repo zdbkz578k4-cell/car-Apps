@@ -1,0 +1,60 @@
+package app.darb.car.phone
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
+import app.darb.car.ui.DrawnScreen
+import app.darb.car.ui.layout
+import app.darb.car.ui.words
+import net.prototux.aare.R
+import net.prototux.aare.ui.MainActivity
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Every page of the phone's app on a small phone, all of its height at once: no word is cut in two for want of room. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], application = android.app.Application::class)
+class PhonePagesTest {
+    private val pages = listOf(R.string.darb_page_title, R.string.setup_page_car_screen_title, R.string.setup_page_apps_title,
+        R.string.assistant_settings_title, R.string.msg_settings_title, R.string.audio_settings_title, R.string.setup_page_connection_title,
+        R.string.setup_page_car_data_title, R.string.home_page_title, R.string.setup_page_advanced_title, R.string.setup_page_about_title)
+
+    @Test fun `no word is cut in two in Arabic`() = assertEquals(emptyList<String>(), cutWords("ar-ldrtl"))
+
+    @Test fun `nor in English`() = assertEquals(emptyList<String>(), cutWords("en-ldltr"))
+
+    private fun cutWords(language: String): List<String> {
+        RuntimeEnvironment.setQualifiers("$language-w360dp-h${HEIGHT}dp-mdpi")
+        val found = mutableListOf<String>()
+        DrawnScreen(Robolectric.buildActivity(MainActivity::class.java).setup(), 360, HEIGHT).use { screen ->
+            fun look(page: String) = screen.nodes().also { nodes -> found += nodes.mapNotNull { it.layout }.flatMap(::cut).map { "$page: $it" } }
+            var home = look("the first page")
+            for (title in pages.map(screen.activity::getString)) {
+                // The last row that says so: a page's own comes after the setup's.
+                val row = generateSequence(home.last { it.words == title }) { it.parent }.first { SemanticsActions.OnClick in it.config }
+                assertTrue(row.config[SemanticsActions.OnClick].action!!())
+                assertEquals("its title is at its top", title, look(title).firstNotNullOf { it.words })
+                screen.activity.onBackPressedDispatcher.onBackPressed()
+                home = screen.nodes()
+            }
+        }
+        return found
+    }
+
+    /** The words of [r] with a line's end inside them; a file's long path has to break somewhere. */
+    private fun cut(r: TextLayoutResult): List<String> {
+        val text = r.layoutInput.text.text
+        return (0 until r.lineCount - 1).map { r.getLineEnd(it) }.filter { text[it - 1].isLetter() && text[it].isLetter() }
+            .map { end -> text.substring(0, end).takeLastWhile { !it.isWhitespace() } + "|" + text.substring(end).takeWhile { !it.isWhitespace() } }
+            .filter { '/' !in it }.map { "${text.take(60)} ($it)" }
+    }
+
+    private companion object { const val HEIGHT = 9000 }
+}

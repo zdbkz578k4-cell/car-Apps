@@ -143,7 +143,8 @@ class CertificateStore(private val context: Context) {
     }.getOrNull()
 
     companion object {
-        private const val GENERATED = "Generated (self-signed)"
+        /** The name of the certificate AARE makes itself; the screens show darb_cert_generated instead. */
+        const val GENERATED = "Generated (self-signed)"
         /** Marks a certificate directory written by [importDownloaded]. */
         private const val DOWNLOADED_MARKER = "downloaded"
         private const val DOWNLOADED_PREFIX = "Android Auto "
