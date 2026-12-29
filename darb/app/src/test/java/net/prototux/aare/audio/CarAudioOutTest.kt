@@ -39,6 +39,9 @@ class CarAudioOutTest {
         @Volatile override var started = false
         /** A stalled link: the car's ack window stays full, and what's sent meanwhile is lost. */
         @Volatile var stalled = false
+        /** Offered this often in vain, a car that never answers is sent to all the same, as the session's channel does. */
+        var foundOutAfter = Int.MAX_VALUE
+        @Volatile var refused = 0
         override val hasRoom get() = started && !stalled
         /** "start", "stop", or the index of the sound sent ("-" for silence), in order. */
         val events: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
@@ -46,7 +49,8 @@ class CarAudioOutTest {
         override fun startPlayback() { started = true; events += "start" }
         override fun stopPlayback() { started = false; events += "stop" }
         override fun sendPcm(buf: ByteArray, offset: Int, length: Int, timestampUs: Long): Boolean {
-            if (stalled) return false
+            if (stalled && ++refused < foundOutAfter) return false
+            stalled = false
             events +=  if (buf[offset] == 0.toByte()) "-" else (buf[offset + 2].toInt() and 0xff).toString()
             timestamps += timestampUs
             return true
@@ -239,6 +243,44 @@ class CarAudioOutTest {
         assertEquals("the focus was asked for once, and given back at the end", listOf(true, false), r.focus.requests)
         val ts = r.sink.timestamps
         assertTrue("time only goes forward", ts.zipWithNext().all { (a, b) -> b > a })
+    }
+
+    @Test fun aPatientSourceWaitsForACarThatIsBehindAndLosesNothing() {
+        // The link to the car stalls for five seconds at message 10, far longer than what is kept here.
+        val sink = FakeSink(AudioStreamType.AUDIO_STREAM_MEDIA)
+        lateinit var time: AtomicLong
+        val readWhileStalled = AtomicInteger()
+        val (r, source) = run(sounds(0..39), sink = sink, patient = true, onRequest = { _, clock -> time = clock }) { _, i ->
+            if (i == 10) { sink.stalled = true; Thread { Thread.sleep(500); time.addAndGet(5_000); sink.stalled = false }.start() }
+            if (sink.stalled) readWhileStalled.incrementAndGet()
+        }
+        assertEquals("every message, in order", (0..39).toList(), r.sink.sent)
+        assertTrue("it stops reading: ${readWhileStalled.get()}", readWhileStalled.get() <= 6)
+        assertTrue("nothing to say again", source.replays.isEmpty())
+        val ts = r.sink.timestamps
+        assertTrue("time only goes forward", ts.zipWithNext().all { (a, b) -> b > a })
+        assertTrue("what waited is stamped when it plays", ts[10] - ts[9] >= 5_000_000)
+    }
+
+    @Test fun aCarThatNeverAnswersIsFoundOutWithoutLosingAWord() {
+        val sink = FakeSink(AudioStreamType.AUDIO_STREAM_MEDIA).apply { stalled = true; foundOutAfter = 18 }
+        val (r, _) = run(sounds(0..39), sink = sink, patient = true)
+        assertEquals((0..39).toList(), r.sink.sent)
+        assertEquals(18, sink.refused)
+    }
+
+    @Test fun losingTheFocusWhileTheCarIsBehindEndsTheWait() {
+        val sink = FakeSink(AudioStreamType.AUDIO_STREAM_MEDIA)
+        lateinit var time: AtomicLong
+        val (r, source) = run(sounds(0..29), sink = sink, patient = true, onRequest = { _, clock -> time = clock }) { f, i ->
+            if (i == 10) {
+                sink.stalled = true
+                Thread { Thread.sleep(400); f.granted = false; Thread.sleep(100); sink.stalled = false; time.addAndGet(3_000); f.granted = true }.start()
+            }
+        }
+        assertEquals("a new stream when it's back", 2, r.sink.events.count { it == "start" })
+        assertEquals("the source goes back over what waited", 1, source.replays.size)
+        assertEquals("and goes on from there", (source.replays.single()..29).toList(), r.sink.sent.filter { it >= source.replays.single() })
     }
 
     @Test fun aLongSilenceStillClosesAPatientStream() {

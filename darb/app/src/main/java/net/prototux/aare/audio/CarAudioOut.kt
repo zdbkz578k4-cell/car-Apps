@@ -39,8 +39,9 @@ class CarAudioOut(
     private val holdThroughStalls: Boolean = false,
     /**
      * Darb: sound with no picture to be late for, from a source that waits for its reader (Darb's
-     * library). Nothing of it is dropped while the car grants the focus: it's read on only then, so
-     * a surah starts with its first word. When the car falls behind, up to [MAX_QUEUED_MS] is kept.
+     * library). Nothing of it is dropped: it's read on only while the car grants the focus, so a
+     * surah starts with its first word, and only while the car keeps up, so a slow patch of Wi-Fi
+     * delays a recitation and cuts nothing out of it.
      */
     private val patient: Boolean = false,
 ) {
@@ -70,7 +71,7 @@ class CarAudioOut(
     private val underflowBacklog = chunksFor(UNDERFLOW_BACKLOG_MS)
     private val guidance = channel.streamType == AudioStreamType.AUDIO_STREAM_GUIDANCE
     private val keepAll = guidance || patient
-    private val baseBacklog = if (keepAll) queueLimit else chunksFor(LIVE_BACKLOG_MS)
+    private val baseBacklog = if (guidance) queueLimit else chunksFor(LIVE_BACKLOG_MS)
     /** Until when (elapsedRealtime) to keep the larger backlog after the car reported an underflow. */
     @Volatile private var underflowUntil = 0L
     private val stallBacklog = chunksFor(STALL_BACKLOG_MS)
@@ -164,9 +165,10 @@ class CarAudioOut(
         }
         // The visualizer's copy of the music (see PcmTap): only what the car got, when it got it.
         if (!guidance) PcmTap.open(this, PcmTap.Format(rate, channels))
-        fun send(b: ByteArray, ts: Long) {
-            if (!channel.sendPcm(b, 10, chunk, ts)) return
+        fun send(b: ByteArray, ts: Long): Boolean {
+            if (!channel.sendPcm(b, 10, chunk, ts)) return false
             if (!guidance) PcmTap.ring?.write(b, 10, chunk, clock())
+            return true
         }
         // Darb: a patient source's sound waited with it, so its time starts now.
         fun restamp() {
@@ -174,6 +176,20 @@ class CarAudioOut(
             if (late <= 0) return
             frames += late
             repeat(queued.size) { queued.removeFirst().let { (b, t) -> queued.addLast(b to t + late * 1_000_000L / rate) } }
+        }
+        // Darb: the car, or the link to it, is behind. A patient source isn't read on until the car
+        // has taken some of what waits here. The oldest is offered all the while, at the pace it
+        // plays: that's how a car that never answers is found out (MediaSinkChannel.noteAttempt).
+        fun waitForCar() {
+            while (running && focus.granted && queued.size > baseBacklog) {
+                Thread.sleep(chunkMs.toLong())
+                restamp()
+                do {
+                    val (b, t) = queued.first()
+                    if (!send(b, t)) break
+                    queued.removeFirst()
+                } while (queued.isNotEmpty() && channel.hasRoom)
+            }
         }
         try {
             while (running) {
@@ -269,6 +285,7 @@ class CarAudioOut(
                 queue(ts)
                 if (queued.size > maxQueued) maxQueued = queued.size
                 while (queued.isNotEmpty() && channel.hasRoom) queued.removeFirst().let { (b, t) -> send(b, t) }
+                if (patient) { waitForCar(); continue }
                 onQueued(queued.size, now)
                 // The car stays behind (or never acks): stay close to real time. The oldest goes
                 // through sendPcm so dropped chunks still count towards ack-less detection.
@@ -320,7 +337,7 @@ class CarAudioOut(
     private fun noteDropped() {
         val d = channel.droppedChunks - droppedLogged
         droppedLogged = channel.droppedChunks
-        if (d > 0) DiagLog.add("car audio ($label): $d chunks dropped (car's window full)")
+        if (d > 0) DiagLog.add("car audio ($label): " + if (patient) "waited for the car ${d}x (its window was full)" else "$d chunks dropped (car's window full)")
     }
 
     fun stop() {
