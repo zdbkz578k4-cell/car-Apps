@@ -33,6 +33,23 @@ class PhonePagesTest {
 
     @Test fun `nor in English`() = assertEquals(emptyList<String>(), cutWords("en-ldltr"))
 
+    @Test fun `the first page is where it was left when another closes`() {
+        RuntimeEnvironment.setQualifiers("ar-ldrtl-w360dp-h640dp-mdpi")
+        DrawnScreen(Robolectric.buildActivity(MainActivity::class.java).setup(), 360, 640).use { screen ->
+            val last = screen.activity.getString(R.string.setup_page_about_title)
+            fun row() = screen.nodes().lastOrNull { it.words == last }
+            fun top() = row()?.boundsInRoot?.top
+            screen.nodes().first { SemanticsActions.ScrollBy in it.config }.config[SemanticsActions.ScrollBy].action!!(0f, 20_000f)
+            for (i in 1..50) if (row() == null) Thread.sleep(20)
+            val before = top()
+            assertTrue("the last page is listed: $before", before != null && before > 0)
+            assertTrue(generateSequence(row()!!) { it.parent }.first { SemanticsActions.OnClick in it.config }.config[SemanticsActions.OnClick].action!!())
+            assertEquals("its title is at its top", last, screen.nodes().firstNotNullOf { it.words })
+            screen.activity.onBackPressedDispatcher.onBackPressed()
+            assertEquals(before, top())
+        }
+    }
+
     private fun cutWords(language: String): List<String> {
         RuntimeEnvironment.setQualifiers("$language-w360dp-h${HEIGHT}dp-mdpi")
         val found = mutableListOf<String>()
