@@ -127,8 +127,10 @@ internal class LibraryPlayer(
             exo.stop()
             if (toCar && played) exo.prepare()
         } else {
-            // The player asks for its sound output anew after a jump, even one to the same place.
-            exo.seekTo(exo.currentPosition)
+            // The player asks for its sound output anew after a jump, but takes one to the very same
+            // place for none: a little back, which isn't noticed.
+            val at = exo.currentPosition
+            exo.seekTo(if (at > MOVED_BACK_MS) at - MOVED_BACK_MS else at + MOVED_BACK_MS)
         }
     }
 
@@ -367,6 +369,7 @@ internal class LibraryPlayer(
         private const val BACK_BUFFER_MS = 45_000
         private const val BUFFER_BYTES = 24 * 1024 * 1024
 
+        private const val MOVED_BACK_MS = 250L
         private const val TICK_MS = 12_000L
         private const val HEARD_MS = 3_000L
         private const val START_OVER_MS = 1_000L

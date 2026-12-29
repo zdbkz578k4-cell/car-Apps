@@ -15,6 +15,8 @@ coroutines = "1.11.0"
 junit = "4.13.2"
 # The real org.json for JVM unit tests (Android's is a stub there); public domain.
 orgJson = "20260814"
+# Android on the JVM, for the tests of Darb's library service.
+robolectric = "4.18.1"
 shizuku = "13.1.5"
 hiddenApiBypass = "6.2"
 libxposed = "102.0.0"
@@ -42,6 +44,7 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
 shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 hiddenapibypass = { group = "org.lsposed.hiddenapibypass", name = "hiddenapibypass", version.ref = "hiddenApiBypass" }

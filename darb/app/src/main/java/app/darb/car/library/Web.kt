@@ -16,6 +16,9 @@ internal object Web {
     private const val READ_MS = 20_000
     private const val MOST_BYTES = 24L * 1024 * 1024
 
+    /** Opens a connection to an address; the tests answer for the sites themselves. */
+    @Volatile var open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection }
+
     /** The marks a site puts on a version of a list: sent back, they ask for it only if it's another by now. */
     data class Version(val etag: String?, val modified: String?)
 
@@ -30,7 +33,7 @@ internal object Web {
         if (!url.startsWith("https://")) return Answer.Failed
         var connection: HttpURLConnection? = null
         return try {
-            connection = URL(url).openConnection() as HttpURLConnection
+            connection = open(URL(url))
             connection.connectTimeout = CONNECT_MS
             connection.readTimeout = READ_MS
             connection.setRequestProperty("User-Agent", NAME)

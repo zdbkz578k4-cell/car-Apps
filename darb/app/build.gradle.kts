@@ -75,6 +75,8 @@ android {
     if (mockups) sourceSets["test"].kotlin.srcDir("src/mockups/java")
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // The library service's tests run it with the app's own manifest, strings and assets.
+        unitTests.isIncludeAndroidResources = true
     }
     packaging {
         resources.excludes += setOf("META-INF/*.kotlin_module", "META-INF/versions/**")
@@ -136,5 +138,6 @@ dependencies {
     testImplementation(libs.junit)
     // vehicles.json and Jellyfin answers are parsed with the platform's org.json, which unit tests only see as a stub.
     testImplementation(libs.org.json)
+    testImplementation(libs.robolectric)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
