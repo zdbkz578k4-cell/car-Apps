@@ -27,6 +27,7 @@ class CarScreenReachabilityCheckTest {
         "src/main/java/net/prototux/aare/media",
         "src/main/java/net/prototux/aare/host",
         "src/main/java/net/prototux/aare/player",
+        "src/main/java/app/darb/car/ui",
     )
 
     /**
