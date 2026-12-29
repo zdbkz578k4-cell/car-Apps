@@ -97,6 +97,14 @@ class QuranShelf(
         else -> null
     }
 
+    override fun entry(id: String): Entry? = when {
+        id == ALL -> all()
+        id.startsWith(LETTER) -> letters().firstOrNull { it.id == id }
+        id.startsWith(RECITER) -> id.removePrefix(RECITER).toIntOrNull()?.let(quran::reciter)?.let { entry(it) }
+        id.startsWith(RECITATION) -> id.removePrefix(RECITATION).toIntOrNull()?.let(quran::recitation)?.let(::entry)
+        else -> null
+    }
+
     private fun first(): List<Entry> = buildList {
         val left = unfinished()
         left.mapTo(this) { (recitation, surah) -> track(recitation, surah).let { entry(it, recitation, texts.text(R.string.darb_lib_continue)) } }
@@ -104,9 +112,11 @@ class QuranShelf(
             preferred(KAHF).firstOrNull()?.let { add(entry(track(it, KAHF), it, texts.text(R.string.darb_lib_friday))) }
         }
         for ((heading, ids) in FEATURED) ids.mapNotNullTo(this) { id -> quran.reciter(id)?.let { entry(it, texts.text(heading)) } }
-        add(Entry(ALL, texts.text(R.string.darb_lib_all_reciters), texts.count(R.plurals.darb_lib_reciters, quran.reciters.size),
-            Art.Plate(section, "letters"), plays = false, heading = texts.text(R.string.darb_lib_everyone), opensTiles = true))
+        add(all())
     }
+
+    private fun all() = Entry(ALL, texts.text(R.string.darb_lib_all_reciters), texts.count(R.plurals.darb_lib_reciters, quran.reciters.size),
+        Art.Plate(section, "letters"), plays = false, heading = texts.text(R.string.darb_lib_everyone), opensTiles = true)
 
     private fun letters(): List<Entry> = quran.reciters.groupBy { it.letter }.toSortedMap(collator).map { (letter, reciters) ->
         Entry(LETTER + letter, letter, texts.count(R.plurals.darb_lib_reciters, reciters.size), Art.Plate(section, letter), plays = false)

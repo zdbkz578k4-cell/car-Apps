@@ -41,6 +41,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
@@ -214,6 +215,28 @@
                 <data android:scheme="aare" />
             </intent-filter>
         </activity>
+
+        <!-- Darb's library: the Quran, podcasts, literature and the radio, a media app like any other
+             to the car screens that show them (ours, and Android Auto's own). -->
+        <service
+            android:name="app.darb.car.library.DarbLibraryService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+        <!-- Its pictures: small road signs it draws itself. Read only, and nothing else to read. -->
+        <provider
+            android:name="app.darb.car.library.signs.SignProvider"
+            android:authorities="${applicationId}.signs"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+        <!-- Shows the library in Android Auto's own list of media apps. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/darb_automotive_app" />
 
         <!-- Shizuku (adb rights without root): car audio including navigation voice. -->
         <provider

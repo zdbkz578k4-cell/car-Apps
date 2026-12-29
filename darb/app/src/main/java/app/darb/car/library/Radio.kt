@@ -42,9 +42,14 @@ class Station(val id: String, val name: String, val url: String, val group: Grou
                 val id = s.optString("stationuuid").takeIf { UUID.matches(it) } ?: return@mapNotNull null
                 val url = s.optString("url_resolved").ifEmpty { s.optString("url") }.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
                 val name = s.optString("name").replace(Regex("\\s+"), " ").trim().take(60)
-                if (s.optInt("lastcheckok", 1) == 0) null else Station("rb-$id", name, url, Group.COUNTRY).takeIf { it.words.isNotEmpty() }
+                if (s.optInt("lastcheckok", 1) == 0) null else Station(GENERAL_ID + id, name, url, Group.COUNTRY).takeIf { it.words.isNotEmpty() }
             }.distinctBy { it.words }.take(MOST_OF_A_COUNTRY)
         }
+
+        /** A station of the country's, which may play music, rather than one of mp3quran.net's. */
+        fun isGeneral(mediaId: String?): Boolean = mediaId?.startsWith("${Section.RADIO.id}/$GENERAL_ID") == true
+
+        private const val GENERAL_ID = "rb-"
 
         /** The stations everyone looks for, the first ones of the tab, in this order. */
         private val GENERAL = listOf(109082, 108, 109, 10902, 123, 115, 109060, 114, 10906, 10907, 110)
@@ -94,11 +99,16 @@ class RadioShelf(private val stations: List<Station>, private val places: Places
         val last = places.recent(PREFIX).mapNotNull(::station).take(RECENT)
         last.mapTo(this) { entry(it, texts.text(R.string.darb_lib_heard)) }
         for (group in listOf(Station.Group.GENERAL, Station.Group.COUNTRY, Station.Group.LEARNING)) of(group).mapTo(this) { entry(it, heading(group)) }
-        for (group in listOf(Station.Group.RECITERS, Station.Group.TRANSLATIONS)) of(group).size.takeIf { it > 0 }?.let { count ->
-            add(Entry(GROUP + group.name.lowercase(), heading(group), texts.count(R.plurals.darb_lib_stations, count),
-                Art.Plate(section, if (group == Station.Group.RECITERS) "reciters" else "languages"), plays = false, heading = texts.text(R.string.darb_lib_more_stations)))
-        }
+        addAll(folders())
     }
+
+    /** The long lists, each opened by a row of its own. */
+    private fun folders(): List<Entry> = listOf(Station.Group.RECITERS, Station.Group.TRANSLATIONS).filter { of(it).isNotEmpty() }.map { group ->
+        Entry(GROUP + group.name.lowercase(), heading(group), texts.count(R.plurals.darb_lib_stations, of(group).size),
+            Art.Plate(section, if (group == Station.Group.RECITERS) "reciters" else "languages"), plays = false, heading = texts.text(R.string.darb_lib_more_stations))
+    }
+
+    override fun entry(id: String): Entry? = folders().firstOrNull { it.id == id }
 
     private fun of(group: Station.Group) = stations.filter { it.group == group }
 

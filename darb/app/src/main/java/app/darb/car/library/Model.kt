@@ -76,6 +76,9 @@ interface Shelf {
     /** The list that [id] opens, or null if there's no such list here. */
     fun list(id: String): List<Entry>?
 
+    /** What [id], one of its lists, is called where it's opened from; null if there's no such list here. */
+    fun entry(id: String): Entry?
+
     /** The queue that choosing [id] starts, or null if there's no such track here. */
     fun queue(id: String): Queue?
 

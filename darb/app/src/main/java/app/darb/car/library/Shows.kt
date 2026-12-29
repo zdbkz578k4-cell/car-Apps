@@ -46,7 +46,20 @@ class Show(
     /** In the order they're listened to. */
     val episodes: List<Episode>,
 ) {
-    fun with(episodes: List<Episode>, inOrder: Boolean) = Show(id, title, author, section, history, cover, feed, inOrder, episodes)
+    /**
+     * This show with what its own [feed] says now: new episodes, dates, addresses. Older ones that
+     * the feed has let go of stay as the catalogue has them.
+     */
+    fun with(feed: Feed): Show {
+        val known = episodes.associateBy { it.key }
+        val fresh = feed.episodes.map { e -> if (e.durationMs > 0) e else Episode(e.url, e.title, known[e.key]?.durationMs ?: 0, e.publishedMs) }
+        val keys = fresh.mapTo(HashSet()) { it.key }
+        val titles = fresh.mapTo(HashSet()) { Words.plain(it.title) }
+        val newestFirst = if (inOrder) episodes.asReversed() else episodes
+        val all = fresh + newestFirst.filter { it.key !in keys && Words.plain(it.title) !in titles }
+        val order = inOrder || feed.serial
+        return Show(id, title, author, section, history, cover, this.feed, order, if (order) all.asReversed() else all)
+    }
 
     companion object {
         /** The Adab app's catalogue (see copyAdabCatalog in build.gradle.kts), shared out between the podcasts' tab and the literature's. */
@@ -119,7 +132,9 @@ class ShowsShelf(override val section: Section, shows: List<Show>, private val p
         }
     }
 
-    private fun entry(show: Show, heading: String) = Entry(prefix + show.id, show.title, show.author, art(show), plays = false, heading = heading)
+    override fun entry(id: String): Entry? = show(id)?.takeIf { id == prefix + it.id }?.let { entry(it, null) }
+
+    private fun entry(show: Show, heading: String?) = Entry(prefix + show.id, show.title, show.author, art(show), plays = false, heading = heading)
 
     private fun entry(show: Show, episode: Episode): Entry {
         val told = listOfNotNull(episode.publishedMs.takeIf { it > 0 }?.let(texts::day), episode.durationMs.takeIf { it > 0 }?.let(texts::length))

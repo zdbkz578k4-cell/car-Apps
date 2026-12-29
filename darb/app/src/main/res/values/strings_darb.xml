@@ -86,6 +86,22 @@
     <string name="darb_lib_minutes">%1$s min</string>
     <string name="darb_lib_hours">%1$s h</string>
     <string name="darb_lib_hours_minutes">%1$s h %2$s min</string>
+    <!-- The player's own buttons -->
+    <string name="darb_lib_back">Back 15 seconds</string>
+    <string name="darb_lib_forward">Forward 30 seconds</string>
+    <string name="darb_lib_speed">Speed</string>
+    <string name="darb_lib_repeat">Repeat the surah</string>
+    <string name="darb_lib_repeat_off">Stop repeating</string>
+    <!-- What's said when something doesn't play -->
+    <string name="darb_lib_skipped">“%1$s” isn\'t available now, so on to the next one</string>
+    <string name="darb_lib_gone">This recording isn\'t available from its source now</string>
+    <string name="darb_lib_station_silent">This station isn\'t broadcasting now</string>
+    <string name="darb_lib_no_network">No internet connection</string>
+    <string name="darb_lib_waiting_network">No internet connection: it goes on when it\'s back</string>
+    <string name="darb_lib_no_answer">The source isn\'t answering now. Try again in a while</string>
+    <string name="darb_lib_trying_again">The source isn\'t answering: still trying</string>
+    <string name="darb_lib_failed">This recording couldn\'t be played</string>
+    <string name="darb_lib_not_found">Not found in Darb\'s library</string>
     <plurals name="darb_lib_reciters">
         <item quantity="one">%1$s reciter</item>
         <item quantity="other">%1$s reciters</item>

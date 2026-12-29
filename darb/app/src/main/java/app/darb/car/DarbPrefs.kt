@@ -18,6 +18,11 @@ class DarbPrefs private constructor(val prefs: SharedPreferences) {
         get() = prefs.getBoolean("adab_app", false)
         set(v) = prefs.edit { putBoolean("adab_app", v) }
 
+    /** How fast the podcasts and the readings are played; the Quran and the radio always at their own pace. */
+    var speed: Float
+        get() = prefs.getFloat("speed", 1f)
+        set(v) = prefs.edit { putFloat("speed", v) }
+
     /**
      * The place for the prayer times: [here], or the last one known while the phone has no fix yet.
      * Kept to about a kilometre, which is all the prayer times need.

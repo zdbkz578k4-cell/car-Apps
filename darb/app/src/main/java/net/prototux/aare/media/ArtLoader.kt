@@ -25,6 +25,7 @@ import java.net.URL
 import java.nio.ByteBuffer
 import kotlin.math.max
 import kotlin.math.roundToInt
+import app.darb.car.library.signs.SignProvider
 
 /**
  * Loads artwork and icons off the main thread, downscaled, with a small memory cache.
@@ -140,7 +141,8 @@ internal class ArtLoader(private val context: Context) {
         /**
          * Whether [uri], supplied by [owner], may be opened with our identity. Never file:// (it would
          * read our private files) and never plain http. A content URI must belong to [owner], or be one
-         * [owner] granted us access to; our own providers are never followed.
+         * [owner] granted us access to; our own providers are never followed, but for the one that
+         * draws the signs of Darb's library.
          */
         fun allowed(context: Context, uri: Uri, owner: String?): Boolean = when (uri.scheme) {
             "https" -> true
@@ -174,7 +176,8 @@ internal class ArtLoader(private val context: Context) {
             // an authority may carry a user id prefix ("10@com.example.provider")
             val authority = uri.authority?.substringAfterLast('@') ?: return false
             val info = context.packageManager.resolveContentProvider(authority, 0) ?: return false
-            if (info.packageName == context.packageName) return false
+            // Darb's library is an app of our own, and its pictures come from a provider that draws them.
+            if (info.packageName == context.packageName) return owner == context.packageName && authority == SignProvider.AUTHORITY
             if (info.packageName == owner) return true
             // someone else's provider: only on an explicit grant, not on a permission we hold ourselves
             val perm = info.readPermission

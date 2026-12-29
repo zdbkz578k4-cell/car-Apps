@@ -11,6 +11,9 @@ class Library(val shelves: List<Shelf>, private val texts: Texts) {
 
     fun list(id: String): List<Entry>? = shelf(id)?.list(id)
 
+    /** What the list [id] is called where it's opened from. */
+    fun entry(id: String): Entry? = tabs().firstOrNull { it.id == id } ?: shelf(id)?.entry(id)
+
     /** The queue that choosing [id] starts, or null if it isn't there any more. */
     fun queue(id: String): Queue? = shelf(id)?.queue(id)
 
