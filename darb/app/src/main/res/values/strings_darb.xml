@@ -123,8 +123,8 @@
         <item quantity="other">%1$s stations</item>
     </plurals>
 
-    <string name="darb_no_maps_title">No maps app for the car screen</string>
-    <string name="darb_no_maps_text">Install Organic Maps or OsmAnd on the phone. Google Maps and Waze show their next turn here while they guide on the phone.</string>
+    <string name="darb_no_maps_title">No maps app</string>
+    <string name="darb_no_maps_text">Install Organic Maps or OsmAnd on the phone to see its map here</string>
 
     <!-- The phone app's page of the library -->
     <string name="darb_page_title">Darb\'s library</string>

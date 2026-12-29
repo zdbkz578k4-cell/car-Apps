@@ -480,7 +480,7 @@
     <string name="phone_call_in_progress">مكالمة جارية</string>
     <string name="phone_action_hang_up">إنهاء المكالمة</string>
     <string name="phone_keypad_delete">حذف</string>
-    <string name="voip_mic_title">لا يمكن لـ %1$s استخدام الميكروفون</string>
+    <string name="voip_mic_title">%1$s بلا ميكروفون</string>
     <string name="voip_mic_car_text">لن يسمعك الطرف الآخر. اسمح بذلك على الهاتف: راجع الإشعار</string>
     <string name="voip_mic_notification_text">تحتاج المكالمات من السيارة عبر %1$s إلى إذن الميكروفون. انقر لفتح إعداداته</string>
     <string name="voip_call_failed_title">تعذّر الاتصال عبر %1$s</string>
@@ -688,8 +688,8 @@
     <string name="ble_knob_pair">إقران</string>
     <string name="quirks_force_electric_title">إجبار الكهربائية</string>
     <string name="quirks_force_electric_subtitle">مفعّل: إخبار التطبيقات بأن السيارة كهربائية حتى لو لم تبلّغ عن نوع وقود أو بلّغت عن نوع غير معروف. معطّل: استخدام ما تبلّغ به السيارة.</string>
-    <string name="quirks_exit_to_car_title">عنصر الخروج إلى السيارة</string>
-    <string name="quirks_exit_to_car_subtitle">مفعّل: إظهار عنصر الخروج إلى السيارة في قائمة التطبيقات لهذه السيارة. معطّل: إخفاؤه.</string>
+    <string name="quirks_exit_to_car_title">أيقونة «نظام السيارة»</string>
+    <string name="quirks_exit_to_car_subtitle">تخرج إلى شاشة السيارة نفسها. مفعّل: إظهارها في قائمة التطبيقات لهذه السيارة. معطّل: إخفاؤها.</string>
     <string name="quirks_mic_setup_title">رسالة SETUP للميكروفون</string>
     <string name="quirks_mic_setup_subtitle">مفعّل: إرسال SETUP عند فتح قناة الميكروفون. معطّل: عدم إرسالها مطلقًا.</string>
     <string name="vehicles_malformed_at">يحتوي vehicles.json على خطأ في السطر %1$d، العمود %2$d (%3$s): يتم تجاهل قواعده.</string>
@@ -738,7 +738,7 @@
     <string name="msg_autoreply_default">أنا أقود السيارة الآن، سأرد لاحقًا.</string>
     <string name="audio_root_ready">جاهز، عبر صلاحيات root. كل ما يشغّله الهاتف يصل إلى السيارة، بما فيه صوت التنقّل؛ ويبقى الهاتف صامتًا.</string>
     <string name="audio_shizuku_or_root_hint">على هاتف يملك صلاحيات root (KernelSU أو Magisk أو APatch…)، اضغط للسماح بصلاحيات root. وإلا، ثبِّت Shizuku وشغّله (تصحيح الأخطاء اللاسلكي، مرة واحدة بعد كل إعادة تشغيل).</string>
-    <string name="dash_menu_exit_to_car">الخروج إلى السيارة</string>
+    <string name="dash_menu_exit_to_car">نظام السيارة</string>
     <string name="media_action_retry">إعادة المحاولة</string>
     <string name="media_error_fix">إصلاح</string>
     <string name="media_error_no_service">لا تتوفر خدمة وسائط لدى %1$s</string>

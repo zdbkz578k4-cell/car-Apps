@@ -89,7 +89,6 @@ import net.prototux.aare.ui.car.CarUiState
 import net.prototux.aare.ui.car.LocalDashCardHooks
 import net.prototux.aare.ui.car.NowPlaying
 import net.prototux.aare.ui.car.guiding
-import net.prototux.aare.ui.car.mediaProgress
 import net.prototux.aare.ui.car.rotaryArea
 
 /**
@@ -186,8 +185,11 @@ internal fun rememberMinute(): Long {
 
 // ---------------------------------------------------------------- what's playing
 
-/** How a sign shows what plays: its colour, what it is ([short] on a small sign), and an app's icon if it isn't Darb's own. */
-internal class Playing(val paint: SignPaint, val kind: String, val app: CarAppEntry?, val icon: ImageVector?, val short: String = kind)
+/**
+ * How a sign shows what plays: its colour, what it is ([short] on a small sign), and an app's icon
+ * if it isn't Darb's own. [live]: a broadcast, with no place in it to be at.
+ */
+internal class Playing(val paint: SignPaint, val kind: String, val app: CarAppEntry?, val icon: ImageVector?, val short: String = kind, val live: Boolean = false)
 
 /** The sign for [np]: a section's own colour for Darb's library, a grey one with its name for another app. */
 @Composable
@@ -200,7 +202,7 @@ internal fun playingOn(state: CarUiState, np: NowPlaying?): Playing {
         ours && section == Section.QURAN -> Playing(SignPaint.Green, stringResource(R.string.darb_kind_quran), app, RoadIcons.Quran, stringResource(R.string.darb_sign_quran))
         ours && section == Section.PODCAST -> Playing(SignPaint.Blue, stringResource(R.string.darb_kind_podcast), app, RoadIcons.Podcast)
         ours && section == Section.ADAB -> Playing(SignPaint.Brown, stringResource(R.string.darb_kind_adab), app, RoadIcons.Adab, stringResource(R.string.darb_sign_adab))
-        ours && section == Section.RADIO -> Playing(SignPaint.Orange, stringResource(R.string.darb_kind_radio), app, RoadIcons.Radio)
+        ours && section == Section.RADIO -> Playing(SignPaint.Orange, stringResource(R.string.darb_kind_radio), app, RoadIcons.Radio, live = np.durationMs <= 0)
         else -> Playing(SignPaint.Grey, app?.label ?: stringResource(R.string.darb_kind_player), app, null)
     }
 }
@@ -234,31 +236,36 @@ private fun PlayerSign(state: CarUiState, actions: CarActions, modifier: Modifie
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(horizontalArrangement = Arrangement.spacedBy(pt(8)), verticalAlignment = Alignment.CenterVertically) {
                         if (np != null) SignButton(RoadIcons.Previous, stringResource(R.string.media_action_previous), on.paint, pt(58), pt(26)) { actions.mediaPrevious() }
-                        if (np != null || on.app != null) SignButton(if (np?.playing == true) RoadIcons.Pause else RoadIcons.Play,
-                            stringResource(R.string.media_action_play_pause), on.paint, pt(76), pt(36), filled = true) { actions.mediaPlayPause() }
+                        val pauses = np?.playWanted == true
+                        if (np != null || on.app != null) SignButton(if (pauses) RoadIcons.Pause else RoadIcons.Play,
+                            stringResource(if (pauses) R.string.media_action_pause else R.string.media_action_play), on.paint, pt(76), pt(36), filled = true) { actions.mediaPlayPause() }
                         if (np != null) SignButton(RoadIcons.Next, stringResource(R.string.media_action_next), on.paint, pt(58), pt(26)) { actions.mediaNext() }
                     }
                 }
             }
-            if (np != null) PlayerProgress(np)
+            if (np != null) PlayerProgress(np, on.live)
         }
     }
 }
 
-/** The time played, a bar, and the length; for a live station, a full bar and "Live". Left to right in every language. */
+/**
+ * The time played, a bar, and the length, once it's known; for a broadcast ([live]), a full bar and
+ * "Live". Left to right in every language.
+ */
 @Composable
-private fun PlayerProgress(np: NowPlaying) {
-    val live = np.durationMs <= 0
+private fun PlayerProgress(np: NowPlaying, live: Boolean) {
     var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
     LaunchedEffect(np.playing, np.updatedAtMs) {
         now = android.os.SystemClock.elapsedRealtime()
         while (np.playing) { delay(1_000); now = android.os.SystemClock.elapsedRealtime() }
     }
-    val done = if (live) 1f else mediaProgress(np.positionMs, np.durationMs, np.playing, np.updatedAtMs, now)
+    val length = np.durationMs.takeIf { it > 0 }
+    val played = (np.positionMs + if (np.playing) now - np.updatedAtMs else 0).coerceIn(0, length ?: Long.MAX_VALUE)
+    val done = if (live) 1f else if (length != null) played.toFloat() / length else 0f
     val ink = androidx.compose.material3.LocalContentColor.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(pt(12))) {
-            if (!live) Text(clockTime((np.durationMs * done).toLong()), style = signDigits(17, FontWeight.Bold), maxLines = 1)
+            if (!live) Text(clockTime(played), style = signDigits(17, FontWeight.Bold), maxLines = 1)
             val stroke = pt(2)
             Spacer(Modifier.weight(1f).height(pt(8)).drawBehind {
                 val s = stroke.toPx()
@@ -267,7 +274,7 @@ private fun PlayerProgress(np: NowPlaying) {
                 if (done > 0f) drawRoundRect(ink, size = Size((size.width * done).coerceAtLeast(size.height), size.height), cornerRadius = r)
             })
             if (live) Text(stringResource(R.string.darb_live), style = signText(15), maxLines = 1)
-            else Text(clockTime(np.durationMs), style = signDigits(17, FontWeight.Bold), maxLines = 1)
+            else if (length != null) Text(clockTime(length), style = signDigits(17, FontWeight.Bold), maxLines = 1)
         }
     }
 }

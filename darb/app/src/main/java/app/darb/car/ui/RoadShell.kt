@@ -166,7 +166,7 @@ private fun railSigns(state: CarUiState, actions: CarActions): List<PlaceSign> {
     return buildList {
         add(PlaceSign(RoadIcons.Home, stringResource(R.string.darb_sign_home), SignPaint.Blue) { actions.goHome() })
         // What plays, in its own colour: the press pauses it, or opens the player when nothing plays yet.
-        if (np != null) add(PlaceSign(if (np.playing) RoadIcons.Pause else RoadIcons.Play, on.short.ifBlank { pause }, on.paint) { actions.mediaPlayPause() })
+        if (np != null) add(PlaceSign(if (np.playWanted) RoadIcons.Pause else RoadIcons.Play, on.short.ifBlank { pause }, on.paint) { actions.mediaPlayPause() })
         else on.app?.let { app -> add(PlaceSign(RoadIcons.Play, on.short, on.paint) { actions.openApp(app) }) }
         // Beside the map, the way back to the player; anywhere else, the way to the map.
         if (open?.isNavigation == true && on.app != null) {

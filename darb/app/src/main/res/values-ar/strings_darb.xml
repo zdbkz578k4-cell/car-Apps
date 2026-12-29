@@ -137,8 +137,8 @@
         <item quantity="other">%1$s إذاعة</item>
     </plurals>
 
-    <string name="darb_no_maps_title">لا يوجد تطبيق خرائط لشاشة السيارة</string>
-    <string name="darb_no_maps_text">ثبّت «أورجانيك مابس» أو «أوسماند» على الهاتف. أما خرائط جوجل وويز فتظهر هنا إرشاداتهما للمنعطف التالي وهما تعملان على الهاتف.</string>
+    <string name="darb_no_maps_title">لا يوجد تطبيق خرائط</string>
+    <string name="darb_no_maps_text">ثبّت «أورجانيك مابس» أو «أوسماند» على الهاتف لترى خريطته هنا</string>
 
     <string name="darb_page_title">مكتبة «درب»</string>
     <string name="darb_page_subtitle">القرآن والبودكاست والأدب والراديو</string>

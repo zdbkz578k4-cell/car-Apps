@@ -64,6 +64,9 @@ class DarbMockups {
     @Test fun homeUpright() = shot(720, 1280, night = true)
     @Test fun homeSmall() = shot(640, 360, night = false)
     @Test fun homeRightHand() = shot(800, 480, night = true) { driverOnRight = true; railOnRight = true }
+    @Test fun homeLoading() = shot(800, 480, night = false, section = Section.QURAN) {
+        nowPlaying = NowPlaying(LibraryNow.APP_ID, "سورة البقرة", "محمد صديق المنشاوي، المصحف المرتل", null, playing = false, positionMs = 0, durationMs = 0, updatedAtMs = 0, playWanted = true)
+    }
     @Test fun homeOtherApp() = shot(800, 480, night = true, section = null)
     @Test fun homeNothing() = shot(800, 480, night = false) { nowPlaying = null; activeMediaAppId = null; weather = null; place = null }
     @Test fun homeTurn() = shot(800, 480, night = false) { guide() }

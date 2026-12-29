@@ -42,6 +42,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,6 +70,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.graphics.graphicsLayer
+import app.darb.car.library.LibraryNow
+import app.darb.car.library.Section
 import app.darb.car.ui.LeftToRight
 import kotlinx.coroutines.delay
 import net.prototux.aare.BuildConfig
@@ -339,6 +342,12 @@ private const val PLAY_FOCUS_RETRY_MS = 100L
 /** Position extrapolated from the last sample while playing; a slider when seeking is allowed. */
 @Composable
 private fun Progress(info: PlaybackInfo, canSeek: Boolean, seekTo: (Long) -> Unit) {
+    val section by LibraryNow.section.collectAsState()
+    if (section == Section.RADIO && info.packageName == BuildConfig.APPLICATION_ID && info.durationMs <= 0) {
+        // A broadcast of Darb's radio has no place in it to be at, only how long it has been on.
+        Text(stringResource(R.string.darb_live), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
     var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(info.playing, info.sampledAtMs) {
         now = SystemClock.elapsedRealtime()

@@ -243,6 +243,10 @@ class LibraryScreens {
         ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isPlayable == true })
         pump(1_500)
     }
+    @Test fun playerRadio() = shot("playerRadio", night = false, section = Section.RADIO) { ui ->
+        ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isPlayable == true })
+        pump(1_000)
+    }
     @Test fun queue() = shot("queue", night = false) { ui -> ui.open(ui.level!!.loader.items.first()); pump(500); ui.view = MediaView.QUEUE }
     @Test fun search() = shot("search") { ui -> ui.search("الكهف") }
     @Test fun playerDay() = shot("playerDay", night = false, section = Section.PODCAST) { ui ->
