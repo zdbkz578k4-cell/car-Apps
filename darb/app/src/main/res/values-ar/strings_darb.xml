@@ -51,6 +51,78 @@
     </plurals>
     <string name="darb_prayer_hours">بعد %1$s س %2$s د</string>
 
+    <!-- مكتبة «درب»: قوائمها على شاشة السيارة -->
+    <string name="darb_lib_continue">أكمل الاستماع</string>
+    <string name="darb_lib_friday">ليوم الجمعة</string>
+    <string name="darb_lib_haramain">من أئمة الحرمين</string>
+    <string name="darb_lib_well_known">قرّاء معروفون</string>
+    <string name="darb_lib_masters">أعلام التلاوة</string>
+    <string name="darb_lib_everyone">الجميع</string>
+    <string name="darb_lib_all_reciters">كل القرّاء بالحروف</string>
+    <string name="darb_lib_meccan">مكية</string>
+    <string name="darb_lib_medinan">مدنية</string>
+    <string name="darb_lib_surah">سورة %1$s</string>
+    <string name="darb_lib_shows">البرامج</string>
+    <string name="darb_lib_literature">الأدب</string>
+    <string name="darb_lib_history">التاريخ</string>
+    <string name="darb_lib_part">الحلقة %1$s</string>
+    <string name="darb_lib_heard">آخر ما سمعت</string>
+    <string name="darb_lib_radio_general">إذاعات القرآن</string>
+    <string name="darb_lib_radio_country">إذاعات من السعودية</string>
+    <string name="darb_lib_radio_learning">علوم وسيرة</string>
+    <string name="darb_lib_radio_reciters">إذاعات القرّاء</string>
+    <string name="darb_lib_radio_translations">ترجمات معاني القرآن</string>
+    <string name="darb_lib_more_stations">مزيد من الإذاعات</string>
+    <string name="darb_lib_found_surahs">سور</string>
+    <string name="darb_lib_found_reciters">قرّاء</string>
+    <string name="darb_lib_found_shows">بودكاست</string>
+    <string name="darb_lib_found_adab">كتب ودروس</string>
+    <string name="darb_lib_found_parts">حلقات</string>
+    <string name="darb_lib_found_stations">إذاعات</string>
+    <string name="darb_lib_minutes">%1$s د</string>
+    <string name="darb_lib_hours">%1$s س</string>
+    <string name="darb_lib_hours_minutes">%1$s س %2$s د</string>
+    <plurals name="darb_lib_reciters">
+        <item quantity="zero">لا قرّاء</item>
+        <item quantity="one">قارئ واحد</item>
+        <item quantity="two">قارئان</item>
+        <item quantity="few">%1$s قرّاء</item>
+        <item quantity="many">%1$s قارئًا</item>
+        <item quantity="other">%1$s قارئ</item>
+    </plurals>
+    <plurals name="darb_lib_recitations">
+        <item quantity="zero">لا تلاوات</item>
+        <item quantity="one">تلاوة واحدة</item>
+        <item quantity="two">تلاوتان</item>
+        <item quantity="few">%1$s تلاوات</item>
+        <item quantity="many">%1$s تلاوة</item>
+        <item quantity="other">%1$s تلاوة</item>
+    </plurals>
+    <plurals name="darb_lib_surahs">
+        <item quantity="zero">لا سور</item>
+        <item quantity="one">سورة واحدة</item>
+        <item quantity="two">سورتان</item>
+        <item quantity="few">%1$s سور</item>
+        <item quantity="many">%1$s سورة</item>
+        <item quantity="other">%1$s سورة</item>
+    </plurals>
+    <plurals name="darb_lib_pages">
+        <item quantity="zero">أقل من صفحة</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$s صفحات</item>
+        <item quantity="many">%1$s صفحة</item>
+        <item quantity="other">%1$s صفحة</item>
+    </plurals>
+    <plurals name="darb_lib_stations">
+        <item quantity="zero">لا إذاعات</item>
+        <item quantity="one">إذاعة واحدة</item>
+        <item quantity="two">إذاعتان</item>
+        <item quantity="few">%1$s إذاعات</item>
+        <item quantity="many">%1$s إذاعة</item>
+        <item quantity="other">%1$s إذاعة</item>
+    </plurals>
+
     <string name="darb_no_maps_title">لا يوجد تطبيق خرائط لشاشة السيارة</string>
     <string name="darb_no_maps_text">ثبّت «أورجانيك مابس» أو «أوسماند» على الهاتف. أما خرائط جوجل وويز فتظهر هنا إرشاداتهما للمنعطف التالي وهما تعملان على الهاتف.</string>
 

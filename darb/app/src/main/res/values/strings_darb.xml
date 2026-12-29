@@ -51,6 +51,62 @@
     <!-- An hour or more to the next prayer: hours:minutes, e.g. "in 2:05 h" -->
     <string name="darb_prayer_hours">in %1$s h %2$s min</string>
 
+    <!-- Darb's library: its lists on the car screen -->
+    <string name="darb_lib_continue">Continue</string>
+    <string name="darb_lib_friday">For Friday</string>
+    <string name="darb_lib_haramain">Imams of the two holy mosques</string>
+    <string name="darb_lib_well_known">Well-known reciters</string>
+    <string name="darb_lib_masters">Masters of recitation</string>
+    <string name="darb_lib_everyone">Everyone</string>
+    <string name="darb_lib_all_reciters">All reciters by letter</string>
+    <string name="darb_lib_meccan">Meccan</string>
+    <string name="darb_lib_medinan">Medinan</string>
+    <!-- A surah by its name -->
+    <string name="darb_lib_surah">Surah %1$s</string>
+    <string name="darb_lib_shows">Shows</string>
+    <string name="darb_lib_literature">Literature</string>
+    <string name="darb_lib_history">History</string>
+    <!-- A part of a series that has only a number -->
+    <string name="darb_lib_part">Part %1$s</string>
+    <string name="darb_lib_heard">Recently played</string>
+    <string name="darb_lib_radio_general">Quran radio</string>
+    <string name="darb_lib_radio_country">Stations of Saudi Arabia</string>
+    <string name="darb_lib_radio_learning">Learning and the Prophet\'s life</string>
+    <string name="darb_lib_radio_reciters">Reciters\' stations</string>
+    <string name="darb_lib_radio_translations">Translations of the Quran\'s meanings</string>
+    <string name="darb_lib_more_stations">More stations</string>
+    <!-- Headings of what a search found -->
+    <string name="darb_lib_found_surahs">Surahs</string>
+    <string name="darb_lib_found_reciters">Reciters</string>
+    <string name="darb_lib_found_shows">Podcasts</string>
+    <string name="darb_lib_found_adab">Books and lessons</string>
+    <string name="darb_lib_found_parts">Episodes</string>
+    <string name="darb_lib_found_stations">Stations</string>
+    <!-- Lengths: minutes, hours, hours and minutes -->
+    <string name="darb_lib_minutes">%1$s min</string>
+    <string name="darb_lib_hours">%1$s h</string>
+    <string name="darb_lib_hours_minutes">%1$s h %2$s min</string>
+    <plurals name="darb_lib_reciters">
+        <item quantity="one">%1$s reciter</item>
+        <item quantity="other">%1$s reciters</item>
+    </plurals>
+    <plurals name="darb_lib_recitations">
+        <item quantity="one">%1$s recitation</item>
+        <item quantity="other">%1$s recitations</item>
+    </plurals>
+    <plurals name="darb_lib_surahs">
+        <item quantity="one">%1$s surah</item>
+        <item quantity="other">%1$s surahs</item>
+    </plurals>
+    <plurals name="darb_lib_pages">
+        <item quantity="one">%1$s page</item>
+        <item quantity="other">%1$s pages</item>
+    </plurals>
+    <plurals name="darb_lib_stations">
+        <item quantity="one">%1$s station</item>
+        <item quantity="other">%1$s stations</item>
+    </plurals>
+
     <string name="darb_no_maps_title">No maps app for the car screen</string>
     <string name="darb_no_maps_text">Install Organic Maps or OsmAnd on the phone. Google Maps and Waze show their next turn here while they guide on the phone.</string>
 
