@@ -50,3 +50,6 @@ google-services.json
 
 # Claude Code agent worktrees
 .claude/
+
+# Pictures of the car screen drawn by the tests (tools and docs keep the chosen ones)
+app/src/test/snapshots/

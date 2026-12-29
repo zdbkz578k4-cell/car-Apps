@@ -65,6 +65,12 @@ interface MediaHub {
      */
     suspend fun awaitConnection(timeoutMs: Long): Boolean = false
 
+    /**
+     * Darb: shows the [index]-th tab of [packageName]'s library, now or as soon as it's connected, or
+     * its player with [player]. The signs on the home screen open its sections so.
+     */
+    fun openTab(packageName: String, index: Int, player: Boolean = false) {}
+
     fun playPause()
     fun next()
     fun previous()

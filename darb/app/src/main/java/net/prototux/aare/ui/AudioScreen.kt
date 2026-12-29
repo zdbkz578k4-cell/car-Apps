@@ -234,7 +234,7 @@ private fun ConsentCommand() {
     }
 }
 
-private const val CONSENT_COMMAND = "adb shell appops set net.prototux.aare PROJECT_MEDIA allow"
+private const val CONSENT_COMMAND = "adb shell appops set ${net.prototux.aare.BuildConfig.APPLICATION_ID} PROJECT_MEDIA allow"
 
 /** What you hear in the car: three plain answers, then the method in use. */
 @Composable

@@ -44,6 +44,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
+import app.darb.car.DarbPrefs
+import app.darb.car.library.LibraryNow
+import app.darb.car.library.Section
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -413,6 +416,8 @@ class CarRuntime(
 
     /** The car's own day/night signal, if it sent one. */
     private var carNight: Boolean? = null
+    /** Day or night colours chosen with the button on the home screen, until the car's next change or the setting's. */
+    private var nightByHand: Boolean? = null
     /** The phone's light sensor's night/day reading, while Settings.nightSource asks for it. */
     private var lightNight: Boolean? = null
     private var lightSensor: LightSensorFeed? = null
@@ -447,6 +452,8 @@ class CarRuntime(
 
     /** The car's day/night signal changed. */
     fun carNightMode(night: Boolean) {
+        // Dusk or dawn by the car: what was chosen by hand has had its time.
+        if (carNight != null && carNight != night) nightByHand = null
         carNight = night
         applyScreenSettings()
     }
@@ -455,7 +462,7 @@ class CarRuntime(
     private fun applyScreenSettings() {
         updateLightSensor()
         ui.assistantStopStyle = settings.assistantStopStyle
-        val night = when (settings.carTheme) {
+        val night = nightByHand ?: when (settings.carTheme) {
             Settings.THEME_DARK -> true
             Settings.THEME_LIGHT -> false
             // The light sensor hasn't reported yet (just switched on, or unavailable): fall back
@@ -493,8 +500,8 @@ class CarRuntime(
         ui.dashRotateSeconds = settings.dashboardRotateSeconds
         applyClockFace(settings.clockFace)
         // Driving without Passenger mode: no layout editing.
-        // The classic style has no dashboard to edit.
-        if (ui.drivingRestricted || ui.layout == CarLayout.CLASSIC) ui.editingLayout = false
+        // The classic style and the road have no dashboard to edit.
+        if (ui.drivingRestricted || !ui.layout.hasDashboard) ui.editingLayout = false
         ui.weatherInBar = settings.showWeather
         ui.chrome = CarChrome.shown(settings.carChrome, headUnitChrome)
         ui.railWidgets = RailWidget.parse(settings.railWidgets)
@@ -562,7 +569,8 @@ class CarRuntime(
 
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
-            "car_theme", "rail_position", "style_theme", "style_layout", "style_accent", "dark_bar", "hide_bar", "bar_button_x", "bar_button_y", "dashboard_cards", "dashboard_map_big", "dashboard_layouts", "dashboard_custom", "dashboard_take_turns", "dashboard_rotate_seconds", "clock_face", "show_weather", "car_chrome", "ignore_driving",
+            "car_theme" -> main.post { nightByHand = null; applyScreenSettings() }
+            "rail_position", "style_theme", "style_layout", "style_accent", "dark_bar", "hide_bar", "bar_button_x", "bar_button_y", "dashboard_cards", "dashboard_map_big", "dashboard_layouts", "dashboard_custom", "dashboard_take_turns", "dashboard_rotate_seconds", "clock_face", "show_weather", "car_chrome", "ignore_driving",
             "car_text_size", "car_control_size", "night_source", "assistant_stop", "rail_apps", "compact_rail", "rail_spacing", "rail_widgets", "split_screen" -> main.post { applyScreenSettings() }
             "wallpaper" -> main.post { ui.wallpaper = ""; applyScreenSettings() }
             // Apps shown or hidden from the phone: update the car's app list now.
@@ -799,6 +807,7 @@ class CarRuntime(
         var lastWeather = 0L
         while (true) {
             val now = System.currentTimeMillis()
+            ui.place = DarbPrefs.of(context).placeOr(carLocation ?: DashboardInfo.phoneLocation(context))
             // For the bar's clock or the dashboard's weather card.
             if (!weatherWanted()) ui.weather = null
             else if (now - lastWeather > 30 * 60_000) {
@@ -1119,6 +1128,28 @@ class CarRuntime(
             }
         }
 
+        override fun openSection(section: Section) {
+            // The user's own Adab app instead of the built-in section, if they asked for it.
+            val adab = if (section == Section.ADAB && DarbPrefs.of(context).adabApp)
+                ui.apps.firstOrNull { it.packageName == DarbPrefs.ADAB_PACKAGE && it.kind == CarAppKind.MEDIA } else null
+            if (adab != null) { openApp(adab); return }
+            val library = ui.app(LibraryNow.APP_ID) ?: return
+            // The sign of what plays now opens the player, the others their section's list.
+            val now = media.playback.value
+            val on = now != null && now.packageName == library.packageName && now.playWanted && LibraryNow.section.value == section
+            openApp(library)
+            media.openTab(library.packageName, section.ordinal, player = on)
+        }
+        override fun openMaps() {
+            val maps = ui.app(ui.activeNavAppId) ?: ui.apps.firstOrNull { it.isNavigation }
+            if (maps != null) openApp(maps)
+            else notice(context.getString(R.string.darb_no_maps_title), context.getString(R.string.darb_no_maps_text))
+        }
+        override fun switchDayNight() {
+            nightByHand = !ui.night
+            applyScreenSettings()
+        }
+
         override fun openBeside(app: CarAppEntry) {
             val primaryId = (ui.screen as? CarScreen.App)?.appId
             if (primaryId == null || app.id == primaryId || !ui.splitScreenSetting || !canOpenBeside(app.kind)) return
@@ -1416,8 +1447,8 @@ class CarRuntime(
                             CarAppKind.HOME -> HomeScreen(ui.home, actions, mod)
                             CarAppKind.OBD -> net.prototux.aare.ui.car.obd.ObdAppScreen(mod, ui.drivingRestricted, location = { carLocation })
                             CarAppKind.PHONE -> PhoneScreen(this, mod)
-                            CarAppKind.SETTINGS -> CarSettingsScreen(settings, mod, layoutEditorAllowed = !ui.drivingRestricted && ui.headUnitKey != null && ui.layout != CarLayout.CLASSIC,
-                                layoutEditorShown = ui.layout != CarLayout.CLASSIC) {
+                            CarAppKind.SETTINGS -> CarSettingsScreen(settings, mod, layoutEditorAllowed = !ui.drivingRestricted && ui.headUnitKey != null && ui.layout.hasDashboard,
+                                layoutEditorShown = ui.layout.hasDashboard) {
                                 // Personalizing means using the layouts: switch the dashboard to them.
                                 if (!settings.dashboardCustom) settings.dashboardCustom = true
                                 ui.dashboardCustom = true

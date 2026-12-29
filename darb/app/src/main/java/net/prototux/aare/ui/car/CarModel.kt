@@ -282,6 +282,8 @@ class CarUiState {
     var textScale by mutableStateOf(1f)
     /** Multiplier for [net.prototux.aare.ui.theme.CarDimens] (touch targets, icons…) (a setting). */
     var controlScale by mutableStateOf(1f)
+    /** Darb: where the car is, near enough for the prayer times; null until it's known. */
+    var place by mutableStateOf<app.darb.car.prayer.Place?>(null)
 
     fun app(id: String?): CarAppEntry? = apps.firstOrNull { it.id == id }
 }
@@ -343,6 +345,12 @@ interface CarActions {
     fun mediaSkipTo(track: QueueTrack) {}
     /** Opens [app] (the music player) with the full-screen visualizer over it, where that's allowed; else just the player. */
     fun openVisualizer(app: CarAppEntry) = openApp(app)
+    /** Darb: opens its library at [section]. */
+    fun openSection(section: app.darb.car.library.Section) {}
+    /** Darb: opens the maps, or says how to get some. */
+    fun openMaps() {}
+    /** Darb: day colours at night or the other way round, until the car next changes between day and night. */
+    fun switchDayNight() {}
 }
 
 /** The app a message from [packageName] opens: its conversations where the car screen has them, else any app of it. */

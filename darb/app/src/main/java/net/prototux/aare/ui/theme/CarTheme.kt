@@ -1,6 +1,9 @@
 package net.prototux.aare.ui.theme
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -10,9 +13,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.darb.car.ui.DarbTheme
 import net.prototux.aare.R
 
 /**
@@ -223,7 +224,7 @@ fun ColorScheme.opaqueOver(base: Color): ColorScheme {
 /** Phone UI theme: AARE's palette, normal phone type scale. */
 @Composable
 fun PhoneTheme(dark: Boolean, content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (dark) AareTheme.night else AareTheme.day, content = content)
+    MaterialTheme(colorScheme = if (dark) DarbTheme.night else DarbTheme.day, content = content)
 }
 
 /** The car type scale every theme starts from: big enough to read at a glance. */

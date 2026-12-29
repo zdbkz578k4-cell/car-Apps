@@ -104,6 +104,12 @@ class DefaultMediaHub(context: Context, scope: CoroutineScope) : MediaHub {
         _connection.value = MediaConnection(context, scope, app, art).also { it.connect() }
     }
 
+    override fun openTab(packageName: String, index: Int, player: Boolean) {
+        val app = apps.value.firstOrNull { it.packageName == packageName } ?: return
+        select(app)
+        _connection.value?.let { uiFor(it).showTab(index, player) }
+    }
+
     override suspend fun awaitConnection(timeoutMs: Long): Boolean {
         val c = _connection.value ?: return false
         return awaitSettled(c.status, timeoutMs) || c.connected

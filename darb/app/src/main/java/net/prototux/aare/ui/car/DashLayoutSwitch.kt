@@ -66,7 +66,7 @@ internal fun CarUiState.activeDashLayoutId(): String? =
  * Nothing without a saved layout, or in the Classic look, whose home is the app grid.
  */
 internal fun CarUiState.switchToNextDashLayout(actions: CarActions) {
-    if (headUnitKey == null || layout == CarLayout.CLASSIC) return
+    if (headUnitKey == null || !layout.hasDashboard) return
     val choices = listOf<String?>(null) + pickableDashLayouts().map { it.id }
     if (choices.size < 2) return
     val i = choices.indexOf(activeDashLayoutId()).coerceAtLeast(0)
@@ -75,7 +75,7 @@ internal fun CarUiState.switchToNextDashLayout(actions: CarActions) {
 
 /** Whether there's a layout to pick: a saved one, and a dashboard (not Classic's app grid, not while editing). */
 internal fun CarUiState.canPickDashLayout(): Boolean =
-    layout != CarLayout.CLASSIC && !editingLayout && savedDashLayouts().isNotEmpty()
+    layout.hasDashboard && !editingLayout && savedDashLayouts().isNotEmpty()
 
 /**
  * Home: from elsewhere, the dashboard; on the dashboard, the launcher when the layout hides the

@@ -34,7 +34,13 @@ enum class CarLayout(
     DOCK("dock"),
 
     /** A bar along the bottom and the app grid as the home screen, like Android Auto's from 2019 to 2022. */
-    CLASSIC("classic");
+    CLASSIC("classic"),
+
+    /** Darb's: a road with its signs as the home screen, and small signs beside the apps. */
+    ROAD("road");
+
+    /** Its home screen is the dashboard of cards, which can be arranged. */
+    val hasDashboard: Boolean get() = this != CLASSIC && this != ROAD
 
     companion object {
         fun byId(id: String?): CarLayout = entries.firstOrNull { it.id == id } ?: TASKBAR
@@ -46,6 +52,7 @@ data class CarStyle(val themeId: String, val layout: CarLayout)
 
 object CarStyles {
     val all: List<CarStyle> = listOf(
+        CarStyle("darb", CarLayout.ROAD),
         CarStyle("aare", CarLayout.TASKBAR),
         CarStyle("android_auto", CarLayout.TASKBAR),
         CarStyle("android_auto_2019", CarLayout.CLASSIC),
@@ -116,6 +123,7 @@ internal fun StyleChoices(
     select(stringResource(R.string.setup_choice_theme), CarThemes.available.map { it.id to it.label() }, theme.id) { onChange(it, layout.id) }
     Spacer(Modifier.height(12.dp))
     choice(stringResource(R.string.setup_choice_layout), listOf(
+        CarLayout.ROAD.id to stringResource(R.string.darb_layout_road),
         CarLayout.TASKBAR.id to stringResource(R.string.setup_layout_taskbar),
         CarLayout.DOCK.id to stringResource(R.string.setup_layout_dock),
         CarLayout.CLASSIC.id to stringResource(R.string.setup_layout_classic),

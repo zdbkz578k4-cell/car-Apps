@@ -4,6 +4,8 @@ import net.prototux.aare.R
 
 /** The project's own links, for the About screen. Not translatable: URLs, not UI text. */
 object AboutLinks {
+    /** Darb's own source code: what's on this phone, as the licence asks. */
+    const val DARB = "https://github.com/zdbkz578k4-cell/car-Apps/tree/main/darb"
     const val REPOSITORY = "https://github.com/prototux/AARE"
     const val ISSUES = "https://github.com/prototux/AARE/issues"
     const val DISCUSSIONS = "https://github.com/prototux/AARE/discussions"
@@ -110,6 +112,15 @@ object AboutOss {
                 OssComponent("JetBrains annotations", "Apache-2.0", "https://github.com/JetBrains/java-annotations"),
                 OssComponent("JSpecify annotations", "Apache-2.0", "https://github.com/jspecify/jspecify"),
                 OssComponent("Checker Framework qualifiers", "MIT", "https://github.com/typetools/checker-framework"),
+            ),
+        ),
+        OssGroup(
+            R.string.darb_about_fonts,
+            listOf(
+                // res/font: see tools/darb_fonts.py for what Darb changes in them, assets/licenses for the licences.
+                OssComponent("Noto Kufi Arabic", "OFL-1.1", "https://github.com/notofonts/arabic"),
+                OssComponent("Overpass", "OFL-1.1", "https://github.com/RedHatOfficial/Overpass"),
+                OssComponent("DSEG", "OFL-1.1", "https://github.com/keshikan/DSEG"),
             ),
         ),
         OssGroup(

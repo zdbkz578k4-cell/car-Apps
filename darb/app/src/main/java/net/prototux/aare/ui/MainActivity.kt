@@ -353,18 +353,7 @@ private fun CategoryRow(page: Page, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Header() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.DirectionsCar, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
-        Spacer(Modifier.width(14.dp))
-        Column {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.setup_tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
+private fun Header() = app.darb.car.ui.PhoneHeader(night = isSystemInDarkTheme())
 
 @Composable
 internal fun Section(title: String, content: @Composable () -> Unit) {
@@ -2584,6 +2573,9 @@ private fun AboutScreen() {
     Spacer(Modifier.height(16.dp))
     Section(stringResource(R.string.about_section_links_title)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill(stringResource(R.string.darb_about_source), Icons.Rounded.Code) {
+                ctx.startSafely(Intent(Intent.ACTION_VIEW, Uri.parse(AboutLinks.DARB)))
+            }
             Pill(stringResource(R.string.about_link_repository), Icons.Rounded.Code) {
                 ctx.startSafely(Intent(Intent.ACTION_VIEW, Uri.parse(AboutLinks.REPOSITORY)))
             }

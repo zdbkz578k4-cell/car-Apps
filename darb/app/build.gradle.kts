@@ -15,7 +15,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "net.prototux.aare"
+        // Darb is an app of its own, built on AARE: the code keeps AARE's namespace (so its updates
+        // merge), the phone sees another app.
+        applicationId = "app.darb.car"
         // Android 7. Newer features need newer Android: notification channels and foreground-
         // service start (8), car audio by screen capture and the modern Wi-Fi join (10), Shizuku
         // capture (12); older phones fall back or go without. A one-time notice on Android 7
@@ -25,13 +27,14 @@ android {
         // The released version, raised in the release commit (the release workflow checks that the
         // tag matches): F-Droid builds the tag and reads it from here. versionCode is
         // major * 10000 + minor * 100 + patch. -PversionName / -PversionCode still override it.
-        versionCode = 10600
-        versionName = "1.6.0"
+        versionCode = 100
+        versionName = "0.1.0"
         providers.gradleProperty("versionCode").orNull?.let { versionCode = it.toInt() }
         providers.gradleProperty("versionName").orNull?.let { versionName = it }
         // The check for a newer release on GitHub (UpdateChecker): off with -Paare.updateCheck=false,
         // for stores that update the app themselves (F-Droid).
-        buildConfigField("boolean", "UPDATE_CHECK", (providers.gradleProperty("aare.updateCheck").orNull != "false").toString())
+        // Darb: off unless asked for, as AARE's releases aren't Darb's.
+        buildConfigField("boolean", "UPDATE_CHECK", (providers.gradleProperty("aare.updateCheck").orNull == "true").toString())
     }
 
     signingConfigs {
@@ -50,7 +53,9 @@ android {
 
     buildTypes {
         release {
+            // -Pdarb.trial: a trial APK signed with the build tools' own debug key, when no release key is given.
             signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug").takeIf { providers.gradleProperty("darb.trial").isPresent }
             optimization {
                 enable = false
             }
@@ -65,6 +70,8 @@ android {
         buildConfig = true
         aidl = true
     }
+    // The languages Darb is kept in. AARE's other translations stay in the source, for its updates.
+    androidResources { localeFilters += listOf("ar", "en") }
     if (mockups) sourceSets["test"].kotlin.srcDir("src/mockups/java")
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -82,6 +89,24 @@ android {
         if (providers.gradleProperty("aare.apiCheck").isPresent) checkOnly += "NewApi"
     }
 }
+
+/**
+ * The lists of podcasts and literature are the Adab app's own catalogue (../adab): one file for both
+ * apps, copied into this one's assets by the build.
+ */
+abstract class CopyCatalog : DefaultTask() {
+    @get:InputFile abstract val catalog: RegularFileProperty
+    @get:OutputDirectory abstract val assets: DirectoryProperty
+
+    @TaskAction fun copy() {
+        catalog.get().asFile.copyTo(assets.get().file("darb/adab_catalog.json").asFile, overwrite = true)
+    }
+}
+
+val copyCatalog = tasks.register<CopyCatalog>("copyAdabCatalog") {
+    catalog.set(rootProject.layout.projectDirectory.file("../adab/app/src/main/assets/catalog.json"))
+}
+androidComponents { onVariants { it.sources.assets?.addGeneratedSourceDirectory(copyCatalog, CopyCatalog::assets) } }
 
 dependencies {
     implementation(project(":aap"))

@@ -47,4 +47,9 @@
     <string name="obd_done">تم</string>
     <string name="obd_card_gauge">التيربو / الحِمل</string>
     <string name="obd_card_now">الاستهلاك الآن</string>
+    <string name="obd_track_parked">أثناء التوقف فقط: الحلبة واللفات وقياس القدرة لحلبة أو منطقة مغلقة. يرفع وضع الراكب هذا القيد، على مسؤوليتك.</string>
+    <string name="obd_set_page_car">السيارة</string>
+    <string name="obd_set_page_gauges">العدادات</string>
+    <string name="obd_set_note_car">سعة المحرك: لحساب استهلاك الوقود في السيارات التي لا حساس فيها لتدفق الهواء. الإيثانول: حين لا يكون في السيارة حساس له (0 بنزين صافٍ، 27 بنزين برازيلي، 100 إيثانول). اضغط − أو + مطولًا لخطوات أكبر.</string>
+    <string name="obd_set_note_gauges">تلقائي: حِمل المحرك حتى يظهر ضغط الشاحن، ثم عداد الشاحن. اضغط − أو + مطولًا لخطوات أكبر.</string>
 </resources>

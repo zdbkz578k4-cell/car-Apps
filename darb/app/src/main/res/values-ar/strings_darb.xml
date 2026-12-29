@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نصوص «درب» الخاصة؛ وما عداها من ملفات AARE (انظر tools/rename_strings.py). -->
+<resources>
+    <string name="darb_theme">درب: لوحات الطريق</string>
+    <string name="darb_layout_road">لوحات الطريق</string>
+
+    <string name="darb_sign_quran">القرآن</string>
+    <string name="darb_sign_podcast">بودكاست</string>
+    <string name="darb_sign_adab">أدب</string>
+    <string name="darb_sign_radio">الراديو</string>
+    <string name="darb_sign_maps">الخرائط</string>
+    <string name="darb_sign_call">اتصال</string>
+    <string name="darb_sign_apps">التطبيقات</string>
+    <string name="darb_sign_voice">المساعد</string>
+    <string name="darb_sign_home">الرئيسة</string>
+
+    <string name="darb_kind_quran">القرآن الكريم</string>
+    <string name="darb_kind_podcast">بودكاست</string>
+    <string name="darb_kind_adab">مكتبة أدب</string>
+    <string name="darb_kind_radio">الراديو</string>
+    <string name="darb_kind_player">المشغّل</string>
+    <string name="darb_nothing_title">اختر لوحة</string>
+    <string name="darb_nothing_text">قرآن أو بودكاست أو أدب أو راديو</string>
+    <string name="darb_live">مباشر</string>
+
+    <string name="darb_kmh">كم/س</string>
+    <string name="darb_mph">ميل/س</string>
+    <string name="darb_unit_m">م</string>
+    <string name="darb_unit_km">كم</string>
+    <string name="darb_unit_mi">ميل</string>
+    <string name="darb_unit_ft">قدم</string>
+    <string name="darb_unit_yd">ياردة</string>
+
+    <string name="darb_day_colors">ألوان النهار</string>
+    <string name="darb_night_colors">ألوان الليل</string>
+
+    <string name="darb_prayer_fajr">الفجر</string>
+    <string name="darb_prayer_dhuhr">الظهر</string>
+    <string name="darb_prayer_jumuah">الجمعة</string>
+    <string name="darb_prayer_asr">العصر</string>
+    <string name="darb_prayer_maghrib">المغرب</string>
+    <string name="darb_prayer_isha">العشاء</string>
+    <string name="darb_prayer_now">حان وقتها</string>
+    <plurals name="darb_prayer_minutes">
+        <item quantity="zero">بعد %1$s دقيقة</item>
+        <item quantity="one">بعد دقيقة</item>
+        <item quantity="two">بعد دقيقتين</item>
+        <item quantity="few">بعد %1$s دقائق</item>
+        <item quantity="many">بعد %1$s دقيقة</item>
+        <item quantity="other">بعد %1$s دقيقة</item>
+    </plurals>
+    <string name="darb_prayer_hours">بعد %1$s س %2$s د</string>
+
+    <string name="darb_no_maps_title">لا يوجد تطبيق خرائط لشاشة السيارة</string>
+    <string name="darb_no_maps_text">ثبّت «أورجانيك مابس» أو «أوسماند» على الهاتف. أما خرائط جوجل وويز فتظهر هنا إرشاداتهما للمنعطف التالي وهما تعملان على الهاتف.</string>
+
+    <string name="darb_about_source">مصدر «درب»</string>
+    <string name="darb_about_fonts">الخطوط</string>
+</resources>

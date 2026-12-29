@@ -87,7 +87,8 @@ internal class MediaDiscovery(private val context: Context, private val scope: C
         for (action in listOf(ACTION_MEDIA3_LIBRARY, ACTION_LEGACY_BROWSER)) {
             for (ri in pm.services(Intent(action))) {
                 val si = ri.serviceInfo ?: continue
-                if (si.packageName == context.packageName || !si.exported) continue
+                // Our own package's too: it's Darb's library, the only one of its services with these actions.
+                if (!si.exported) continue
                 services.putIfAbsent(si.packageName, ri)
             }
         }

@@ -146,6 +146,7 @@ fun CarShell(
     when (state.layout) {
         CarLayout.DOCK -> { DockShell(state, actions, appContent, navMap, overlay, modifier.rotaryWrap()); return }
         CarLayout.CLASSIC -> { ClassicShell(state, actions, appContent, navMap, overlay, modifier.rotaryWrap()); return }
+        CarLayout.ROAD -> { app.darb.car.ui.RoadShell(state, actions, appContent, navMap, overlay, modifier.rotaryWrap()); return }
         CarLayout.TASKBAR -> Unit
     }
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize().carBackdrop()) {

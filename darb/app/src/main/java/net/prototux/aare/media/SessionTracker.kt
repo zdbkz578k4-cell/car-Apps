@@ -98,8 +98,8 @@ internal class SessionTracker(
     /** Keeps sources for sessions still active (by token), creates new ones, drops the rest. */
     private fun update(controllers: List<MediaController>) {
         val old = _sources.value.associateBy { it.token }
+        // Our own package's too: AARE has no session of its own, only Darb's library does.
         val next = controllers
-            .filter { it.packageName != context.packageName }
             .map { c -> old[c.sessionToken] ?: SessionSource(context, c, scope, art).also { it.start() } }
         val keep = next.toSet()
         old.values.filter { it !in keep }.forEach { it.release() }

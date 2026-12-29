@@ -4,10 +4,11 @@ import android.os.Build
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import app.darb.car.ui.DarbTheme
 
 /** The built-in themes. A new theme is a new entry here (and in the settings' choices). */
 object CarThemes {
-    val all: List<CarThemeSpec> get() = listOf(AareTheme, AndroidAutoTheme, AndroidAuto2019Theme, CarPlayTheme, MaterialYouTheme, HighContrastTheme, NightTheme, RetroTheme, FrostedGlassTheme, DarkGlassTheme)
+    val all: List<CarThemeSpec> get() = listOf(DarbTheme, AareTheme, AndroidAutoTheme, AndroidAuto2019Theme, CarPlayTheme, MaterialYouTheme, HighContrastTheme, NightTheme, RetroTheme, FrostedGlassTheme, DarkGlassTheme)
 
     /** The themes this phone can show: Material You needs Android 12. */
     val available: List<CarThemeSpec>

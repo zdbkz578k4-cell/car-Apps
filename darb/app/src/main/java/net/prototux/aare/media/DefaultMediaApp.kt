@@ -5,6 +5,7 @@ package net.prototux.aare.media
  * nothing is already playing, in priority order: the first of these actually installed wins.
  */
 val DEFAULT_MEDIA_APP_PACKAGES = listOf(
+    net.prototux.aare.BuildConfig.APPLICATION_ID, // Darb's own library
     "com.spotify.music",
     "com.google.android.apps.youtube.music",
     "com.pandora.android",

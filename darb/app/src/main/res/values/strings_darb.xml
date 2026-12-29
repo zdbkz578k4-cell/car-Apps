@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Darb's own strings; everything else comes from AARE's files (see tools/rename_strings.py). -->
+<resources>
+    <string name="darb_theme">Darb: road signs</string>
+    <string name="darb_layout_road">Road signs</string>
+
+    <!-- The signs at the bottom of the home screen: one short word each -->
+    <string name="darb_sign_quran">Quran</string>
+    <string name="darb_sign_podcast">Podcasts</string>
+    <string name="darb_sign_adab">Adab</string>
+    <string name="darb_sign_radio">Radio</string>
+    <string name="darb_sign_maps">Maps</string>
+    <string name="darb_sign_call">Call</string>
+    <string name="darb_sign_apps">Apps</string>
+    <string name="darb_sign_voice">Assistant</string>
+    <string name="darb_sign_home">Home</string>
+
+    <!-- What the player's sign says above the title -->
+    <string name="darb_kind_quran">The Holy Quran</string>
+    <string name="darb_kind_podcast">Podcast</string>
+    <string name="darb_kind_adab">Adab library</string>
+    <string name="darb_kind_radio">Radio</string>
+    <string name="darb_kind_player">Player</string>
+    <string name="darb_nothing_title">Pick a sign</string>
+    <string name="darb_nothing_text">Quran, podcasts, literature or radio</string>
+    <string name="darb_live">Live</string>
+
+    <string name="darb_kmh">km/h</string>
+    <string name="darb_mph">mph</string>
+    <string name="darb_unit_m">m</string>
+    <string name="darb_unit_km">km</string>
+    <string name="darb_unit_mi">mi</string>
+    <string name="darb_unit_ft">ft</string>
+    <string name="darb_unit_yd">yd</string>
+
+    <string name="darb_day_colors">Day colors</string>
+    <string name="darb_night_colors">Night colors</string>
+
+    <string name="darb_prayer_fajr">Fajr</string>
+    <string name="darb_prayer_dhuhr">Dhuhr</string>
+    <string name="darb_prayer_jumuah">Friday prayer</string>
+    <string name="darb_prayer_asr">Asr</string>
+    <string name="darb_prayer_maghrib">Maghrib</string>
+    <string name="darb_prayer_isha">Isha</string>
+    <string name="darb_prayer_now">Its time has come</string>
+    <!-- Under an hour to the next prayer -->
+    <plurals name="darb_prayer_minutes">
+        <item quantity="one">in %1$s minute</item>
+        <item quantity="other">in %1$s minutes</item>
+    </plurals>
+    <!-- An hour or more to the next prayer: hours:minutes, e.g. "in 2:05 h" -->
+    <string name="darb_prayer_hours">in %1$s h %2$s min</string>
+
+    <string name="darb_no_maps_title">No maps app for the car screen</string>
+    <string name="darb_no_maps_text">Install Organic Maps or OsmAnd on the phone. Google Maps and Waze show their next turn here while they guide on the phone.</string>
+
+    <string name="darb_about_source">Darb\'s source code</string>
+    <string name="darb_about_fonts">Fonts</string>
+</resources>

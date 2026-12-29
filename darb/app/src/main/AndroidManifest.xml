@@ -194,7 +194,7 @@
         <!-- Car tools for the voice assistant (CarControlProvider checks the caller). -->
         <provider
             android:name=".host.CarControlProvider"
-            android:authorities="net.prototux.aare.car"
+            android:authorities="${applicationId}.car"
             android:exported="true" />
 
         <!-- aare:// links in an assistant's reply (a notification action, a link in its app): see

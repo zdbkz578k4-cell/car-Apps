@@ -124,6 +124,9 @@ internal class MediaUi(val connection: MediaConnection, private val scope: Corou
     /** First time the screen opens: show now playing if this app is already playing. */
     var opened = false
 
+    /** A tab asked for before the app's tree was there, see [showTab]. */
+    private var wantedTab: Int? = null
+
     init {
         connection.childrenChanged = ::onChildrenChanged
     }
@@ -140,7 +143,8 @@ internal class MediaUi(val connection: MediaConnection, private val scope: Corou
         root = ready
         tabLevels.clear()
         stack.clear()
-        tab = 0
+        tab = wantedTab ?: 0
+        wantedTab = null
         rootLevel = level(ready.root.mediaId, connection.app.label, ready.hints).also { it.loader.loadMore() }
     }
 
@@ -194,6 +198,17 @@ internal class MediaUi(val connection: MediaConnection, private val scope: Corou
         tab = i
         stack.clear()
         view = MediaView.BROWSE
+    }
+
+    /**
+     * Darb: tab [i], as soon as the app's tree is there, or the player over it with [player]. A tab
+     * that was already on screen keeps the user's place in it.
+     */
+    fun showTab(i: Int, player: Boolean) {
+        opened = true
+        if (root == null) wantedTab = i
+        else if (i != tab) { tab = i; stack.clear() }
+        view = if (player) MediaView.NOW_PLAYING else MediaView.BROWSE
     }
 
     /**
