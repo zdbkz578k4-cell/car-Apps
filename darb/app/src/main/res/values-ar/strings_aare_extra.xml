@@ -270,7 +270,7 @@
     <string name="audio_action_open_shizuku">فتح Shizuku</string>
     <string name="audio_action_allow_shizuku">السماح</string>
     <string name="audio_action_allow_capture">السماح بتسجيل الشاشة</string>
-    <string name="audio_notice_allow_capture">افتح «درب» على الهاتف للسماح بتسجيل الشاشة: لا يسأل Android إلا هناك.</string>
+    <string name="audio_notice_allow_capture">لسماع تطبيقات الهاتف هنا، افتح «درب» على الهاتف واسمح بها</string>
     <string name="audio_toggle_full_volume_title">إرسال الصوت كاملًا إلى السيارة</string>
     <string name="audio_toggle_full_volume_subtitle">يرسل الصوت بأعلى مستواه كما يفعل Android Auto، وتضبطه السيارة. اخفض صوت السيارة قبل أول قيادة به: سيكون أعلى كثيرًا من قبل. معطّل: يسري مستوى صوت الوسائط في الهاتف. يعمل مع توجيه الصوت (و«درب» تطبيق نظام، أو Shizuku، أو root)، وAndroid 12 فأحدث. يسري عند الاتصال التالي.</string>
     <string name="standalone_failed_no_helper">تعذّر تشغيل %1$s: لا root ولا Shizuku</string>
@@ -350,7 +350,7 @@
     <string name="wireless_error_vpn_blocks_car_wifi">شبكة VPN في الهاتف تمنع «درب» من استخدام Wi-Fi السيارة: أضف «درب» إلى التطبيقات المستثناة في تطبيق VPN، أو أوقف VPN</string>
     <string name="notif_status_car_not_showing">لم تعرض %1$s «درب» بعد: انتقل إلى شاشة السيارة نفسها ثم عد</string>
     <string name="notif_navigation_not_opened_text">لم يفتح تطبيق الملاحة الوجهة</string>
-    <string name="notif_assistant_open_aare_once">يتعذّر فتح %1$s على الهاتف و«درب» في الخلفية: افتح «درب» مرة على الهاتف</string>
+    <string name="notif_assistant_open_aare_once">افتح «درب» على الهاتف مرة، ثم اطلب %1$s من جديد</string>
     <string name="unit_kmh">كم/س</string>
     <string name="unit_kmh_value">%1$s كم/س</string>
     <string name="unit_km_value">%1$s كم</string>

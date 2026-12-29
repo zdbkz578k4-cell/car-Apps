@@ -818,7 +818,7 @@
     <string name="audio_action_open_shizuku">Open Shizuku</string>
     <string name="audio_action_allow_shizuku">Allow</string>
     <string name="audio_action_allow_capture">Allow screen capture</string>
-    <string name="audio_notice_allow_capture">Open Darb on the phone to allow screen capture: Android only asks there.</string>
+    <string name="audio_notice_allow_capture">To hear your apps here, open Darb on the phone and allow it</string>
     <string name="audio_settings_title">Car audio</string>
     <string name="audio_page_subtitle">How the phone\'s sound reaches the car</string>
     <string name="audio_toggle_enable_title">Phone audio in the car</string>
@@ -843,7 +843,7 @@
     <string name="audio_shizuku_or_root_hint">On a rooted phone (KernelSU, Magisk, APatch…), tap to allow root. Otherwise install Shizuku and start it (wireless debugging, once per reboot).</string>
     <string name="audio_playback_ready">Ready. Media only: no navigation voice, some apps opt out, and the phone keeps playing too.</string>
     <string name="audio_playback_not_ready">Works everywhere, with limits: media only, no navigation voice. Android asks to capture the screen: choose Entire screen (also used by the phone screen).</string>
-    <string name="audio_notice_setup_hint">Open Darb on the phone and set up car audio to hear the phone in the car</string>
+    <string name="audio_notice_setup_hint">To hear your apps here, set up car audio in Darb on the phone</string>
     <string name="audio_section_car_mic">Car microphone</string>
     <string name="audio_toggle_car_mic_title">Car microphone for phone apps</string>
     <string name="audio_toggle_car_mic_subtitle">While connected to a car with a microphone, voice typing, voice recorders and voice messages on the phone hear the car instead of the phone. Calls keep their own microphone. Needs root or Shizuku.</string>
@@ -1038,7 +1038,7 @@
     <string name="notif_navigation_not_opened_text">The navigation app didn\'t open the destination</string>
     <string name="notif_assistant_title">Assistant</string>
     <string name="notif_assistant_choose_text">Choose a voice assistant in Darb\'s settings on the phone</string>
-    <string name="notif_assistant_open_aare_once">%1$s can\'t open on the phone while Darb is in the background: open Darb once on the phone</string>
+    <string name="notif_assistant_open_aare_once">Open Darb once on the phone, then ask for %1$s again</string>
     <string name="notif_assistant_cant_open">%1$s can\'t be opened. Choose another assistant in Darb\'s settings</string>
     <string name="notif_parked_only_title">Not available while driving</string>
     <string name="notif_parked_only_text">Park to use this</string>
@@ -1172,10 +1172,10 @@
     <string name="phone_call_in_progress">Call in progress</string>
     <string name="phone_action_hang_up">Hang up</string>
     <string name="phone_keypad_delete">Delete</string>
-    <string name="voip_mic_title">%1$s can\'t use the microphone</string>
-    <string name="voip_mic_car_text">The other side won\'t hear you. Allow it on the phone: see the notification</string>
+    <string name="voip_mic_title">No mic in %1$s</string>
+    <string name="voip_mic_car_text">Nobody will hear you. Allow it from the phone\'s notification</string>
     <string name="voip_mic_notification_text">Calls from the car through %1$s need its microphone permission. Tap to open its settings</string>
-    <string name="voip_call_failed_title">Couldn\'t call through %1$s</string>
+    <string name="voip_call_failed_title">%1$s call failed</string>
     <string name="voip_call_failed_text">Open it on the phone to call</string>
     <string name="phone_status_wifi">Wi-Fi</string>
     <string name="phone_status_charging">Charging</string>

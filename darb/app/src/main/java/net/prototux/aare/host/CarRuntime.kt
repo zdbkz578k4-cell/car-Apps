@@ -45,6 +45,7 @@ import androidx.compose.ui.input.key.type
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import app.darb.car.DarbPrefs
+import app.darb.car.prayer.Daylight
 import app.darb.car.library.LibraryNow
 import app.darb.car.library.Section
 import kotlinx.coroutines.CoroutineScope
@@ -467,7 +468,9 @@ class CarRuntime(
             Settings.THEME_LIGHT -> false
             // The light sensor hasn't reported yet (just switched on, or unavailable): fall back
             // to the car's own signal rather than guessing, so the screen doesn't start wrong.
-            else -> if (settings.nightSource == Settings.NIGHT_SOURCE_LIGHT_SENSOR) lightNight ?: carNight ?: true else carNight ?: true
+            // Darb: while the car hasn't said, or never does, the sun tells.
+            else -> lightNight.takeIf { settings.nightSource == Settings.NIGHT_SOURCE_LIGHT_SENSOR } ?: carNight
+                ?: Daylight.isNight(ui.place ?: DarbPrefs.of(context).placeOr(null), System.currentTimeMillis())
         }
         if (ui.night != night) {
             ui.night = night
@@ -629,6 +632,8 @@ class CarRuntime(
                 .collect { playbackGuard.keepPaused(it) }
         }
         scope.launch { watchDashboardInfo() }
+        // Darb: in a car that sends no day or night signal, dusk and dawn come by the sun.
+        scope.launch { while (true) { delay(60_000); if (carNight == null) applyScreenSettings() } }
         // The user's cards: read once, then followed as they're imported or deleted on the phone.
         scope.launch {
             FaceStore.load(context)
@@ -1028,7 +1033,8 @@ class CarRuntime(
         ui.notices.removeAll { it.source == source }
     }
 
-    fun notice(title: String, text: String, icon: Bitmap? = null, durationMs: Long = 4_000, actions: List<Pair<String, () -> Unit>> = emptyList(), message: Boolean = false, source: String? = null, open: (() -> Unit)? = null) {
+    /** Shows a notice on the car's screen, for [durationMs]: a text of two lines needs longer than a word or two. */
+    fun notice(title: String, text: String, icon: Bitmap? = null, durationMs: Long = if (text.length > ONE_LINE) 8_000 else 4_000, actions: List<Pair<String, () -> Unit>> = emptyList(), message: Boolean = false, source: String? = null, open: (() -> Unit)? = null) {
         val n = CarNotice("n${++noticeSeq}", title, text, icon, actions, message = message, source = source, open = open)
         ui.notices.add(n)
         main.postDelayed({ ui.notices.remove(n) }, durationMs)
@@ -1499,6 +1505,8 @@ class CarRuntime(
         private const val TAG = "AareRuntime"
         /** How long an app's alert shows as a notice when it gives no duration. */
         private const val ALERT_NOTICE_MS = 10_000L
+        /** Darb: letters of a notice's text that fit on its first line, about. */
+        private const val ONE_LINE = 32
         fun carId(app: CarAppInfo) = "car:${app.service.flattenToShortString()}"
         fun mediaId(pkg: String) = "media:$pkg"
         fun messagingId(pkg: String) = "messages:$pkg"
