@@ -18,8 +18,8 @@ object AboutLinks {
 data class ThanksGroup(val titleRes: Int, val handles: List<String>)
 
 /**
- * Who to thank, grouped the way README.md's "Thanks" section does. Kept as static data, not
- * fetched at runtime: update it by hand (and the README) when README.md's Thanks section changes,
+ * Who to thank, grouped the way README-AARE.md's "Thanks" section does. Kept as static data, not
+ * fetched at runtime: update it by hand (and the README) when README-AARE.md's Thanks section changes,
  * or a merged pull request's author isn't in it yet (`gh pr list --state merged --json author`).
  */
 object AboutThanks {
