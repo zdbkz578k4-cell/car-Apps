@@ -1085,7 +1085,7 @@ private fun MediaCard(state: CarUiState, actions: CarActions, compact: Boolean, 
                         }
                     }
                     LinearProgressIndicator(
-                        progress = { mediaProgress(np.positionMs, np.durationMs, np.playing, np.updatedAtMs, now) },
+                        progress = { mediaProgress(np.positionMs, np.durationMs, np.playing, np.updatedAtMs, now, np.speed) },
                         modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
                     )
                     Spacer(Modifier.height(if (narrow) 8.dp else 12.dp))

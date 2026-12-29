@@ -80,6 +80,7 @@ import net.prototux.aare.ui.theme.LocalCarDimens
 import net.prototux.aare.ui.car.CarFocusVisibility
 import net.prototux.aare.ui.car.carAdjustable
 import net.prototux.aare.ui.car.carClickable
+import net.prototux.aare.ui.car.placeNow
 
 /**
  * Now playing: big art, title/artist/album, progress (seekable when the app allows it), transport
@@ -356,7 +357,7 @@ private fun Progress(info: PlaybackInfo, canSeek: Boolean, seekTo: (Long) -> Uni
             now = SystemClock.elapsedRealtime()
         }
     }
-    val raw = if (info.playing) info.positionMs + (now - info.sampledAtMs) else info.positionMs
+    val raw = placeNow(info.positionMs, info.playing, info.sampledAtMs, now, info.speed)
     val pos = if (info.durationMs > 0) raw.coerceIn(0, info.durationMs) else raw.coerceAtLeast(0)
     var dragging by remember { mutableStateOf(false) }
     var dragValue by remember { mutableFloatStateOf(0f) }

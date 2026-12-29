@@ -90,6 +90,7 @@ import net.prototux.aare.ui.car.CarUiState
 import net.prototux.aare.ui.car.LocalDashCardHooks
 import net.prototux.aare.ui.car.NowPlaying
 import net.prototux.aare.ui.car.guiding
+import net.prototux.aare.ui.car.placeNow
 import net.prototux.aare.ui.car.rotaryArea
 
 /**
@@ -278,7 +279,7 @@ private fun PlayerProgress(np: NowPlaying, live: Boolean) {
         while (np.playing) { delay(1_000); now = android.os.SystemClock.elapsedRealtime() }
     }
     val length = np.durationMs.takeIf { it > 0 }
-    val played = (np.positionMs + if (np.playing) now - np.updatedAtMs else 0).coerceIn(0, length ?: Long.MAX_VALUE)
+    val played = placeNow(np.positionMs, np.playing, np.updatedAtMs, now, np.speed).coerceIn(0, length ?: Long.MAX_VALUE)
     val done = if (live) 1f else if (length != null) played.toFloat() / length else 0f
     val ink = androidx.compose.material3.LocalContentColor.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

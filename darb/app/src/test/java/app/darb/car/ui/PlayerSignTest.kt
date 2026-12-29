@@ -40,6 +40,13 @@ class PlayerSignTest {
         assertTrue("$loaded", "7:12" in loaded && "31:40" in loaded)
     }
 
+    @Test fun `the time of an episode heard faster goes by faster`() {
+        fun at(speed: Float) = sign(Section.PODCAST, NowPlaying(LibraryNow.APP_ID, "حلقة", "", null, true, 60_000, 3_600_000,
+            SystemClock.elapsedRealtime() - 60_200, speed = speed))
+        at(1f).let { assertTrue("$it", "2:00" in it) }
+        at(1.5f).let { assertTrue("$it", "2:30" in it) }
+    }
+
     @Test fun `a station is live, and has no time`() {
         val sign = sign(Section.RADIO, playing("إذاعة القرآن الكريم", atMs = 16_000, lengthMs = 0, playing = true))
         assertTrue("$sign", "مباشر" in sign)

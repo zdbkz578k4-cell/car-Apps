@@ -47,8 +47,10 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import net.prototux.aare.R
+import net.prototux.aare.ui.car.placeNow
 
 /**
  * Our one media3 [MediaBrowser] connection to [app], which works for media3 MediaLibraryService
@@ -117,6 +119,7 @@ internal class MediaConnection(
     private var artJob: Job? = null
     private var notice: MediaError? = null
     private var noticeJob: Job? = null
+    private var placeJob: Job? = null
 
     /** Connects if not connected or connecting; safe to call often. */
     fun connect() {
@@ -175,6 +178,7 @@ internal class MediaConnection(
         b.addListener(playerListener)
         watched.forEach { subscribe(b, it) }
         updateState()
+        followPlace(b)
         loadRoot(b)
     }
 
@@ -462,6 +466,22 @@ internal class MediaConnection(
         }
     }
 
+    /**
+     * Darb: the screens count the place on by themselves while something plays. A sound that stalls, or
+     * whose silences are skipped, isn't at the place counted: then they are told where it is.
+     */
+    private fun followPlace(b: MediaBrowser) {
+        placeJob?.cancel()
+        placeJob = scope.launch {
+            while (browser === b) {
+                delay(PLACE_CHECK_MS)
+                val info = _state.value.info?.takeIf { it.playing } ?: continue
+                val counted = placeNow(info.positionMs, true, info.sampledAtMs, SystemClock.elapsedRealtime(), info.speed)
+                if (b.isPlaying && abs(b.currentPosition - counted) > PLACE_OFF_MS) updateState()
+            }
+        }
+    }
+
     private fun updateState() {
         val b = browser
         if (b == null || !b.isConnected) {
@@ -482,6 +502,7 @@ internal class MediaConnection(
             durationMs = b.duration.takeIf { it != C.TIME_UNSET }?.coerceAtLeast(0) ?: 0,
             sampledAtMs = SystemClock.elapsedRealtime(),
             playWanted = playWanted,
+            speed = b.playbackParameters.speed,
         )
         val error = b.playerError?.let { e ->
             val (label, intent) = errorAction(e.extras)
@@ -578,6 +599,10 @@ internal class MediaConnection(
 
     companion object {
         private const val TAG = "AareMedia"
+
+        /** How often the place counted is compared with the player's own, and how far off it may be. */
+        private const val PLACE_CHECK_MS = 3_000L
+        private const val PLACE_OFF_MS = 1_500L
         private const val CONNECT_TIMEOUT_MS = 10_000L
         private const val SEARCH_NOTIFY_TIMEOUT_MS = 3_000L
         private const val NOTICE_MS = 10_000L

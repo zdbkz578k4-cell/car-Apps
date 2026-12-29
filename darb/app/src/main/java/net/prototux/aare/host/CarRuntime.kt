@@ -657,7 +657,7 @@ class CarRuntime(
             media.playback.collectLatest { p ->
                 ui.nowPlaying = p?.let {
                     NowPlaying(mediaId(it.packageName), it.title, listOf(it.artist, it.album).filter { s -> s.isNotBlank() }.joinToString(" · "),
-                        it.art, it.playing, it.positionMs, it.durationMs, it.sampledAtMs, it.playWanted)
+                        it.art, it.playing, it.positionMs, it.durationMs, it.sampledAtMs, it.playWanted, it.speed)
                 }
                 if (p != null && ui.activeMediaAppId == null) ui.activeMediaAppId = mediaId(p.packageName)
             }

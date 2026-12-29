@@ -190,6 +190,8 @@ internal class SessionSource(
                 // PlaybackState samples its position at lastPositionUpdateTime (elapsedRealtime)
                 sampledAtMs = ps?.lastPositionUpdateTime?.takeIf { t -> t > 0 } ?: SystemClock.elapsedRealtime(),
                 playWanted = st in PLAYING_STATES,
+                // Some apps say 0 while they play.
+                speed = ps?.playbackSpeed?.takeIf { s -> s > 0f } ?: 1f,
             )
         }
         // STATE_ERROR is fatal. Non-fatal errors ("sign in to see your library") keep the state and

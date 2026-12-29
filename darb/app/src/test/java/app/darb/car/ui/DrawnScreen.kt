@@ -3,6 +3,8 @@ package app.darb.car.ui
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
@@ -43,6 +45,19 @@ internal class DrawnScreen<A : ComponentActivity>(private val screen: ActivityCo
         return all(root(window)!!.semanticsOwner.unmergedRootSemanticsNode)
     }
 
+    /** Presses [node] with a finger, in its middle. */
+    fun press(node: SemanticsNode) {
+        val view = root(activity.window.decorView) as View
+        val at = node.boundsInRoot.center
+        val now = SystemClock.uptimeMillis()
+        for ((after, what) in listOf(0L to MotionEvent.ACTION_DOWN, 60L to MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(now, now + after, what, at.x, at.y, 0)
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        settle()
+    }
+
     fun settle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
 
     override fun close() {
@@ -61,12 +76,15 @@ internal class DrawnScreen<A : ComponentActivity>(private val screen: ActivityCo
             DrawnScreen(Robolectric.buildActivity(ComponentActivity::class.java).setup(), 800, 480).also { it.activity.setContent(content = content) }
 
         /** Buttons that do nothing. */
-        val noActions = Proxy.newProxyInstance(DrawnScreen::class.java.classLoader, arrayOf(CarActions::class.java)) { me, method, with ->
+        val noActions = actions { _, _ -> }
+
+        /** Buttons that only tell what was asked for, and of what. */
+        fun actions(asked: (String, Any?) -> Unit) = Proxy.newProxyInstance(DrawnScreen::class.java.classLoader, arrayOf(CarActions::class.java)) { me, method, with ->
             when (method.name) {
                 // The screen compares them each time it's drawn anew.
                 "equals" -> me === with[0]
                 "hashCode" -> System.identityHashCode(me)
-                else -> null
+                else -> { asked(method.name, with?.firstOrNull()); null }
             }
         } as CarActions
     }

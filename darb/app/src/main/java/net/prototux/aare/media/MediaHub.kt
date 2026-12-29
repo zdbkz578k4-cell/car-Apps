@@ -31,6 +31,8 @@ data class PlaybackInfo(
      * or resume must go by this one, as [MediaHub.playPause] pauses a player that is buffering.
      */
     val playWanted: Boolean = playing,
+    /** Darb: how fast it plays, 1 as recorded: the position moves on at this pace. */
+    val speed: Float = 1f,
 )
 
 /** One track of the playing app's queue. */

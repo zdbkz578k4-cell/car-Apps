@@ -157,7 +157,7 @@ private fun rememberFaceData(spec: FaceSpec, state: CarUiState): FaceData {
         eventDay = item?.let { agendaDay(it, context) }.orEmpty(),
         eventPlace = event?.location.orEmpty(),
         track = np?.title, artist = np?.subtitle.orEmpty(), playing = np?.playing == true,
-        song = np?.takeIf { it.durationMs > 0 }?.let { mediaProgress(it.positionMs, it.durationMs, it.playing, it.updatedAtMs, android.os.SystemClock.elapsedRealtime()) },
+        song = np?.takeIf { it.durationMs > 0 }?.let { mediaProgress(it.positionMs, it.durationMs, it.playing, it.updatedAtMs, android.os.SystemClock.elapsedRealtime(), it.speed) },
         battery = phone?.battery, charging = phone?.charging == true,
         car = if (FaceNeed.CAR in needs) carData else FaceData.Car(),
     )

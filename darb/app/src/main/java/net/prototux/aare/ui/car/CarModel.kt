@@ -52,6 +52,8 @@ class NowPlaying(
     val updatedAtMs: Long,
     /** Playing, or about to: also while it loads after a press on play. What the next press then stops. */
     val playWanted: Boolean = playing,
+    /** How fast it plays, 1 as recorded. */
+    val speed: Float = 1f,
 )
 
 /** A track of the playing app's queue, for the dashboard's queue card. */

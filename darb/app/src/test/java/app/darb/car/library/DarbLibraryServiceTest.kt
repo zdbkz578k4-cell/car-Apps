@@ -17,8 +17,15 @@ import androidx.media3.session.SessionToken
 import app.darb.car.library.player.AudioCache
 import app.darb.car.library.sound.CarSound
 import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import net.prototux.aare.aap.pcm.PcmFormat
+import net.prototux.aare.media.ArtLoader
+import net.prototux.aare.media.MediaApp
+import net.prototux.aare.media.MediaConnection
 import net.prototux.aare.player.CarPlayerAudio
+import net.prototux.aare.ui.car.placeNow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -131,6 +138,8 @@ class DarbLibraryServiceTest {
     private class Car {
         private val source = CarSound.Source(FORMAT).also { it.start() }
         @Volatile private var here = true
+        /** It takes no sound for a while. */
+        @Volatile var stalls = false
         /** What it heard last, by its tone; 0 for silence. */
         @Volatile var tone = 0
             private set
@@ -138,6 +147,7 @@ class DarbLibraryServiceTest {
         private val thread = Thread({
             val part = ByteArray(FORMAT.bytesFor(100))
             while (here) {
+                if (stalls) { Thread.sleep(20); continue }
                 val n = source.read(part, 0, part.size)
                 if (n < 0) break
                 tone = toneOf(part)
@@ -346,6 +356,31 @@ class DarbLibraryServiceTest {
         assertFalse(browser.playWhenReady)
         androidx.media3.common.util.Util.handlePlayPauseButtonAction(browser)
         until("the same surah", condition = heard(7))
+    }
+
+    @Test fun `the car's screens know the place of what plays faster, or stalls`() {
+        carArrives()
+        choose(surahs()[1])
+        until("a surah", condition = heard(2))
+        browser.setPlaybackSpeed(1.5f)
+        val scope = CoroutineScope(SupervisorJob())
+        val app = MediaApp(context.packageName, ComponentName(context, DarbLibraryService::class.java), "درب", null)
+        val screens = MediaConnection(context, scope, app, ArtLoader(context)).also { it.connect() }
+        try {
+            fun info() = screens.state.value.info
+            fun off() = info()!!.let { placeNow(it.positionMs, it.playing, it.sampledAtMs, SystemClock.elapsedRealtime(), it.speed) } - browser.currentPosition
+            until("the screens know the pace") { info()?.playing == true && info()?.speed == 1.5f }
+            pump(2_500)
+            assertTrue("off by ${off()} ms. ${told()}", abs(off()) < 700)
+            car!!.stalls = true
+            pump(14_000)
+            assertTrue("playing, as far as it says", browser.isPlaying)
+            // Counted on, it would be a good 16 seconds.
+            assertTrue("off by ${off()} ms after a stall. ${told()}", abs(off()) < 8_000)
+        } finally {
+            screens.release()
+            scope.cancel()
+        }
     }
 
     @Test fun `the phone's sound refused is no reason not to play in the car`() {
