@@ -83,6 +83,25 @@ class LastHeardTest {
         assertEquals(0, hub.presses)
     }
 
+    @Test fun `a slow phone may take its time to find its apps`() {
+        for (play in listOf(false, true)) {
+            val hub = Hub()
+            LastHeard(hub, CoroutineScope(Dispatchers.Unconfined), waitMs = 20).takeUp("darb", play)
+            Thread.sleep(100)
+            hub.apps.value = listOf(MediaApp("darb", ComponentName("darb", "Library"), "darb", null))
+            assertEquals("darb", hub.selected)
+            hub.connects()
+            assertEquals(play, hub.playback.value?.playWanted)
+        }
+    }
+
+    @Test fun `an app that's gone isn't waited for`() {
+        last.takeUp("gone", play = true)
+        found("darb")
+        found("darb", "gone")
+        assertNull("put back during the drive, it doesn't take over", hub.selected)
+    }
+
     @Test fun `with the setting to go on, it plays by itself`() {
         last.takeUp("darb", play = true); found("darb"); hub.connects()
         assertEquals(true, hub.playback.value?.playWanted)

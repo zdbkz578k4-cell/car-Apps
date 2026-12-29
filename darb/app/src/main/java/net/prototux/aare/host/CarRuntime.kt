@@ -936,10 +936,11 @@ class CarRuntime(
 
     /**
      * Has the last media app back on the home screen, with what was on in it, paused; with [play] (the
-     * "resume music" setting) it plays again at once.
+     * "resume music" setting) it plays again at once. Until one was used, it's Darb's own library, paused.
      */
     fun resumeMedia(play: Boolean) {
-        settings.lastMediaApp?.let { lastHeard.takeUp(it, play) }
+        val last = settings.lastMediaApp
+        lastHeard.takeUp(last ?: context.packageName, play && last != null)
     }
 
     /** How [Settings.appOrder] names an entry: its package, or its id for AARE's own apps. */
@@ -1094,7 +1095,12 @@ class CarRuntime(
         override fun goHome() { ui.secondaryAppId = null; ui.screen = CarScreen.Dashboard }
         override fun openLauncher() { ui.secondaryAppId = null; ui.screen = CarScreen.Launcher }
         override fun assistant() { this@CarRuntime.assistant() }
-        override fun mediaPlayPause() = lastHeard.playPause(ui.app(ui.activeMediaAppId)?.packageName)
+        override fun mediaPlayPause() {
+            val pkg = ui.app(ui.activeMediaAppId)?.packageName
+            // Used by this press alone, without a look at its lists: it's the last media app all the same.
+            if (pkg != null && media.playback.value == null) settings.lastMediaApp = pkg
+            lastHeard.playPause(pkg)
+        }
         override fun mediaNext() = media.next()
         override fun mediaPrevious() = media.previous()
         override fun mediaSkipTo(track: QueueTrack) = media.skipTo(track.id)
