@@ -2,11 +2,17 @@ package net.prototux.aare
 
 import android.app.Application
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import app.darb.car.Digits
 import net.prototux.aare.devlog.DevLog
 
 class AareApp : Application() {
+    /** The app's texts and times, with our digits. Android itself insists on the base context being its own. */
+    private val ours by lazy { Digits.on(baseContext) }
+
+    override fun getResources(): Resources = ours.resources
+
     override fun onCreate() {
         super.onCreate()
         instance = this

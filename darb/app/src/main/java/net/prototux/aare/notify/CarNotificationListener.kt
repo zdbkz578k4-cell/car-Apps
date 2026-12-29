@@ -24,6 +24,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
 import androidx.core.graphics.drawable.toBitmap
+import app.darb.car.Digits
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -31,7 +32,6 @@ import net.prototux.aare.R
 import net.prototux.aare.host.AppQuirks
 import net.prototux.aare.media.ArtLoader
 import net.prototux.aare.permissions.Capability
-import java.util.Locale
 
 /** One conversation, from a messaging app's MessagingStyle (or CarExtender) notification. */
 class Conversation(
@@ -442,7 +442,7 @@ class CarNotificationListener : NotificationListenerService() {
             }
             t.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            t.language = Locale.getDefault()
+            t.language = Digits.language()
             t.setOnUtteranceProgressListener(utteranceListener)
             ttsReady = true
             waitingSpeech.forEach { (text, id) -> say(t, text, id) }

@@ -20,30 +20,53 @@ internal object Digits {
         if (DecimalFormatSymbols.getInstance(locale).zeroDigit == '0') locale
         else Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build()
 
+    /** The same languages, each with these digits. */
+    private fun latin(locales: LocaleList) = LocaleList(*Array(locales.size()) { latin(locales[it]) })
+
     /**
-     * For all this app formats itself. Android sets the phone's own again with every change of its
-     * settings. The language stays as it is for whoever asks for that alone, a voice for one.
+     * For all this app formats itself, from its start. Android sets the default again with every
+     * change of the phone's settings, and doesn't always tell the app: it takes the first language
+     * of the app's own resources, so those have to come from [on] too.
      */
-    fun use() = Locale.setDefault(Locale.Category.FORMAT, latin(Locale.getDefault(Locale.Category.FORMAT)))
+    fun use() = LocaleList.setDefault(latin(LocaleList.getDefault()))
+
+    /** [locale]'s language and country alone, for whoever would trip over the digits: a voice, a recognizer. */
+    fun language(locale: Locale = Locale.getDefault()): Locale = locale.stripExtensions()
 
     /** What to lay over [base]'s own settings for its texts and times to have them; null if they do. */
-    fun over(base: Context): Configuration? {
+    fun over(base: Context): Configuration? = over(base.resources.configuration.locales, base)
+
+    private fun over(languages: LocaleList, base: Context): Configuration? {
         // Before Android 8, the digits in a language's tag were taken for a part of its name.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
-        val phone = base.resources.configuration.locales
-        val ours = LocaleList(*Array(phone.size()) { latin(phone[it]) })
+        val ours = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) languages else latin(languages)
         // A new configuration comes with a text size of its own: none, so the phone's stays.
-        return if (ours == phone) null else Configuration().apply { fontScale = 0f; setLocales(ours) }
+        return if (ours == base.resources.configuration.locales) null else Configuration().apply { fontScale = 0f; setLocales(ours) }
     }
 
-    /** [base] for a screen that isn't an activity's, with these digits in its texts and times. */
-    fun on(base: Context): Context {
-        val over = over(base) ?: return base
-        val resources = base.createConfigurationContext(over).resources
-        // A screen's size comes with its context, and nothing here may change it.
-        if (resources.displayMetrics.densityDpi != base.resources.displayMetrics.densityDpi) return base
-        return object : ContextWrapper(base) {
-            override fun getResources(): Resources = resources
+    /**
+     * [base] for a screen that isn't an activity's, or for the app's own resources, with these
+     * digits in its texts and times. In the language of [app]: a car's screen only knows the
+     * phone's, and the owner may have picked another for this app alone. Follows both as they change.
+     */
+    fun on(base: Context, app: Context = base): Context = base as? RoadContext ?: RoadContext(base, app)
+
+    private class RoadContext(base: Context, private val app: Context) : ContextWrapper(base) {
+        private var languages: LocaleList? = null
+        private var theirs: Resources? = null
+        private var ours: Resources? = null
+
+        @Synchronized
+        override fun getResources(): Resources {
+            val own = super.getResources()
+            val wanted = app.resources.configuration.locales
+            if (own !== theirs || wanted != languages) {
+                ours = over(wanted, baseContext)?.let { baseContext.createConfigurationContext(it).resources }
+                    // A screen's size comes with its context, and nothing here may change it.
+                    ?.takeIf { it.displayMetrics.densityDpi == own.displayMetrics.densityDpi }
+                theirs = own
+                languages = wanted
+            }
+            return ours ?: own
         }
     }
 
