@@ -132,6 +132,8 @@ class CarAppConnection(
     private var started = false
     private var pendingIntent: Intent? = null
     private var retries = 0
+    /** Darb: it gave no answer and was asked once more ([asksAgain]). */
+    private var askedAgain = false
     /** When it last came up (onAppCreate done), on the elapsed-realtime clock. */
     private var readyAt = 0L
     /** Screen stack of the last template applied, top first (as ScreenManager lists it). */
@@ -182,7 +184,10 @@ class CarAppConnection(
         // without a limit it showed "Starting" forever, and the driver couldn't tell why.
         val seq = ++connectSeq
         main.postDelayed({
-            if (connectSeq == seq && status == Status.CONNECTING) fail(context.getString(R.string.carapp_error_no_answer, info.label), "no answer in ${CONNECT_TIMEOUT_MS / 1000} s")
+            if (connectSeq == seq && status == Status.CONNECTING) {
+                fail(context.getString(R.string.carapp_error_no_answer, info.label), "no answer in ${CONNECT_TIMEOUT_MS / 1000} s")
+                if (asksAgain(visible, askedAgain)) { askedAgain = true; connect(intent) }
+            }
         }, CONNECT_TIMEOUT_MS)
         val bindIntent = Intent(CarAppInfo.SERVICE_ACTION).setComponent(info.service)
         // A second session of the same app, for the cluster display: the library tells them apart by SessionInfo.
@@ -207,6 +212,7 @@ class CarAppConnection(
         else if (v && (status == Status.IDLE || status == Status.FAILED)) {
             // Opened again: a fresh set of reconnects, not what was left from the last time it gave up.
             retries = 0
+            askedAgain = false
             connect()
         }
     }
@@ -427,6 +433,7 @@ class CarAppConnection(
                     }) { app.getManager("navigation", it) }
                 }
                 status = Status.READY
+                askedAgain = false
                 readyAt = android.os.SystemClock.elapsedRealtime()
                 screenStack = emptyList() // a new session: its first template is never a refresh
                 fetchTemplate()

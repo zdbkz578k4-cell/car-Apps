@@ -55,28 +55,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.media3.common.MediaItem
 import app.darb.car.library.Library
 import app.darb.car.library.LibraryNow
+import app.darb.car.library.signs.SignProvider
+import app.darb.car.ui.cockpit.LocalFinish
+import app.darb.car.ui.cockpit.rememberArtOf
 import net.prototux.aare.BuildConfig
 import net.prototux.aare.R
-import net.prototux.aare.ui.theme.LocalCarDimens
-import kotlinx.coroutines.delay
 import net.prototux.aare.ui.car.CarFocusVisibility
 import net.prototux.aare.ui.car.carClickable
+import net.prototux.aare.ui.theme.LocalCarDimens
+import kotlinx.coroutines.delay
 
 /**
  * Full-screen UI of one media app: a top bar (back, title or tabs, search, now playing) over the
@@ -253,7 +256,7 @@ private val MediaApp.isDarb: Boolean get() = packageName == BuildConfig.APPLICAT
 @Composable
 private fun darbSection(): String? = LibraryNow.section.collectAsState().value?.let { stringResource(Library.title(it)) }
 
-/** Small "now playing" shortcut: the art, round or as a sign is ([shape]), with an equalizer badge. */
+/** Small "now playing" shortcut: the art in [shape], with an equalizer badge. */
 @Composable
 private fun NowPlayingChip(source: SourceState, shape: Shape, onClick: () -> Unit) {
     val info = source.info ?: return
@@ -262,7 +265,7 @@ private fun NowPlayingChip(source: SourceState, shape: Shape, onClick: () -> Uni
             .carClickable(MaterialTheme.shapes.extraLarge, onClick = onClick).padding(start = 8.dp, end = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ArtBox(info.art, Icons.Rounded.MusicNote, Modifier.size(48.dp), shape)
+        ArtBox(rememberArtOf(info.packageName, info.art, 48.dp), Icons.Rounded.MusicNote, Modifier.size(48.dp), shape)
         Spacer(Modifier.width(12.dp))
         Icon(
             if (source.showPause) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow, stringResource(R.string.media_now_playing_label),
@@ -366,7 +369,7 @@ private fun placeholderFor(item: MediaItem) = when {
 @Composable
 private fun ItemRow(hub: DefaultMediaHub, item: MediaItem, style: ContentStyle, onClick: () -> Unit) {
     val md = item.mediaMetadata
-    val art = rememberArt(hub.art, md.artworkUri, md.artworkData, hub.connection.value?.packageName, 192)
+    val art = rememberArt(hub.art, md.artworkUri?.let { SignProvider.dressed(it, LocalFinish.current) }, md.artworkData, hub.connection.value?.packageName, 192)
     Row(
         Modifier.fillMaxWidth().heightIn(min = LocalCarDimens.current.touchTarget).clip(MaterialTheme.shapes.medium)
             .carClickable(MaterialTheme.shapes.medium, onClick = onClick).padding(horizontal = 8.dp, vertical = 8.dp),
@@ -405,7 +408,7 @@ private fun ItemRow(hub: DefaultMediaHub, item: MediaItem, style: ContentStyle, 
 @Composable
 private fun Tile(hub: DefaultMediaHub, item: MediaItem, style: ContentStyle, onClick: () -> Unit) {
     val md = item.mediaMetadata
-    val art = rememberArt(hub.art, md.artworkUri, md.artworkData, hub.connection.value?.packageName, 384)
+    val art = rememberArt(hub.art, md.artworkUri?.let { SignProvider.dressed(it, LocalFinish.current) }, md.artworkData, hub.connection.value?.packageName, 384)
     if (style.isCategory) {
         Column(
             Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainer)

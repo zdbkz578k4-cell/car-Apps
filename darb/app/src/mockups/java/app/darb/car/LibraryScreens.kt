@@ -166,14 +166,14 @@ class LibraryScreens {
         } while (System.nanoTime() < end)
     }
 
-    private fun shot(name: String, night: Boolean = true, section: Section = Section.QURAN, width: Int = 800, height: Int = 480, go: (MediaUi) -> Unit = {}) {
+    private fun shot(name: String, look: String, night: Boolean = true, section: Section = Section.QURAN, width: Int = 800, height: Int = 480, go: (MediaUi) -> Unit = {}) {
         LibraryNow.set(section)
         hub.select(app)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val state = CarUiState().apply {
             this.night = night
-            theme = CarThemes.byId("darb")
-            layout = CarLayout.ROAD
+            theme = CarThemes.byId(look)
+            layout = if (look == "darb") CarLayout.ROAD else CarLayout.COCKPIT
             apps += CarAppEntry(LibraryNow.APP_ID, context.packageName, "درب", Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), CarAppKind.MEDIA)
             activeMediaAppId = LibraryNow.APP_ID
             screen = CarScreen.App(LibraryNow.APP_ID)
@@ -227,32 +227,34 @@ class LibraryScreens {
     private fun MediaUi.open(title: String) = open(level!!.loader.items.first { it.title() == title })
     private fun MediaItem.title() = mediaMetadata.title.toString()
 
-    @Test fun quran() = shot("quran")
-    @Test fun quranDay() = shot("quranDay", night = false)
-    @Test fun letters() = shot("letters") { ui -> ui.open("كل القرّاء بالحروف") }
-    @Test fun surahs() = shot("surahs", night = false) { ui -> ui.open("ماهر المعيقلي") }
-    @Test fun podcasts() = shot("podcasts", section = Section.PODCAST)
-    @Test fun episodes() = shot("episodes", section = Section.PODCAST) { ui -> ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isBrowsable == true }) }
-    @Test fun adab() = shot("adab", night = false, section = Section.ADAB)
-    @Test fun radio() = shot("radio", section = Section.RADIO)
-    @Test fun radioDay() = shot("radioDay", night = false, section = Section.RADIO)
-    @Test fun player() = shot("player") { ui -> ui.open(ui.level!!.loader.items.first()); pump(1_000) }
-    @Test fun playerPodcast() = shot("playerPodcast", section = Section.PODCAST) { ui ->
+    @Test fun quran() = shot("quran", CITY)
+    @Test fun quranDay() = shot("quranDay", TITANIUM, night = false)
+    @Test fun quranRoads() = shot("quranRoads", "darb")
+    @Test fun letters() = shot("letters", TITANIUM) { ui -> ui.open("كل القرّاء بالحروف") }
+    @Test fun surahs() = shot("surahs", CITY, night = false) { ui -> ui.open("ماهر المعيقلي") }
+    @Test fun podcasts() = shot("podcasts", TITANIUM, section = Section.PODCAST, width = 1280, height = 720)
+    @Test fun episodes() = shot("episodes", CITY, section = Section.PODCAST) { ui -> ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isBrowsable == true }) }
+    @Test fun adab() = shot("adab", CITY, night = false, section = Section.ADAB)
+    @Test fun adabNight() = shot("adabNight", TITANIUM, section = Section.ADAB, width = 1280, height = 720)
+    @Test fun radio() = shot("radio", TITANIUM, section = Section.RADIO)
+    @Test fun radioDay() = shot("radioDay", CITY, night = false, section = Section.RADIO)
+    @Test fun player() = shot("player", CITY, width = 1280, height = 720) { ui -> ui.open(ui.level!!.loader.items.first()); pump(1_000) }
+    @Test fun playerPodcast() = shot("playerPodcast", TITANIUM, section = Section.PODCAST) { ui ->
         ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isBrowsable == true })
         settle(ui)
         ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isPlayable == true })
         pump(1_500)
     }
-    @Test fun playerRadio() = shot("playerRadio", night = false, section = Section.RADIO) { ui ->
+    @Test fun playerRadio() = shot("playerRadio", CITY, night = false, section = Section.RADIO) { ui ->
         ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isPlayable == true })
         pump(1_000)
     }
-    @Test fun queue() = shot("queue", night = false) { ui -> ui.open(ui.level!!.loader.items.first()); pump(500); ui.view = MediaView.QUEUE }
-    @Test fun search() = shot("search") { ui -> ui.search("الكهف") }
-    @Test fun playerDay() = shot("playerDay", night = false, section = Section.PODCAST) { ui ->
-        ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isBrowsable == true })
-        settle(ui)
-        ui.open(ui.level!!.loader.items.first { it.mediaMetadata.isPlayable == true })
-        pump(1_000)
+    @Test fun queue() = shot("queue", TITANIUM, night = false) { ui -> ui.open(ui.level!!.loader.items.first()); pump(500); ui.view = MediaView.QUEUE }
+    @Test fun search() = shot("search", CITY) { ui -> ui.search("الكهف") }
+    @Test fun playerDay() = shot("playerDay", TITANIUM, night = false) { ui -> ui.open(ui.level!!.loader.items.first()); pump(1_000) }
+
+    private companion object {
+        const val CITY = "darb_city"
+        const val TITANIUM = "darb_titanium"
     }
 }

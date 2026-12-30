@@ -22,12 +22,15 @@ data class Entry(
 
 /** The picture of a row, a tile or what plays. */
 sealed interface Art {
-    /** A picture on the web, a podcast's cover; [until] it's been read, a sign. See signs/Covers. */
-    data class Web(val url: String, val until: Plate) : Art
+    /** A picture on the web, a podcast's cover; [until] it's been read, one of ours. See signs/Covers. */
+    data class Web(val url: String, val until: Photo) : Art
+
+    /** A photograph of its section's, the [which]th of them (see signs/Finish and signs/Photos). */
+    data class Photo(val section: Section, val which: Int) : Art
 
     /**
-     * A road sign in its section's colours, drawn on the phone: [face] is a surah's number, one
-     * letter, or the name of a symbol (see signs/SignFace).
+     * What stands before a row of a list, drawn on the phone (see signs/SignPainter): [face] is a
+     * surah's number, one letter, or the name of a symbol (see signs/SignFace).
      */
     data class Plate(val section: Section, val face: String) : Art
 }

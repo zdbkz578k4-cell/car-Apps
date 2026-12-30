@@ -18,7 +18,12 @@ internal class PlacesFile(private val file: File) : Places.Store {
         }.getOrNull()
     }
 
-    /** The app may be gone right after this. */
+    /** Waits for what was last written, a second at most: the app may be gone right after this. */
+    fun flush() {
+        runCatching { writer.submit { }.get(1, TimeUnit.SECONDS) }
+    }
+
+    /** As [flush], and no more is written. */
     fun close() {
         writer.shutdown()
         writer.awaitTermination(1, TimeUnit.SECONDS)

@@ -2,12 +2,14 @@ package app.darb.car.library
 
 import android.content.Context
 import android.util.Log
+import app.darb.car.countryHere
 import app.darb.car.library.signs.Covers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -15,6 +17,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.Calendar
+import java.util.Locale
 
 /**
  * The library's lists on this phone. They start from what the app carries, so there's something to
@@ -35,10 +38,16 @@ internal class Content(private val context: Context, private val places: Places,
     private val building = Mutex()
     private lateinit var quran: Quran
     private lateinit var stations: List<Station>
+    /** The country the phone is in, and its own stations. */
+    private val here = countryHere(context)
     private var country: List<Station> = emptyList()
     private lateinit var shows: List<Show>
+    private val stationsHere = "country-$here.json"
     /** The shows whose feed is being read. */
     private val reading = HashSet<String>()
+
+    /** The library as it is now; null until it's there. */
+    val now: StateFlow<Library?> = library
 
     /** The library as it is now, once it's there. */
     suspend fun library(): Library = library.filterNotNull().first()
@@ -48,7 +57,7 @@ internal class Content(private val context: Context, private val places: Places,
             building.withLock {
                 quran = kept(RECITERS) { Quran.parse(it, asset(SUWAR)) }
                 stations = kept(RADIOS) { Station.parse(it) }
-                country = runCatching { File(folder, COUNTRY).takeIf(File::exists)?.readText()?.let(Station::parseCountry) }.getOrNull().orEmpty()
+                country = runCatching { File(folder, stationsHere).takeIf(File::exists)?.readText()?.let(Station::parseCountry) }.getOrNull().orEmpty()
                 shows = Show.parse(asset(CATALOG)).map { show -> if (show.feed == null) show else feedFile(show).read()?.let { show.with(it.feed) } ?: show }
                 build()
             }
@@ -72,7 +81,7 @@ internal class Content(private val context: Context, private val places: Places,
             QuranShelf(quran, places, texts) { Calendar.getInstance().apply { timeInMillis = clock() }.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY },
             ShowsShelf(Section.PODCAST, shows, places, texts),
             ShowsShelf(Section.ADAB, shows, places, texts),
-            RadioShelf(stations + country, places, texts),
+            RadioShelf(stations + country, places, texts, Locale("", here).getDisplayCountry(context.resources.configuration.locales[0])),
         ), texts)
     }
 
@@ -80,7 +89,7 @@ internal class Content(private val context: Context, private val places: Places,
     private suspend fun follow() {
         refresh(RECITERS, listOf("$MP3QURAN/reciters?language=ar"), Section.QURAN) { text -> Quran.parse(text, asset(SUWAR))?.let { quran = it } }
         refresh(RADIOS, listOf("$MP3QURAN/radios?language=ar"), Section.RADIO) { text -> Station.parse(text)?.let { stations = it } }
-        refresh(COUNTRY, RADIO_BROWSER.map { "https://$it.api.radio-browser.info/json/stations/bycountrycodeexact/SA?hidebroken=true&order=clickcount&reverse=true&limit=80" },
+        if (here.length == 2) refresh(stationsHere, RADIO_BROWSER.map { "https://$it.api.radio-browser.info/json/stations/bycountrycodeexact/$here?hidebroken=true&order=clickcount&reverse=true&limit=80" },
             Section.RADIO) { text -> Station.parseCountry(text).takeIf { it.isNotEmpty() }?.let { country = it } }
     }
 
@@ -158,7 +167,6 @@ internal class Content(private val context: Context, private val places: Places,
         private const val RECITERS = "reciters.json"
         private const val SUWAR = "suwar.json"
         private const val RADIOS = "radios.json"
-        private const val COUNTRY = "country.json"
         /** Copied from the Adab app by the build (copyAdabCatalog in build.gradle.kts). */
         private const val CATALOG = "adab_catalog.json"
         private const val MP3QURAN = "https://www.mp3quran.net/api/v3"

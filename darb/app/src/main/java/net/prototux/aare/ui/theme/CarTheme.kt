@@ -99,6 +99,9 @@ data class CarColors(
     val yellow: Color,
     /** Text on a light background an app supplied (white text goes on dark ones). */
     val inkOnLight: Color,
+    /** Darb: a map app's next-turn card and what's written on it; unset: the accent's container. */
+    val turn: Color = Color.Unspecified,
+    val onTurn: Color = Color.Unspecified,
 )
 
 val LocalCarColors = staticCompositionLocalOf { AareTheme.nightColors }
@@ -134,6 +137,8 @@ data class CarThemeSpec(
      * (`CarAccents`), or the one the settings pick. [day] and [night] are then rebuilt by `tinted`.
      */
     val singleColor: String? = null,
+    /** Darb: its accent is the light in its own pictures, so the settings offer no other for it. */
+    val ownAccent: Boolean = false,
     /** An outline around the dashboard cards, in the outline colour (0: none). */
     val cardBorder: Dp = 0.dp,
     /** A phosphor-like halo around text, in the accent colour (single-colour themes). */

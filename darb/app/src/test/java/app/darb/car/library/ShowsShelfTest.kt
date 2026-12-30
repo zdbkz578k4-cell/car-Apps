@@ -53,6 +53,11 @@ class ShowsShelfTest {
         assertTrue("no part is without a title", shows.all { s -> titles(if (s.section == Section.PODCAST) podcasts else adab, s.id).all { it.isNotBlank() } })
     }
 
+    @Test fun everyShowIsFoundByItsNameAndAPartByItsNumber() {
+        assertEquals(emptyList<String>(), shows.filter { find(it.title).firstOrNull()?.id != "${it.section.id}/${it.id}" }.map { it.title })
+        for (number in listOf(1, 2, 10, 19)) assertTrue("$number", find("دانشمند $number")[0].title.startsWith("دانشمند ($number)"))
+    }
+
     @Test fun choosingAPartPlaysOnFromIt() {
         val list = podcasts.list("podcast/podcast_lisan_arabi")!!
         val queue = podcasts.queue(list[300].id)!!

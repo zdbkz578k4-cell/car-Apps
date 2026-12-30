@@ -25,6 +25,21 @@ class CarFormatTest {
     }
 
     @Test
+    fun `in Arabic, with the digits of the road signs`() {
+        for (l in listOf(Locale("ar"), Locale("ar", "SA"), Locale.forLanguageTag("ar-SA-u-nu-latn"))) {
+            assertEquals("300 م", CarFormat.distance(300.4, CarFormat.UNIT_METERS, l))
+            assertEquals("14.2 كم", CarFormat.distance(14.2, CarFormat.UNIT_KILOMETERS, l))
+            assertEquals("12 كم", CarFormat.distance(12.0, CarFormat.UNIT_KILOMETERS, l))
+            assertEquals("2.5 كم", CarFormat.distance(2.46, CarFormat.UNIT_KILOMETERS_P1, l))
+            assertEquals("0.4 ميل", CarFormat.distance(0.4, CarFormat.UNIT_MILES, l))
+            assertEquals("22 د", CarFormat.duration(22 * 60, l))
+            assertEquals("1 س 5 د", CarFormat.duration(3600 + 5 * 60, l))
+            assertEquals("2 ي 3 س", CarFormat.duration(2 * 86400 + 3 * 3600 + 120, l))
+            assertEquals("أقل من دقيقة", CarFormat.duration(10, l))
+        }
+    }
+
+    @Test
     fun durations() {
         assertNull(CarFormat.duration(-1))
         assertEquals("< 1 min", CarFormat.duration(10))

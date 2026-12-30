@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Recomposer
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -33,22 +34,28 @@ internal class DrawnScreen<A : ComponentActivity>(private val screen: ActivityCo
 
     /** What stands on it now. */
     fun nodes(): List<SemanticsNode> {
+        picture()
+        return all(root(activity.window.decorView)!!.semanticsOwner.unmergedRootSemanticsNode)
+    }
+
+    /** What it looks like now. */
+    fun picture(): Bitmap {
         val window = activity.window.decorView
         window.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
         window.layout(0, 0, width, height)
         // Nothing has its place before it's drawn; drawn twice, what the first time set off is done too.
-        repeat(2) {
-            window.draw(Canvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)))
-            settle()
-        }
+        val drawn = List(2) {
+            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { window.draw(Canvas(it)); settle() }
+        }.last()
         check(Recomposer.runningRecomposers.value.isNotEmpty()) { "an error stopped the screen: it's in the test's output" }
-        return all(root(window)!!.semanticsOwner.unmergedRootSemanticsNode)
+        return drawn
     }
 
     /** Presses [node] with a finger, in its middle. */
-    fun press(node: SemanticsNode) {
+    fun press(node: SemanticsNode) = press(node.boundsInRoot.center)
+
+    fun press(at: Offset) {
         val view = root(activity.window.decorView) as View
-        val at = node.boundsInRoot.center
         val now = SystemClock.uptimeMillis()
         for ((after, what) in listOf(0L to MotionEvent.ACTION_DOWN, 60L to MotionEvent.ACTION_UP)) {
             val event = MotionEvent.obtain(now, now + after, what, at.x, at.y, 0)

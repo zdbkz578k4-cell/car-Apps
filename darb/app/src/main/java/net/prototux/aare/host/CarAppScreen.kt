@@ -2,6 +2,7 @@ package net.prototux.aare.host
 
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.car.app.model.Alert
@@ -40,8 +41,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -67,6 +71,7 @@ import net.prototux.aare.host.templates.ActionView
 import net.prototux.aare.host.templates.CarIconView
 import net.prototux.aare.host.templates.LocalCompactMap
 import net.prototux.aare.host.templates.LocalTemplateHost
+import net.prototux.aare.host.templates.LocalWholeMap
 import net.prototux.aare.host.templates.RenderTemplate
 import net.prototux.aare.host.templates.TemplateHost
 import net.prototux.aare.ui.car.LocalCardOutline
@@ -121,8 +126,10 @@ fun CarAppScreen(conn: CarAppConnection, runtime: CarRuntime, modifier: Modifier
                         else -> runCatching { entry.requestFocus() }
                     }
                 }
+                // Darb: a map may fill the screen, under the rail; the app's lists stay clear of that.
+                val apart = LocalWholeMap.current?.apart?.takeIf { !compact && !usesMap(template) } ?: Modifier
                 // A focus group: hasFocus is any item's, and the entry lands on the first one.
-                Box(Modifier.fillMaxSize().focusRequester(entry).onFocusChanged {
+                Box(Modifier.fillMaxSize().then(apart).focusRequester(entry).onFocusChanged {
                     focus.held = it.hasFocus
                     if (it.hasFocus) focus.wantedAt = 0L
                 }.focusGroup()) {
@@ -265,6 +272,7 @@ private class ConnectionTemplateHost(val conn: CarAppConnection, val runtime: Ca
     private fun SizedMapSurface(modifier: Modifier) {
         val owner = remember { Any() }
         val dpi = runtime.densityDpi
+        var given by remember { mutableStateOf<Surface?>(null) }
         AndroidView(
             // Clipped: up to Android 10 a SurfaceView punches its hole by clearing the whole canvas
             // clip, which without this erases everything drawn before it (a bar on the left, the
@@ -276,12 +284,14 @@ private class ConnectionTemplateHost(val conn: CarAppConnection, val runtime: Ca
                         override fun surfaceCreated(holder: SurfaceHolder) = Unit
                         override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
                             conn.surfaceAvailable(owner, holder.surface, width, height, dpi)
+                            given = holder.surface
                         }
-                        override fun surfaceDestroyed(holder: SurfaceHolder) = conn.surfaceDestroyed(owner)
+                        override fun surfaceDestroyed(holder: SurfaceHolder) { given = null; conn.surfaceDestroyed(owner) }
                     })
                 }
             },
         )
+        LocalMapCurtain.current?.let { MapCurtain(given, modifier, it) }
         DisposableEffect(owner) { onDispose { conn.surfaceDestroyed(owner) } }
     }
 

@@ -37,10 +37,13 @@ enum class CarLayout(
     CLASSIC("classic"),
 
     /** Darb's: a road with its signs as the home screen, and small signs beside the apps. */
-    ROAD("road");
+    ROAD("road"),
+
+    /** Darb's: a strip of places, the gauge over the player, and a column of cards, on StradaOS's structure. */
+    COCKPIT("cockpit");
 
     /** Its home screen is the dashboard of cards, which can be arranged. */
-    val hasDashboard: Boolean get() = this != CLASSIC && this != ROAD
+    val hasDashboard: Boolean get() = this != CLASSIC && this != ROAD && this != COCKPIT
 
     companion object {
         fun byId(id: String?): CarLayout = entries.firstOrNull { it.id == id } ?: TASKBAR
@@ -52,6 +55,8 @@ data class CarStyle(val themeId: String, val layout: CarLayout)
 
 object CarStyles {
     val all: List<CarStyle> = listOf(
+        CarStyle("darb_city", CarLayout.COCKPIT),
+        CarStyle("darb_titanium", CarLayout.COCKPIT),
         CarStyle("darb", CarLayout.ROAD),
         CarStyle("aare", CarLayout.TASKBAR),
         CarStyle("android_auto", CarLayout.TASKBAR),
@@ -97,7 +102,7 @@ internal fun Swatch(colors: List<Color>, size: Dp) {
 /**
  * The Style, Theme, Layout and Accent choices, for the car's and the phone's settings (each draws
  * a choice its own way, through [choice]). A style sets the theme and layout; either alone makes
- * the style "Custom". The accent stays as it is.
+ * the style "Custom". The accent stays as it is; a theme that keeps its own hides that choice.
  */
 @Composable
 internal fun StyleChoices(
@@ -122,12 +127,15 @@ internal fun StyleChoices(
     Spacer(Modifier.height(12.dp))
     select(stringResource(R.string.setup_choice_theme), CarThemes.available.map { it.id to it.label() }, theme.id) { onChange(it, layout.id) }
     Spacer(Modifier.height(12.dp))
-    choice(stringResource(R.string.setup_choice_layout), listOf(
+    // Five of them: a row would cut their names in two on a small phone.
+    select(stringResource(R.string.setup_choice_layout), listOf(
+        CarLayout.COCKPIT.id to stringResource(R.string.darb_layout_cockpit),
         CarLayout.ROAD.id to stringResource(R.string.darb_layout_road),
         CarLayout.TASKBAR.id to stringResource(R.string.setup_layout_taskbar),
         CarLayout.DOCK.id to stringResource(R.string.setup_layout_dock),
         CarLayout.CLASSIC.id to stringResource(R.string.setup_layout_classic),
     ), layout.id) { onChange(theme.id, it) }
+    if (theme.ownAccent) return
     Spacer(Modifier.height(12.dp))
     val accents = listOf(CarAccents.THEME to stringResource(R.string.accent_theme)) +
         (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) listOf(CarAccents.PHONE to stringResource(R.string.accent_phone)) else emptyList()) +

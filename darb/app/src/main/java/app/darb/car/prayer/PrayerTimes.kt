@@ -4,9 +4,9 @@ import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
-import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.tan
 
@@ -17,9 +17,7 @@ enum class Prayer { FAJR, DHUHR, ASR, MAGHRIB, ISHA }
 data class Place(val latitude: Double, val longitude: Double)
 
 /**
- * A day's prayer times for a place, by the rules of the Umm al-Qura calendar, used in Saudi Arabia:
- * Fajr when the sun is 18.5° below the horizon, Asr when a shadow is its object's length plus its
- * length at noon, Isha 90 minutes after sunset (120 in Ramadan). Worked out on the phone from the
+ * A day's prayer times for a place, by its country's [PrayerRules]. Worked out on the phone from the
  * sun's position, to the minute: a printed calendar or a mosque can differ by a minute or two.
  *
  * All times are milliseconds since 1970. Pure Kotlin, no Android.
@@ -28,11 +26,10 @@ class PrayerTimes private constructor(private val at: LongArray, val sunrise: Lo
     operator fun get(prayer: Prayer): Long = at[prayer.ordinal]
 
     companion object {
-        private const val FAJR_ANGLE = -18.5
         /** The sun's upper edge on the horizon: its radius, and the air's refraction. */
         private const val HORIZON = -0.833
-        private const val ISHA_MINUTES = 90
-        private const val ISHA_MINUTES_RAMADAN = 120
+        /** North of this (or as far south), a summer's night hardly gets dark. */
+        private const val SHORT_NIGHTS = 48
         private const val MINUTE = 60_000.0
         const val DAY_MS = 86_400_000L
 
@@ -40,33 +37,49 @@ class PrayerTimes private constructor(private val at: LongArray, val sunrise: Lo
          * The times of the day whose midnight, as if in UTC, is [utcMidnight] (the calendar date of
          * the place, whatever its time zone). Null where the sun doesn't rise or set that day.
          */
-        fun of(place: Place, utcMidnight: Long, ramadan: Boolean): PrayerTimes? {
+        fun of(place: Place, utcMidnight: Long, ramadan: Boolean, rules: PrayerRules = PrayerRules.UMM_AL_QURA): PrayerTimes? {
             val lat = Math.toRadians(place.latitude)
             // Noon by the sun, in minutes from midnight UTC; the sun's own time moves by seconds within a day, so look twice.
             fun noon(near: Double) = 720 - 4 * place.longitude - Sun.at(utcMidnight + (near * MINUTE).toLong()).equationOfTime
             val noon = noon(noon(720 - 4 * place.longitude))
 
+            // How long before or after noon the sun is at [height], in minutes; null if it never is.
+            fun hourAngle(declination: Double, height: Double): Double? {
+                val c = (sin(height) - sin(lat) * sin(declination)) / (cos(lat) * cos(declination))
+                return if (c < -1 || c > 1) null else 4 * Math.toDegrees(acos(c))
+            }
+
             // When the sun is at [height] before (-1) or after (+1) noon; null if it never is.
-            fun crossing(side: Int, height: (declination: Double) -> Double): Double? {
+            fun crossing(side: Int, height: Double): Double? {
                 var t = noon
                 repeat(3) {
                     val sun = Sun.at(utcMidnight + (t * MINUTE).toLong())
-                    val h = height(sun.declination)
-                    val c = (sin(h) - sin(lat) * sin(sun.declination)) / (cos(lat) * cos(sun.declination))
-                    if (c < -1 || c > 1) return null
-                    t = 720 - 4 * place.longitude - sun.equationOfTime + side * 4 * Math.toDegrees(acos(c))
+                    t = 720 - 4 * place.longitude - sun.equationOfTime + side * (hourAngle(sun.declination, height) ?: return null)
                 }
                 return t
             }
-            val horizon = Math.toRadians(HORIZON)
-            val rise = crossing(-1) { horizon } ?: return null
-            val set = crossing(1) { horizon } ?: return null
-            val asr = crossing(1) { d -> atan(1 / (1 + tan(abs(lat - d)))) } ?: return null
-            // Far north or south in summer, the night never gets that dark: the middle of the night then.
-            val fajr = crossing(-1) { Math.toRadians(FAJR_ANGLE) } ?: (rise - (1440 - (set - rise)) / 2)
-            val isha = set + if (ramadan) ISHA_MINUTES_RAMADAN else ISHA_MINUTES
-            fun time(minutes: Double) = utcMidnight + (minutes.roundToLong() * 60_000L)
-            return PrayerTimes(longArrayOf(time(fajr), time(noon), time(asr), time(set), time(isha)), time(rise))
+
+            // The Umm al-Qura calendar counts Fajr and Asr from noon, with the sun as it stands at the date's end in Riyadh.
+            val kept = rules.sunAt?.let { hour -> Sun.at(utcMidnight + hour * 3_600_000L).declination }
+            fun reaching(side: Int, height: Double): Double? =
+                if (kept == null) crossing(side, height) else hourAngle(kept, height)?.let { noon + side * it }
+            val rise = crossing(-1, Math.toRadians(HORIZON)) ?: return null
+            val down = crossing(1, Math.toRadians(HORIZON)) ?: return null
+            val set = if (rules.dip > 0) crossing(1, Math.toRadians(HORIZON - rules.dip)) ?: down else down
+            // The shadow grows by its object's length on top of what it was at noon.
+            val atNoon = tan(abs(lat - (kept ?: Sun.at(utcMidnight + (noon * MINUTE).toLong()).declination)))
+            val asr = reaching(1, atan(1 / (rules.shadow + atNoon))) ?: return null
+            // Where the night doesn't get that dark, or hardly: Fajr no earlier than its middle, or than its last seventh
+            // further from the equator, and Isha no later than as much after sunset.
+            val dark = (1440 - (down - rise)) * if (abs(place.latitude) > SHORT_NIGHTS) 1 / 7.0 else .5
+            val fajr = maxOf(reaching(-1, Math.toRadians(-rules.fajr)) ?: -Double.MAX_VALUE, rise - dark)
+            fun minute(t: Double) = (if (rules.up) ceil(t) else floor(t + .5)).toLong()
+            val maghrib = minute(set + rules.maghribBy)
+            val isha = if (rules.ishaMinutes > 0) maghrib + if (ramadan) rules.ishaMinutesRamadan else rules.ishaMinutes
+                else minute(minOf(crossing(1, Math.toRadians(-rules.isha)) ?: Double.MAX_VALUE, down + dark) + rules.ishaBy)
+            fun time(minutes: Long) = utcMidnight + minutes * 60_000L
+            return PrayerTimes(longArrayOf(time(minute(fajr + rules.fajrBy)), time(minute(noon + rules.dhuhrBy)), time(minute(asr + rules.asrBy)), time(maghrib), time(isha)),
+                time(floor(rise + if (rules.up) .0 else .5).toLong()))
         }
     }
 }
@@ -110,16 +123,35 @@ data class NextPrayer(val prayer: Prayer, val atMs: Long, /** Its time has just 
          * The prayer to show at [nowMs] in [place]. [utcMidnight] is the midnight of the date there now
          * as if in UTC (see [PrayerTimes.of]); [ramadan] tells whether such a day is in Ramadan.
          */
-        fun at(place: Place, nowMs: Long, utcMidnight: Long, ramadan: (Long) -> Boolean): NextPrayer? {
+        fun at(place: Place, nowMs: Long, utcMidnight: Long, rules: PrayerRules = PrayerRules.UMM_AL_QURA, ramadan: (Long) -> Boolean): NextPrayer? {
             // Yesterday's too: near midnight, Isha can still have just come (Ramadan in the west of a time zone).
             for (day in -1..2) {
                 val midnight = utcMidnight + day * PrayerTimes.DAY_MS
-                val times = PrayerTimes.of(place, midnight, ramadan(midnight)) ?: continue
+                val times = PrayerTimes.of(place, midnight, ramadan(midnight), rules) ?: continue
                 for (p in Prayer.entries) {
                     val at = times[p]
                     if (nowMs in at until at + JUST_CAME_MS) return NextPrayer(p, at, now = true)
                     if (at > nowMs) return NextPrayer(p, at, now = false)
                 }
+            }
+            return null
+        }
+    }
+}
+
+/** The five prayers of the day the [next] one is in: a line through the day, with how far along it is now. */
+data class PrayerDay(val times: List<Long>, val next: NextPrayer, /** From the prayer before to the next one, 0 to 1. */ val part: Float) {
+    companion object {
+        /** As [NextPrayer.at]: after Isha, it's tomorrow's day. */
+        fun at(place: Place, nowMs: Long, utcMidnight: Long, rules: PrayerRules = PrayerRules.UMM_AL_QURA, ramadan: (Long) -> Boolean): PrayerDay? {
+            val next = NextPrayer.at(place, nowMs, utcMidnight, rules, ramadan) ?: return null
+            for (day in -1..2) {
+                val midnight = utcMidnight + day * PrayerTimes.DAY_MS
+                val times = PrayerTimes.of(place, midnight, ramadan(midnight), rules) ?: continue
+                if (times[next.prayer] != next.atMs) continue
+                val before = Prayer.entries.getOrNull(next.prayer.ordinal - 1)?.let { times[it] }
+                val part = if (next.now) 1f else if (before == null) 0f else ((nowMs - before).toFloat() / (next.atMs - before)).coerceIn(0f, 1f)
+                return PrayerDay(Prayer.entries.map { times[it] }, next, part)
             }
             return null
         }

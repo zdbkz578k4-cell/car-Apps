@@ -289,6 +289,11 @@ class CarUiState {
     /** Darb: where the car is, near enough for the prayer times; null until it's known. */
     var place by mutableStateOf<app.darb.car.prayer.Place?>(null)
 
+    /** Darb: how the prayer times are reckoned there. */
+    var prayerRules by mutableStateOf(app.darb.car.prayer.PrayerRules.UMM_AL_QURA)
+    /** Darb: what its library has to offer on the home screen; null until the lists are read. */
+    var shelf by mutableStateOf<app.darb.car.library.HomeShelf?>(null)
+
     fun app(id: String?): CarAppEntry? = apps.firstOrNull { it.id == id }
 }
 
@@ -351,6 +356,10 @@ interface CarActions {
     fun openVisualizer(app: CarAppEntry) = openApp(app)
     /** Darb: opens its library at [section]. */
     fun openSection(section: app.darb.car.library.Section) {}
+    /** Darb: plays [id] of its library, a track or a whole show, where it was left. */
+    fun playFromLibrary(id: String) {}
+    /** Darb: keeps [id] of its library at hand on the home screen, or lets go of it. */
+    fun keepAtHand(id: String) {}
     /** Darb: opens the maps, or says how to get some. */
     fun openMaps() {}
     /** Darb: day colours at night or the other way round, until the car next changes between day and night. */

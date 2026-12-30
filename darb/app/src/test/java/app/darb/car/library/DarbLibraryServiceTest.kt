@@ -453,10 +453,37 @@ class DarbLibraryServiceTest {
         carArrives()
         choose(surahs()[0])
         until("a surah", condition = heard(1))
-        val repeat = browser.mediaButtonPreferences.single()
-        assertEquals("كرّر السورة", repeat.displayName.toString())
-        repeat.executeAction(browser)
-        until("repeating") { browser.repeatMode == Player.REPEAT_MODE_ONE && browser.mediaButtonPreferences.single().displayName.toString() == "أوقف التكرار" }
+        fun buttons() = browser.mediaButtonPreferences.map { it.displayName.toString() }
+        assertEquals(listOf("كرّر السورة", "أضف إلى مفضّلتك"), buttons())
+        browser.mediaButtonPreferences.first().executeAction(browser)
+        until("repeating") { browser.repeatMode == Player.REPEAT_MODE_ONE && buttons().first() == "أوقف التكرار" }
+    }
+
+    @Test fun `the heart keeps what plays, for the home screen to play again`() {
+        carArrives()
+        choose(surahs()[1])
+        until("a surah", condition = heard(2))
+        val library = DarbLibrary.of(context)
+        val id = browser.currentMediaItem!!.mediaId
+        assertFalse(id in library.kept)
+        browser.mediaButtonPreferences.last().executeAction(browser)
+        until("kept") { browser.mediaButtonPreferences.last().displayName.toString() == "أزل من مفضّلتك" }
+        assertEquals(listOf(id), library.kept.all())
+        browser.mediaButtonPreferences.last().executeAction(browser)
+        until("let go") { browser.mediaButtonPreferences.last().displayName.toString() == "أضف إلى مفضّلتك" }
+        assertEquals(emptyList<String>(), library.kept.all())
+    }
+
+    @Test fun `a show goes on with the part that was left last`() {
+        carArrives()
+        val show = list("podcast").first { it.mediaMetadata.isBrowsable == true }
+        val parts = list(show.mediaId)
+        val library = DarbLibrary.of(context)
+        library.places.save(parts[2].mediaId, 20 * 60_000L, 60 * 60_000L)
+        // Chosen only: nothing is fetched before it's to play.
+        browser.setMediaItem(MediaItem.Builder().setMediaId(show.mediaId).build())
+        until("the third part") { browser.currentMediaItem?.mediaId == parts[2].mediaId }
+        assertTrue("from just before where it was left: ${browser.currentPosition}", browser.currentPosition in 20 * 60_000L - 10_000..20 * 60_000L + 60_000)
     }
 
     @Test fun `searching finds surahs and reciters by what is typed`() {

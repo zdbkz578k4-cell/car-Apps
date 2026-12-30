@@ -63,18 +63,21 @@ object Words {
 
     /**
      * How well a [title] fits what's [wanted]; 0 if a word is missing from it and from [also]
-     * (its author, say). The whole title is best, then its beginning, then its words anywhere.
+     * (its author, say). The whole title is best, then its beginning, then its words anywhere; each
+     * of them a little better ([IN_FULL]) where no word is only begun: «الحلقة 1» is not «الحلقة 19».
      */
     fun score(wanted: List<String>, title: List<String>, also: List<String> = emptyList()): Int {
         if (wanted.isEmpty()) return 0
         val inTitle = wanted.count { typed -> title.any { begins(typed, it) } }
-        return when {
-            inTitle == wanted.size && wanted.size == title.size -> if (wanted.zip(title).all { (a, b) -> bare(a) == bare(b) }) WHOLE else BEGINNING
-            inTitle == wanted.size && title.isNotEmpty() && begins(wanted.first(), title.first()) -> BEGINNING
+        val fits = when {
+            inTitle == wanted.size && wanted.size == title.size && wanted.zip(title).all { (a, b) -> bare(a) == bare(b) } -> return WHOLE
+            inTitle == wanted.size && title.isNotEmpty() && (wanted.size == title.size || begins(wanted.first(), title.first())) -> BEGINNING
             inTitle == wanted.size -> ANYWHERE
-            wanted.all { typed -> title.any { begins(typed, it) } || also.any { begins(typed, it) } } -> if (inTitle > 0) WITH_AUTHOR else AUTHOR
-            else -> 0
+            wanted.all { typed -> title.any { begins(typed, it) } || also.any { begins(typed, it) } } -> if (inTitle > 0) WITH_AUTHOR else return AUTHOR
+            else -> return 0
         }
+        val inFull = wanted.all { said -> title.any { bare(it) == bare(said) } || also.any { bare(it) == bare(said) } }
+        return if (inFull) fits + IN_FULL else fits
     }
 
     const val WHOLE = 100
@@ -82,6 +85,7 @@ object Words {
     const val ANYWHERE = 60
     const val WITH_AUTHOR = 50
     const val AUTHOR = 40
+    const val IN_FULL = 5
 
     private val JOINED = setOf("عبد", "ابو", "ابي")
 }

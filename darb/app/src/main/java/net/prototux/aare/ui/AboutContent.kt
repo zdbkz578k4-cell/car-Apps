@@ -118,9 +118,19 @@ object AboutOss {
             R.string.darb_about_fonts,
             listOf(
                 // res/font: see tools/darb_fonts.py for what Darb changes in them, assets/licenses for the licences.
+                OssComponent("Alexandria", "OFL-1.1", "https://github.com/Gue3bara/Alexandria"),
                 OssComponent("Noto Kufi Arabic", "OFL-1.1", "https://github.com/notofonts/arabic"),
                 OssComponent("Overpass", "OFL-1.1", "https://github.com/RedHatOfficial/Overpass"),
                 OssComponent("DSEG", "OFL-1.1", "https://github.com/keshikan/DSEG"),
+            ),
+        ),
+        OssGroup(
+            R.string.darb_about_design,
+            listOf(
+                // The places on the cockpit's home screen (app.darb.car.ui.cockpit.Plan): only their order, none of its code or pictures.
+                OssComponent("StradaOS", "GPL-3.0", "https://github.com/lordnordic-debug/StradaOS"),
+                // The covers' photographs, which stay under their own licence: assets/licenses/Photographs-NOTICE.txt.
+                OssComponent("Unsplash", "Unsplash License", "https://unsplash.com/license"),
             ),
         ),
         OssGroup(

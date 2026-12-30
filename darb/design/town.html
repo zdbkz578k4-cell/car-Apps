@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}</style><body><script src="map.js"></script><script>
+// The town behind the map's card while no map is on it: no way to go and no car, only a place. town.html?look=city_night
+const Q=new URLSearchParams(location.search).get('look')||'city_night',C={
+city_night:{ground:'#171430',block:'#1f1b3e',park:'#1c3140',water:'#0f1b3d',minor:'#37325c',major:'#4b4577',case:'#5a3d52',high:'#8a5a5e',wallA:'#2b2650',wallB:'#231f45',roof:'#3a3466',fog:'rgba(24,16,48,.96)',fog0:'rgba(24,16,48,0)'},
+city_day:{ground:'#dfe5f0',block:'#e9edf6',park:'#c7e2cb',water:'#a9cdee',minor:'#ffffff',major:'#ffffff',case:'#eeb795',high:'#ffd7ae',wallA:'#ccd4e6',wallB:'#bcc6dc',roof:'#f6f8fd',fog:'rgba(226,234,248,.97)',fog0:'rgba(226,234,248,0)',line:'rgba(80,96,140,.16)'},
+titan_night:{ground:'#14161a',block:'#1b1e23',park:'#1b2723',water:'#121c28',minor:'#2c3037',major:'#434852',case:'#4c3a22',high:'#7d6138',wallA:'#262a31',wallB:'#1e2127',roof:'#343942',fog:'rgba(14,16,19,.97)',fog0:'rgba(14,16,19,0)'},
+titan_day:{ground:'#d3d7dd',block:'#dfe2e7',park:'#c6d3c8',water:'#b4c5d4',minor:'#f7f8fa',major:'#ffffff',case:'#d9a468',high:'#f2cf9c',wallA:'#c0c5cd',wallB:'#b1b7c1',roof:'#eceef1',fog:'rgba(228,231,236,.97)',fog0:'rgba(228,231,236,0)',line:'rgba(40,48,60,.16)'}}[Q];
+document.body.appendChild(townMap(1280,720,C,{hy:.82,cam:420,seed:9,bare:true,f:860}));
+</script>

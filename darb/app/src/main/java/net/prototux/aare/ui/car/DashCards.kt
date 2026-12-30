@@ -368,7 +368,7 @@ internal fun PhoneCard(state: CarUiState, actions: CarActions, modifier: Modifie
 @Composable
 internal fun SpeedCard(car: CarData.State, modifier: Modifier) = Card(modifier) {
     val mps = car.speed?.value?.metersPerSecond
-    val miles = usesMiles()
+    val miles = app.darb.car.milesHere(androidx.compose.ui.platform.LocalContext.current)
     BoxWithConstraints(Modifier.fillMaxSize().padding(cardPadding(12.dp)), contentAlignment = Alignment.Center) {
         // One line, the unit after the number: about 1.05 em high, and three digits plus "km/h" about 2.5 em wide.
         val size = minOf(maxWidth.value / 2.5f, maxHeight.value / 1.1f, 280f).coerceAtLeast(24f)
@@ -416,7 +416,7 @@ internal fun VisualizerCard(state: CarUiState, actions: CarActions, modifier: Mo
 /** What the car reports about itself (fuel, range, odometer, tyres, doors…): only what it sends. */
 @Composable
 internal fun VehicleCard(car: CarData.State, modifier: Modifier) = Card(modifier) {
-    val miles = usesMiles()
+    val miles = app.darb.car.milesHere(androidx.compose.ui.platform.LocalContext.current)
     fun dist(km: Float) = if (miles) "%.0f mi".format(km * 0.621371f) else "%.0f km".format(km)
     fun temp(c: Float) = if (miles) "%.0f °F".format(c * 9 / 5 + 32) else "%.0f °C".format(c)
     val rows = buildList {

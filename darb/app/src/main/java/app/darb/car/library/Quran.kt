@@ -1,5 +1,6 @@
 package app.darb.car.library
 
+import app.darb.car.library.signs.Photos
 import net.prototux.aare.R
 import org.json.JSONObject
 import java.text.Collator
@@ -42,12 +43,7 @@ class Quran(val reciters: List<Reciter>, val surahs: List<Surah>) {
     companion object {
         /** From the site's two answers (api/v3/reciters and api/v3/suwar), or null if they aren't whole. */
         fun parse(reciters: String, suwar: String): Quran? {
-            val surahs = JSONObject(suwar).getJSONArray("suwar").let { list ->
-                List(list.length()) {
-                    val s = list.getJSONObject(it)
-                    Surah(s.getInt("id"), tidy(s.getString("name")), s.optInt("makkia") == 1, s.optInt("end_page") - s.optInt("start_page") + 1)
-                }
-            }.sortedBy { it.number }
+            val surahs = surahs(suwar)
             if (surahs.size != 114 || surahs.withIndex().any { (i, s) -> s.number != i + 1 }) return null
             val list = JSONObject(reciters).getJSONArray("reciters")
             val known = (0 until list.length()).mapNotNull { i ->
@@ -66,6 +62,20 @@ class Quran(val reciters: List<Reciter>, val surahs: List<Surah>) {
             }
             return if (known.size < 20) null else Quran(known, surahs)
         }
+
+        /** The surahs as the site's list has them (api/v3/suwar), in their order. */
+        fun surahs(suwar: String): List<Surah> = JSONObject(suwar).getJSONArray("suwar").let { list ->
+            List(list.length()) {
+                val s = list.getJSONObject(it)
+                val number = s.getInt("id")
+                Surah(number, SPELLED[number] ?: tidy(s.getString("name")), s.optInt("makkia") == 1,
+                    if (number in ON_ONE_PAGE) 1 else s.optInt("end_page") - s.optInt("start_page") + 1)
+            }
+        }.sortedBy { it.number }
+
+        /** Where the site's list isn't as the Madinah mushaf has it: these begin and end on one page there, and two names have no hamza. */
+        private val ON_ONE_PAGE = setOf(80, 84, 88, 90, 94, 96)
+        private val SPELLED = mapOf(82 to "الانفطار", 84 to "الانشقاق")
 
         /** The vowel marks that a few names carry would only blur them on a car's screen. */
         private fun tidy(name: String) = name.filterNot { it in '\u064B'..'\u065F' }.replace(Regex("\\s+"), " ").trim()
@@ -149,7 +159,7 @@ class QuranShelf(
 
     private fun track(recitation: Recitation, surah: Int) = Track(id(recitation, surah),
         texts.text(R.string.darb_lib_surah, quran.surah(surah)?.name ?: surah), recitation.reciter.name, recitation.name,
-        recitation.url(surah), Art.Plate(section, surah.toString()))
+        recitation.url(surah), Photos.of(section, surah))
 
     private fun entry(track: Track, recitation: Recitation, heading: String) =
         Entry(track.id, track.title, recitation.reciter.name, track.art, plays = true, heading = heading, heard = places.heard(track.id))
@@ -175,12 +185,14 @@ class QuranShelf(
         // «شغّل القرآن»: go on from where it was left.
         if (wanted.isEmpty()) return if (words.isEmpty()) emptyList() else goOn()
         val hits = ArrayList<Hit>()
-        val (surah, rest) = surahIn(wanted, alone = surahSaid)
+        val (surah, rest) = surahIn(wanted, surahSaid)
         // Asked for by name, or the only thing said: the surah comes before a reciter called Muhammad or Yusuf.
         if (surah != null) {
-            val by = if (rest.isEmpty()) preferred(surah.number).take(SURAH_CHOICES)
-            else reciters(rest).mapNotNull { (reciter, _) -> reciter.recitations.firstOrNull { surah.number in it.surahs } }.take(SURAH_CHOICES)
-            by.mapTo(hits) { Hit(entry(track(it, surah.number), it, texts.text(R.string.darb_lib_found_surahs)), if (surahSaid || rest.isEmpty()) Words.WHOLE else SURAH_AND_RECITER) }
+            val said = reciters(rest).mapNotNull { (reciter, _) -> reciter.recitations.firstOrNull { surah.number in it.surahs } }
+            // A surah that was named is better said by another than not at all.
+            val by = said.ifEmpty { if (surahSaid || rest.isEmpty()) preferred(surah.number) else emptyList() }.take(SURAH_CHOICES)
+            val score = if (rest.isEmpty() || surahSaid && said.isNotEmpty()) Words.WHOLE else SURAH_AND_RECITER
+            by.mapTo(hits) { Hit(entry(track(it, surah.number), it, texts.text(R.string.darb_lib_found_surahs)), score) }
         } else if (rest.size == 1 || surahSaid) {
             // Typed so far.
             val typed = Words.bare(rest.joinToString(""))
@@ -188,7 +200,7 @@ class QuranShelf(
                 preferred(s.number).firstOrNull()?.let { Hit(entry(track(it, s.number), it, texts.text(R.string.darb_lib_found_surahs)), Words.BEGINNING) }
             }
         }
-        if (!surahSaid) reciters(wanted).take(RECITER_CHOICES).mapTo(hits) { (reciter, score) -> Hit(entry(reciter, texts.text(R.string.darb_lib_found_reciters)), score) }
+        if (!surahSaid) reciters(wanted, words).take(RECITER_CHOICES).mapTo(hits) { (reciter, score) -> Hit(entry(reciter, texts.text(R.string.darb_lib_found_reciters)), score) }
         return hits
     }
 
@@ -198,13 +210,14 @@ class QuranShelf(
     }
 
     /** The surah named in [words], and the other words; the longest name wins («آل عمران»). */
-    private fun surahIn(words: List<String>, alone: Boolean): Pair<Surah?, List<String>> {
-        for (length in minOf(3, words.size) downTo 1) for (from in 0..words.size - length) {
+    private fun surahIn(words: List<String>, surahSaid: Boolean): Pair<Surah?, List<String>> {
+        for (length in minOf(LONGEST_NAME, words.size) downTo 1) for (from in 0..words.size - length) {
             val said = words.subList(from, from + length)
             val name = said.joinToString("")
             val surah = quran.surahs.firstOrNull { key(it.name) == Words.bare(name) }
                 ?: OTHER_NAMES[Words.bare(name)]?.let(quran::surah)
-                ?: said.singleOrNull()?.toIntOrNull()?.takeIf { alone || words.size == 1 }?.let(quran::surah)
+                ?: (if (surahSaid) SAID_AS_SURAH[Words.bare(name)]?.let(quran::surah) ?: quran.surahs.firstOrNull { "و" + Words.of(it.name).joinToString("") == name } else null)
+                ?: said.singleOrNull()?.toIntOrNull()?.takeIf { surahSaid || words.size == 1 }?.let(quran::surah)
             if (surah != null) return surah to words.subList(0, from) + words.subList(from + length, words.size)
         }
         return null to words
@@ -212,8 +225,9 @@ class QuranShelf(
 
     private fun key(name: String) = Words.bare(Words.of(name).joinToString(""))
 
-    private fun reciters(words: List<String>): List<Pair<Reciter, Int>> = quran.reciters
-        .map { it to Words.score(words, it.words) }.filter { it.second > 0 }
+    /** The reciters that [words] fit, or all that was [said]: «القارئ ياسين» is one's whole name. */
+    private fun reciters(words: List<String>, said: List<String> = words): List<Pair<Reciter, Int>> = quran.reciters
+        .map { it to maxOf(Words.score(words, it.words), Words.score(said, it.words)) }.filter { it.second > 0 }
         .sortedWith(compareBy({ -it.second }, { (r, _) -> known.indexOf(r.id).let { if (it < 0) Int.MAX_VALUE else it } }))
 
     /** The recitations to choose for [surah] when no one is named: the ones heard before, then the best known. */
@@ -248,12 +262,25 @@ class QuranShelf(
         private val COMMON = listOf("القرآن", "قرآن", "الكريم", "المصحف", "تلاوة", "تلاوات", "بتلاوة", "قراءة", "بقراءة", "القارئ", "الشيخ", "شيخ", "quran", "surah")
             .map(Words::plain).toSet()
 
-        /** Names that surahs are also called by, in their plain form; «جزء عمّ» starts with an-Naba. */
-        private val OTHER_NAMES = mapOf(
-            "عم" to 78, "جزءعم" to 78, "تبارك" to 67, "جزءتبارك" to 67, "قدسمع" to 58, "جزءقدسمع" to 58, "براءة" to 9, "بنياسراييل" to 17,
-            "المؤمن" to 40, "حمالسجدة" to 41, "الدهر" to 76, "الانشراح" to 94, "ألمنشرح" to 94, "اقرأ" to 96, "القيمة" to 98,
-            "التكاثر" to 102, "ألهاكم" to 102, "اللهب" to 111, "تبت" to 111, "الصمد" to 112, "قلهواللهأحد" to 112,
-        ).mapKeys { (name, _) -> Words.bare(Words.plain(name)) }
+        /** Names that surahs are also called by, or their first words; «جزء عمّ» starts with an-Naba. */
+        private val OTHER_NAMES = plain(
+            "عم" to 78, "جزء عم" to 78, "عم يتساءلون" to 78, "تبارك" to 67, "جزء تبارك" to 67, "تبارك الذي بيده الملك" to 67, "قد سمع" to 58, "جزء قد سمع" to 58,
+            "براءة" to 9, "بني إسرائيل" to 17, "المؤمن" to 40, "حم السجدة" to 41, "الم السجدة" to 32, "الدهر" to 76, "الانشراح" to 94, "ألم نشرح" to 94,
+            "اقرأ" to 96, "اقرأ باسم ربك" to 96, "القيمة" to 98, "الزلزال" to 99, "إذا زلزلت" to 99, "التكاثر" to 102, "ألهاكم" to 102, "ألهاكم التكاثر" to 102,
+            "لإيلاف" to 106, "لإيلاف قريش" to 106, "إنا أعطيناك" to 108, "إنا أعطيناك الكوثر" to 108, "قل يا أيها الكافرون" to 109,
+            "إذا جاء نصر الله" to 110, "إذا جاء نصر الله والفتح" to 110, "اللهب" to 111, "أبي لهب" to 111, "تبت" to 111, "تبت يدا أبي لهب" to 111,
+            "الصمد" to 112, "قل هو الله أحد" to 112, "قل أعوذ برب الفلق" to 113, "قل أعوذ برب الناس" to 114, "المعوذات" to 112, "المعوذتين" to 113,
+        )
+
+        /** Names that are common words as well: only what comes with «سورة». */
+        private val SAID_AS_SURAH = plain(
+            "الحمد" to 1, "أم الكتاب" to 1, "فاتحة الكتاب" to 1, "سبحان" to 17, "الملائكة" to 35, "ياسين" to 36, "الشريعة" to 45, "القتال" to 47, "إنا فتحنا" to 48,
+            "النساء القصرى" to 65, "ن" to 68, "نون" to 68, "ن والقلم" to 68, "سأل سائل" to 70, "قل أوحي" to 72, "هل أتى" to 76, "عبس وتولى" to 80, "التطفيف" to 83, "ويل للمطففين" to 83,
+            "والسماء ذات البروج" to 85, "والسماء والطارق" to 86, "سبح" to 87, "سبح اسم ربك الأعلى" to 87, "هل أتاك" to 88, "إنا أنزلناه" to 97, "لم يكن" to 98, "أرأيت" to 107,
+        )
+        private const val LONGEST_NAME = 5
+
+        private fun plain(vararg names: Pair<String, Int>): Map<String, Int> = names.associate { (name, surah) -> Words.bare(Words.of(name).joinToString("")) to surah }
 
         /** The reciters the tab starts with, by mp3quran.net's numbers. */
         val FEATURED: List<Pair<Int, List<Int>>> = listOf(

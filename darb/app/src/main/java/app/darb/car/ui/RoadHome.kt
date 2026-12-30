@@ -253,7 +253,7 @@ private fun PlayerSign(state: CarUiState, actions: CarActions, modifier: Modifie
 
 /** Play was asked for a while ago and nothing is heard yet: the sign then says that it's coming. */
 @Composable
-private fun isLate(np: NowPlaying?): Boolean {
+internal fun isLate(np: NowPlaying?): Boolean {
     val waits = np != null && np.playWanted && !np.playing
     var late by remember(waits, np?.title) { mutableStateOf(false) }
     LaunchedEffect(waits, np?.title) {
@@ -273,13 +273,8 @@ private const val LATE_MS = 4_000L
  */
 @Composable
 private fun PlayerProgress(np: NowPlaying, live: Boolean) {
-    var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
-    LaunchedEffect(np.playing, np.updatedAtMs) {
-        now = android.os.SystemClock.elapsedRealtime()
-        while (np.playing) { delay(1_000); now = android.os.SystemClock.elapsedRealtime() }
-    }
     val length = np.durationMs.takeIf { it > 0 }
-    val played = placeNow(np.positionMs, np.playing, np.updatedAtMs, now, np.speed).coerceIn(0, length ?: Long.MAX_VALUE)
+    val played = rememberPlayed(np)
     val done = if (live) 1f else if (length != null) played.toFloat() / length else 0f
     val ink = androidx.compose.material3.LocalContentColor.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -296,6 +291,17 @@ private fun PlayerProgress(np: NowPlaying, live: Boolean) {
             else if (length != null) Text(clockTime(length), style = signDigits(17, FontWeight.Bold), maxLines = 1)
         }
     }
+}
+
+/** How far into [np] the listener is, a second at a time while it plays. */
+@Composable
+internal fun rememberPlayed(np: NowPlaying): Long {
+    var now by remember { mutableLongStateOf(android.os.SystemClock.elapsedRealtime()) }
+    LaunchedEffect(np.playing, np.updatedAtMs) {
+        now = android.os.SystemClock.elapsedRealtime()
+        while (np.playing) { delay(1_000); now = android.os.SystemClock.elapsedRealtime() }
+    }
+    return placeNow(np.positionMs, np.playing, np.updatedAtMs, now, np.speed).coerceIn(0, np.durationMs.takeIf { it > 0 } ?: Long.MAX_VALUE)
 }
 
 /** "7:12", or "1:07:12" from an hour on: Latin digits, as everywhere on the signs. */
@@ -413,23 +419,23 @@ private fun Temperature(state: CarUiState) {
 /** The next prayer and how long until it; the date where the place isn't known. */
 @Composable
 private fun PrayerLines(state: CarUiState, nowMs: Long) {
-    val prayer = rememberNextPrayer(state.place, nowMs)
+    val prayer = rememberNextPrayer(state.place, state.prayerRules, nowMs)
     Column {
         if (prayer == null) {
             val weekday = DateFormat.format("EEEE", nowMs).toString()
             Text(weekday, style = signText(18, FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             PrayerClock.hijriDate(nowMs)?.let { Text(it, style = signText(16), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         } else {
-            Text(stringResource(prayerName(prayer)), style = signText(20, FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(prayerName(prayer.prayer, prayer.atMs)), style = signText(20, FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(prayerWait(prayer, nowMs), style = signText(16), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
 /** On a Friday, noon is the congregation's prayer. */
-private fun prayerName(p: NextPrayer): Int = when (p.prayer) {
+internal fun prayerName(prayer: Prayer, atMs: Long): Int = when (prayer) {
     Prayer.FAJR -> R.string.darb_prayer_fajr
-    Prayer.DHUHR -> if (Calendar.getInstance().apply { timeInMillis = p.atMs }.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) R.string.darb_prayer_jumuah
+    Prayer.DHUHR -> if (Calendar.getInstance().apply { timeInMillis = atMs }.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) R.string.darb_prayer_jumuah
         else R.string.darb_prayer_dhuhr
     Prayer.ASR -> R.string.darb_prayer_asr
     Prayer.MAGHRIB -> R.string.darb_prayer_maghrib
@@ -437,7 +443,7 @@ private fun prayerName(p: NextPrayer): Int = when (p.prayer) {
 }
 
 @Composable
-private fun prayerWait(p: NextPrayer, nowMs: Long): String {
+internal fun prayerWait(p: NextPrayer, nowMs: Long): String {
     if (p.now) return stringResource(R.string.darb_prayer_now)
     val minutes = p.minutesLeft(nowMs)
     return if (minutes < 60) pluralStringResource(R.plurals.darb_prayer_minutes, minutes, minutes.toString())

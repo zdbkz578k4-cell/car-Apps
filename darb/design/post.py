@@ -37,6 +37,14 @@ def city(a):
     a = bloom(a, .26, clip=30, sizes=(1.5, 4, 10, 26, 70), weights=(.36, .26, .18, .12, .08))
     return grain(vignette(agx(a, exposure=.12, contrast=1.42, sat=1.45), .45, 2.0, (.40, .40)), .004)
 
+def city_day(a):
+    """Bright and clean, like a photograph of the morning: straight up to the lights, then a soft shoulder."""
+    e = lambda k, v: float(os.environ.get(k, v))
+    a = bloom(a * e('EX', 1.25), .07, clip=5, sizes=(1.5, 4, 10, 26, 60), weights=(.36, .26, .18, .12, .08)); l = (a * np.array([.2126, .7152, .0722], np.float32)).sum(-1, keepdims=True)
+    a = np.maximum(l + (a - l) * e('SA', 1.25), 0); k = e('KN', .55); a = np.where(a < k, a, k + (1 - np.exp(-(a - k) / (1.02 - k))) * (1.02 - k)); a = np.clip(a, 0, 1)
+    y = np.where(a <= .0031308, 12.92 * a, 1.055 * np.maximum(a, 1e-6) ** (1 / 2.4) - .055); y = y + e('CO', .10) * np.sin(2 * np.pi * (y - .5)) / (2 * np.pi) * 2
+    return grain(vignette(y, .08, 2.0, (.40, .40)), .003)
+
 def plate(a, ex=0., con=1.35, sat=1.35, vig=.35, at=(.38, .40), glow=.16):
     a = bloom(a, glow, clip=14, sizes=(1.2, 3, 8, 22, 60), weights=(.36, .26, .18, .12, .08))
     return grain(vignette(agx(a, exposure=ex, contrast=con, sat=sat), vig, 2.0, at), .004)
@@ -47,7 +55,14 @@ def white(a):
     y = np.clip(y, 0, 1); y = np.where(y <= .0031308, 12.92 * y, 1.055 * np.maximum(y, 1e-6) ** (1 / 2.4) - .055)
     l = y.mean(-1, keepdims=True); return grain(vignette(l + (y - l) * 1.12, .07, 2.0, (.40, .40)), .003)
 
-KINDS = {'city': city, 'shamsa': lambda a: plate(a, ex=.15, vig=.28), 'titan': lambda a: plate(a, con=1.25, sat=1.15), 'silk': lambda a: plate(a, vig=.30),
+def silver(a):
+    """The metal of the day: light, neutral, with its brushing still seen."""
+    e = lambda k, v: float(os.environ.get(k, v))
+    a = bloom(a * e('EX', 1.45), .05, clip=4, sizes=(1.5, 4, 10, 26, 60), weights=(.36, .26, .18, .12, .08)); k = .60; a = np.where(a < k, a, k + (1 - np.exp(-(a - k) / (1.0 - k))) * (1.0 - k)); a = np.clip(a, 0, 1)
+    y = np.where(a <= .0031308, 12.92 * a, 1.055 * np.maximum(a, 1e-6) ** (1 / 2.4) - .055); return grain(y, .003)
+
+KINDS = {'city': city, 'city_day': city_day, 'silver': silver, 'titan_flat': lambda a: plate(a, con=1.25, sat=1.15, vig=0), 'tuner': lambda a: plate(a, ex=.5, con=1.3, sat=1.15, vig=.25, at=(.5, .5), glow=.30),
+         'shamsa': lambda a: plate(a, ex=.15, vig=.28), 'titan': lambda a: plate(a, con=1.25, sat=1.15), 'silk': lambda a: plate(a, vig=.30),
          'pearl': white, 'cover': lambda a: plate(a, ex=.55, vig=.30, at=(.5, .5), glow=.10)}
 if __name__ == '__main__':
     import sys

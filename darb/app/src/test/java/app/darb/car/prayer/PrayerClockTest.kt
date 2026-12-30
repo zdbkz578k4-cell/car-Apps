@@ -11,6 +11,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.chrono.HijrahDate
+import java.time.temporal.ChronoField
 import java.util.Locale
 import java.util.TimeZone
 
@@ -39,6 +41,33 @@ class PrayerClockTest {
             assertEquals("27 رجب", PrayerClock.hijriDate(riyadh("2027-01-05T17:08:00"), Locale("ar", "SA")))
             assertEquals("30 شعبان", PrayerClock.hijriDate(riyadh("2027-02-07T23:59:00"), Locale("ar", "EG")))
             assertTrue(PrayerClock.hijriDate(riyadh("2027-02-08T12:00:00"), Locale.UK)!!.startsWith("1 Ram"))
+        } finally {
+            TimeZone.setDefault(before)
+        }
+    }
+
+    /** Against Java's own Umm al-Qura tables, another set than Android's: every day until the end of 1499 (November 2076). */
+    @Test fun `the date is right on every day of the coming fifty years`() {
+        val months = listOf("محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة")
+        val before = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+        try {
+            var day = LocalDate.of(2026, 6, 16)
+            var days = 0
+            val wrong = ArrayList<String>()
+            while (true) {
+                val hijri = HijrahDate.from(day)
+                val (y, m, d) = listOf(ChronoField.YEAR, ChronoField.MONTH_OF_YEAR, ChronoField.DAY_OF_MONTH).map(hijri::get)
+                if (y == 1500) break
+                val noon = day.atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+                val said = PrayerClock.hijriDate(noon, Locale("ar"), year = true)
+                if (said != "$d ${months[m - 1]} $y") wrong += "$day: $said, not $d ${months[m - 1]} $y"
+                if (PrayerClock.isRamadan(midnight("$day")) != (m == 9)) wrong += "$day: Ramadan or not?"
+                day = day.plusDays(1)
+                days++
+            }
+            assertEquals("${wrong.size} of $days days: ${wrong.take(5)}", 0, wrong.size)
+            assertEquals(18_428, days)
         } finally {
             TimeZone.setDefault(before)
         }

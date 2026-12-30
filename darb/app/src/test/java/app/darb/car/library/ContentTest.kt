@@ -34,7 +34,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 /** The lists follow their sites, and never lose what they have to a site that's gone, late or wrong. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36], qualifiers = "ar", application = android.app.Application::class)
+@Config(sdk = [36], qualifiers = "ar-rKW", application = android.app.Application::class)
 class ContentTest {
     private lateinit var context: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -135,7 +135,10 @@ class ContentTest {
         site = { url, _ -> if ("//de1." in url) Reply(200, stations) else throw IOException() }
         val content = content()
         until("the stations") { changed.contains("radio") }
-        assertEquals(listOf("إذاعة الرياض", "MBC FM"), content.now().list("radio")!!.filter { it.id.startsWith("radio/rb-") }.map { it.title })
+        val shown = content.now().list("radio")!!.filter { it.id.startsWith("radio/rb-") }
+        assertEquals(listOf("إذاعة الرياض", "MBC FM"), shown.map { it.title })
+        assertEquals(setOf("إذاعات من الكويت"), shown.map { it.heading }.toSet())
+        assertTrue("those of the country the phone is in", asked.map { it.first }.filter { "radio-browser" in it }.all { "/bycountrycodeexact/KW?" in it })
         site = { _, _ -> throw IOException() }
         assertEquals(2, content().now().list("radio")!!.count { it.id.startsWith("radio/rb-") })
     }

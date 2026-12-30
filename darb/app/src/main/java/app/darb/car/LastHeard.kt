@@ -17,19 +17,25 @@ internal class LastHeard(private val media: MediaHub, private val scope: Corouti
     private var plays = false
 
     /** Connects the media app [pkg], so that the sign shows what was on in it; with [play], goes on with that. */
-    fun takeUp(pkg: String, play: Boolean) {
+    fun takeUp(pkg: String, play: Boolean) = connect(pkg, if (play) ({ if (media.playback.value?.playWanted != true) media.playPause() }) else null)
+
+    /** Plays [id] of the library of the media app [pkg], chosen on the home screen. */
+    fun play(pkg: String, id: String) = connect(pkg) { media.play(id) }
+
+    /** Connects the media app [pkg], and does [then] once its player is there. */
+    private fun connect(pkg: String, then: (() -> Unit)?) {
         job?.cancel()
-        plays = play
+        plays = then != null
         job = scope.launch {
             // The phone's media apps are still being looked for when the car joins, however long that takes.
             val app = media.apps.first { it.isNotEmpty() }.firstOrNull { it.packageName == pkg } ?: return@launch
             media.select(app)
-            if (!play) return@launch
+            if (then == null) return@launch
             if (!media.awaitConnection(waitMs)) {
                 val line = "${app.label} wasn't ready, not playing (waited up to ${waitMs / 1_000} s)"
                 Log.w("AareRuntime", line)
                 DiagLog.add(line)
-            } else if (media.playback.value?.playWanted != true) media.playPause()
+            } else then()
         }
     }
 

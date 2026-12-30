@@ -1,5 +1,6 @@
 package app.darb.car.library
 
+import app.darb.car.library.signs.Photos
 import net.prototux.aare.R
 import org.json.JSONArray
 import org.json.JSONObject
@@ -108,6 +109,7 @@ class Show(
 /** The tab of the podcasts, or of the books and lessons in literature and history: both are shows with parts. */
 class ShowsShelf(override val section: Section, shows: List<Show>, private val places: Places, private val texts: Texts) : Shelf {
     private val shows = shows.filter { it.section == section }
+    private val bare = this.shows.sortedBy { it.history }.filter { it.cover == null }.map { it.id }
     private val prefix = section.id + "/"
 
     fun show(id: String): Show? = if (id.startsWith(prefix)) id.removePrefix(prefix).substringBefore('/').let { name -> shows.firstOrNull { it.id == name } } else null
@@ -142,9 +144,11 @@ class ShowsShelf(override val section: Section, shows: List<Show>, private val p
     }
 
     private fun id(show: Show, episode: Episode) = "$prefix${show.id}/${episode.key}"
+
+    /** Its own cover; the shows without one share the section's photographs out among them, so that neighbours differ. */
     private fun art(show: Show): Art {
-        val sign = Art.Plate(section, Words.sign(Words.of(show.title).firstOrNull().orEmpty()))
-        return show.cover?.let { Art.Web(it, sign) } ?: sign
+        val photo = Photos.of(section, bare.indexOf(show.id).coerceAtLeast(0))
+        return show.cover?.let { Art.Web(it, photo) } ?: photo
     }
 
     /** The part's own title, or its number when it has none but that and the show's name. */
@@ -169,8 +173,12 @@ class ShowsShelf(override val section: Section, shows: List<Show>, private val p
 
     override fun search(words: List<String>): List<Hit> {
         val wanted = words.filter { it !in COMMON }
-        if (wanted.isEmpty()) return if (words.isEmpty() || words.none { it in own }) emptyList() else goOn()
         val found = texts.text(if (section == Section.PODCAST) R.string.darb_lib_found_shows else R.string.darb_lib_found_adab)
+        if (wanted.isEmpty()) {
+            // «أدب بودكاست» is a show's whole name.
+            shows.firstOrNull { words.isNotEmpty() && Words.of(it.title) == words }?.let { return listOf(Hit(entry(it, found), Words.WHOLE)) }
+            return if (words.none { it in own }) emptyList() else goOn()
+        }
         val hits = ArrayList<Hit>()
         for (show in shows) {
             val title = Words.of(show.title).filter { it !in COMMON }

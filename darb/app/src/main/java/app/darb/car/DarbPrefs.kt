@@ -3,8 +3,12 @@ package app.darb.car
 import android.content.Context
 import android.content.SharedPreferences
 import android.location.Location
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import app.darb.car.prayer.Place
+import app.darb.car.prayer.PrayerRules
 import java.util.Locale
 
 /**
@@ -22,6 +26,17 @@ class DarbPrefs private constructor(val prefs: SharedPreferences) {
     var speed: Float
         get() = prefs.getFloat("speed", 1f)
         set(v) = prefs.edit { putFloat("speed", v) }
+
+    /** The rules the prayer times are reckoned by, if they were chosen on the phone; null: the country's own. */
+    var prayerRules: PrayerRules?
+        get() = prefs.getString("prayer_rules", null)?.let { name -> PrayerRules.entries.firstOrNull { it.name == name } }
+        set(v) {
+            prefs.edit { if (v == null) remove("prayer_rules") else putString("prayer_rules", v.name) }
+            rulesChosen++
+        }
+
+    /** The rules to reckon by where the phone is now. */
+    fun rulesHere(context: Context): PrayerRules = prayerRules ?: PrayerRules.of(countryHere(context))
 
     /**
      * The place for the prayer times: [here], or the last one known while the phone has no fix yet.
@@ -41,6 +56,10 @@ class DarbPrefs private constructor(val prefs: SharedPreferences) {
     companion object {
         const val ADAB_PACKAGE = "com.adab.arabic"
         private const val FILE = "darb"
+
+        /** Goes up each time the prayer rules are chosen: a screen that shows the times follows it. */
+        var rulesChosen by mutableIntStateOf(0)
+            private set
 
         fun of(context: Context) = DarbPrefs(context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE))
 

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,7 +44,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,6 +112,33 @@ internal val LocalObstructions = staticCompositionLocalOf<ObstructionRegistry?> 
 internal val LocalCompactMap = staticCompositionLocalOf { false }
 
 /**
+ * Darb: a map that fills the screen, with the screen's own parts lying over it (the rail, the small
+ * gauge). The app's cards keep [room] free at its sides for them, and whatever of the app isn't a map
+ * is laid out [apart], clear of them.
+ */
+@Stable
+internal class WholeMap(val room: PaddingValues, val apart: Modifier) {
+    /** Those parts, in root px: the app is told that they cover its map. */
+    val covered = mutableStateMapOf<Any, Rect>()
+    internal var maps by mutableIntStateOf(0)
+
+    /** The app shows its map now, not a list or a message. */
+    val shown: Boolean get() = maps > 0
+}
+
+internal val LocalWholeMap = staticCompositionLocalOf<WholeMap?> { null }
+
+/** Lies over [map]: the app is told that it's covered here, and a touch here doesn't reach it. */
+@Composable
+internal fun Modifier.covers(map: WholeMap): Modifier {
+    val key = remember { Any() }
+    DisposableEffect(map) { onDispose { map.covered.remove(key) } }
+    return this
+        .onGloballyPositioned { map.covered[key] = it.boundsInRoot() }
+        .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false) } }
+}
+
+/**
  * Marks a card/strip as covering the map: its bounds shrink the visible area reported to the
  * app, and it swallows touches so they do not reach the map gesture layer underneath.
  */
@@ -141,6 +171,8 @@ internal fun MapScaffold(
     panModeDelegate: PanModeDelegate?,
     modifier: Modifier = Modifier,
     inCompact: Boolean = false,
+    /** How high the card is that takes a narrow screen's whole width at the top: the action strip goes under it. */
+    topCard: () -> Dp = { 0.dp },
     overlay: @Composable BoxWithConstraintsScope.() -> Unit,
 ) {
     if (LocalCompactMap.current) {
@@ -149,6 +181,8 @@ internal fun MapScaffold(
     }
     val host = LocalTemplateHost.current
     val gutter = LocalCarDimens.current.gutter
+    val whole = LocalWholeMap.current
+    if (whole != null) DisposableEffect(whole) { whole.maps++; onDispose { whole.maps-- } }
     val registry = remember { ObstructionRegistry() }
     val panState = remember { mutableStateOf(false) }
     val panMode = panState.value
@@ -192,13 +226,14 @@ internal fun MapScaffold(
             LocalPanControl provides PanControl(panMode) { setPan(!panState.value) },
             LocalInCard provides true,
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(gutter)) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(whole?.room ?: PaddingValues(gutter))) {
                 // obstructsMap() only for a strip that is drawn: its rect goes away with it (an empty strip draws
                 // nothing, so its old position would never be updated or removed).
                 if (!panMode) {
                     overlay()
                     if (!actionStrip?.actions.isNullOrEmpty()) {
-                        ActionStripView(actionStrip, ActionLook.MapStrip, vertical = false, Modifier.align(Alignment.TopEnd).obstructsMap())
+                        val under = topCard().takeIf { narrow && it > 0.dp }?.let { it + 12.dp } ?: 0.dp
+                        ActionStripView(actionStrip, ActionLook.MapStrip, vertical = false, Modifier.align(Alignment.TopEnd).padding(top = under).obstructsMap())
                     }
                 }
                 if (!mapActionStrip?.actions.isNullOrEmpty()) {
@@ -207,7 +242,7 @@ internal fun MapScaffold(
             }
         }
     }
-    ReportAreas(registry, panState)
+    ReportAreas(registry, panState, covered = whole?.covered)
 }
 
 /** The dashboard card: the map alone, plus [overlay] if the template keeps one there; taps go to the card. */
@@ -230,12 +265,12 @@ private fun CompactMapScaffold(modifier: Modifier, overlay: (@Composable BoxWith
 
 /** Sends visible/stable area changes (map-surface px) to the app, deduplicated. */
 @Composable
-private fun ReportAreas(registry: ObstructionRegistry, panState: androidx.compose.runtime.State<Boolean>, bottomInsetPx: Float = 0f) {
+private fun ReportAreas(registry: ObstructionRegistry, panState: androidx.compose.runtime.State<Boolean>, bottomInsetPx: Float = 0f, covered: Map<Any, Rect>? = null) {
     val host = LocalTemplateHost.current
-    LaunchedEffect(registry, host, bottomInsetPx) {
+    LaunchedEffect(registry, host, bottomInsetPx, covered) {
         var lastVisible: List<Int>? = null
         var lastStable: List<Int>? = null
-        snapshotFlow { Triple(registry.map, registry.rects.values.toList(), panState.value) }
+        snapshotFlow { Triple(registry.map, registry.rects.values + covered?.values.orEmpty(), panState.value) }
             .distinctUntilChanged()
             .collect { (map, rects, pan) ->
                 if (map.width <= 0f || map.height <= 0f) return@collect
@@ -463,7 +498,10 @@ private const val PAN_MAX_HOLD_MS = 10_000L
 // ---------------------------------------------------------------- card placement
 
 /** Width of the start-side card column: about 40% of the screen, within readable bounds. */
-internal fun BoxWithConstraintsScope.panelWidth(): Dp = (maxWidth * 0.42f).coerceIn(320.dp, 480.dp).coerceAtMost(maxWidth)
+internal fun BoxWithConstraintsScope.panelWidth(): Dp = panelWidth(maxWidth)
+
+/** The same for a map with [wide] between what's kept free at its sides. */
+internal fun panelWidth(wide: Dp): Dp = (wide * 0.42f).coerceIn(320.dp, 480.dp).coerceAtMost(wide)
 
 /** What narrow screens leave free at the bottom end for the map action strip, beside bottom cards. */
 internal val MapActionStripRoom = 96.dp

@@ -62,11 +62,7 @@ internal class MediaItems(private val context: Context) {
             .setMediaMetadata(metadata.build()).build()
     }
 
-    private fun uri(art: Art?): Uri? = when (art) {
-        null -> null
-        is Art.Web -> Covers.uri(context, art)
-        is Art.Plate -> SignProvider.uri(art)
-    }
+    private fun uri(art: Art?): Uri? = art?.let { pictureOf(context, it) }
 
     /** How the lists under an item are shown: what opens as tiles or rows, what plays always as rows. */
     private fun style(tiles: Boolean) = Bundle().apply {
@@ -84,6 +80,13 @@ internal class MediaItems(private val context: Context) {
     }
 
     companion object {
+        /** The address of [art]'s picture, for whoever may read it (see [SignProvider]). */
+        fun pictureOf(context: Context, art: Art): Uri = when (art) {
+            is Art.Web -> Covers.uri(context, art)
+            is Art.Photo -> SignProvider.uri(art)
+            is Art.Plate -> SignProvider.uri(art)
+        }
+
         /** What was asked for in words: "play the Cave on Darb". */
         fun spoken(item: MediaItem): String? = item.requestMetadata.searchQuery
             ?: item.requestMetadata.extras?.let { it.getString(MediaStore.EXTRA_MEDIA_TITLE) ?: it.getString(MediaStore.EXTRA_MEDIA_ARTIST) }

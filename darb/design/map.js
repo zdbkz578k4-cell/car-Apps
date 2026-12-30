@@ -20,8 +20,8 @@ function townMap(w,h,c,o={}){
   for(let j=-6;j<=12;j++){const y=ys(j);road([[xs(-13),y],[xs(14),y]].map(p=>[p[0],p[1]]),j%3===0?17:11,j%3===0?c.major:c.minor)}
   road(curve,30,c.case);road(curve,24,c.high);
   const way=[[X0,-400],[X0,Y2-14],[X0+3,Y2-6],[X0+13,Y2],[X3-12,Y2],[X3-3,Y2+7],[X3,Y2+16],[X3,ys(5)],[X3+60,ys(6)]];
-  for(const[wd,a]of[[44,.10],[30,.18],[20,.35]]){g.globalAlpha=a;road(way,wd,c.way);g.globalAlpha=1}
-  road(way,12.5,c.way);if(c.wayCore)road(way,4.5,c.wayCore);
+  if(!o.bare){for(const[wd,a]of[[44,.10],[30,.18],[20,.35]]){g.globalAlpha=a;road(way,wd,c.way);g.globalAlpha=1}
+  road(way,12.5,c.way);if(c.wayCore)road(way,4.5,c.wayCore)}
   const q=blocks.map(b=>{const m=P((b[0]+b[2])/2,(b[1]+b[3])/2);return[m[2],b]}).sort((a,b)=>b[0]-a[0]);
   for(const[d,b]of q){if(d<140||d>1500)continue;const[x0,y0,x1,y1,z]=b,fade=Math.max(0,Math.min(1,(1300-d)/500));g.globalAlpha=fade*(c.alpha??.92);
     const face=(p,col)=>poly(p,col);const cs=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
@@ -31,8 +31,9 @@ function townMap(w,h,c,o={}){
     const rf=cs.map(p=>[...p,z]);face(rf,c.roof);if(d<900){const q=rf.map(p=>P(...p));g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.strokeStyle=c.line||'rgba(255,255,255,.10)';g.lineWidth=.7;g.stroke()}}
   g.globalAlpha=1;
   // the way again, faintly, where buildings hide it
-  g.globalAlpha=.55;road(way,9.5,c.way);g.globalAlpha=1;if(c.wayCore){g.globalAlpha=.75;road(way,3.2,c.wayCore);g.globalAlpha=1}
+  if(!o.bare){g.globalAlpha=.55;road(way,9.5,c.way);g.globalAlpha=1;if(c.wayCore){g.globalAlpha=.75;road(way,3.2,c.wayCore);g.globalAlpha=1}}
   const fog=g.createLinearGradient(0,0,0,h*.55);fog.addColorStop(0,c.fog);fog.addColorStop(1,c.fog0);g.fillStyle=fog;g.fillRect(0,0,w,h*.55);
+  if(o.bare)return cv;
   // the car
   const p=P(X0,0);const s=o.arrow??17;g.save();g.translate(p[0],p[1]);g.rotate(-head*.55);const gl=g.createRadialGradient(0,0,2,0,0,s*2.5);gl.addColorStop(0,c.carGlow);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(-60,-60,120,120);
   g.beginPath();g.moveTo(0,-s);g.lineTo(s*.80,s*.78);g.lineTo(0,s*.38);g.lineTo(-s*.80,s*.78);g.closePath();g.fillStyle=c.car;g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=10;g.fill();g.restore();

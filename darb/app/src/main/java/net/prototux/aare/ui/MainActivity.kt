@@ -201,6 +201,7 @@ import net.prototux.aare.ui.car.railGapDp
 import net.prototux.aare.ui.car.styleSwatch
 import net.prototux.aare.ui.car.withKey
 import net.prototux.aare.ui.theme.CarTextSize
+import net.prototux.aare.ui.theme.CarThemes
 import net.prototux.aare.ui.theme.PhoneTheme
 import rikka.shizuku.Shizuku
 
@@ -373,7 +374,7 @@ private fun CategoryRow(page: Page, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Header() = app.darb.car.phone.PhoneHeader(night = isSystemInDarkTheme())
+private fun Header() = app.darb.car.phone.PhoneHeader(CarThemes.byId(Settings(LocalContext.current).carThemeId), night = isSystemInDarkTheme())
 
 @Composable
 internal fun Section(title: String, content: @Composable () -> Unit) {

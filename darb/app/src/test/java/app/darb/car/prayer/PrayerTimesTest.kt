@@ -14,15 +14,16 @@ class PrayerTimesTest {
     private val riyadh = Place(24.7136, 46.6753)
     private fun midnight(date: String) = date.split('-').map(String::toInt).let { (y, m, d) -> LocalDate.of(y, m, d) }.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
-    @Test fun `they are within a minute of an independent calculation`() {
+    @Test fun `sunrise, noon, the afternoon's shadow and sunset are within a minute of an independent calculation`() {
         var most = 0L
         val rows = REFERENCE.trim().lines().map { it.trim().split(' ') }
         assertEquals(72, rows.size)
         for (row in rows) {
             val day = midnight(row[3])
-            val times = PrayerTimes.of(Place(row[1].toDouble(), row[2].toDouble()), day, ramadan = false)!!
-            val ours = listOf(times[Prayer.FAJR], times.sunrise, times[Prayer.DHUHR], times[Prayer.ASR], times[Prayer.MAGHRIB], times[Prayer.ISHA])
-            for ((i, theirs) in row.drop(4).withIndex()) {
+            // By rules that add nothing of their own; PrayerRulesTest has Fajr and Isha.
+            val times = PrayerTimes.of(Place(row[1].toDouble(), row[2].toDouble()), day, ramadan = false, PrayerRules.KUWAIT)!!
+            val ours = listOf(times.sunrise, times[Prayer.DHUHR], times[Prayer.ASR], times[Prayer.MAGHRIB])
+            for ((i, theirs) in row.subList(5, 9).withIndex()) {
                 val off = (ours[i] - day) / 60_000 - theirs.toLong()
                 most = maxOf(most, abs(off))
                 assertTrue("${row[0]} ${row[3]} #$i: $off minutes from $theirs", abs(off) <= 1)
@@ -72,6 +73,22 @@ class PrayerTimesTest {
         val fajr = PrayerTimes.of(riyadh, day + PrayerTimes.DAY_MS, false)!![Prayer.FAJR]
         assertEquals(NextPrayer(Prayer.FAJR, fajr, now = false), NextPrayer.at(riyadh, isha + 60 * 60_000L, day) { false })
         assertNull("nowhere to count from", NextPrayer.at(Place(80.0, 0.0), day, midnight("2027-6-21")) { false })
+    }
+
+    @Test fun `the day's line is lit as far as now, and goes over to tomorrow after Isha`() {
+        val day = midnight("2027-1-5")
+        val times = PrayerTimes.of(riyadh, day, false)!!
+        fun at(ms: Long) = PrayerDay.at(riyadh, ms, day) { false }!!
+        val halfway = at((times[Prayer.DHUHR] + times[Prayer.ASR]) / 2)
+        assertEquals(Prayer.ASR, halfway.next.prayer)
+        assertEquals(.5f, halfway.part, .01f)
+        assertEquals(Prayer.entries.map { times[it] }, halfway.times)
+        assertEquals("just called: the whole way", 1f, at(times[Prayer.ASR] + 60_000).part, 0f)
+        val evening = at(times[Prayer.ISHA] + 60 * 60_000L)
+        assertEquals(Prayer.FAJR, evening.next.prayer)
+        assertEquals("tomorrow's own", PrayerTimes.of(riyadh, day + PrayerTimes.DAY_MS, false)!![Prayer.FAJR], evening.times[0])
+        assertEquals(0f, evening.part, 0f)
+        for (minute in 0 until 1440 step 7) at(day - 180 * 60_000L + minute * 60_000L).let { assertTrue(it.part in 0f..1f) }
     }
 
     private companion object {

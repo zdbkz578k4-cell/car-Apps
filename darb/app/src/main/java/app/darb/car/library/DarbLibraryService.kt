@@ -29,11 +29,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.prototux.aare.R
 import net.prototux.aare.ui.MainActivity
-import java.io.File
 
 /**
  * Darb's library as any car screen sees it: the Quran, podcasts, literature and the radio, four tabs
@@ -43,26 +43,25 @@ import java.io.File
 @OptIn(UnstableApi::class)
 class DarbLibraryService : MediaLibraryService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private lateinit var placesFile: PlacesFile
-    private lateinit var places: Places
-    private lateinit var content: Content
+    private lateinit var library: DarbLibrary
+    private val places: Places get() = library.places
+    private val content: Content get() = library.content
     private lateinit var items: MediaItems
     private lateinit var player: LibraryPlayer
     private lateinit var session: MediaLibrarySession
 
     override fun onCreate() {
         super.onCreate()
-        placesFile = PlacesFile(File(filesDir, "darb/places"))
-        places = Places(placesFile)
-        content = Content(this, places, scope)
+        library = DarbLibrary.of(this)
         items = MediaItems(this)
         player = LibraryPlayer(this, places, DarbPrefs.of(this), scope, said)
         session = MediaLibrarySession.Builder(this, player.player, callback)
             .setSessionActivity(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .build()
         setMediaNotificationProvider(DefaultMediaNotificationProvider(this).apply { setSmallIcon(R.drawable.ic_notification) })
-        content.start()
         scope.launch { content.changes.collect(::changed) }
+        // The heart shows what's kept, wherever it was kept from.
+        scope.launch { library.keptChanges.drop(1).collect { session.setMediaButtonPreferences(buttons()) } }
         scope.launch { takeUp() }
     }
 
@@ -71,7 +70,7 @@ class DarbLibraryService : MediaLibraryService() {
     override fun onDestroy() {
         player.release()
         session.release()
-        placesFile.close()
+        library.flush()
         scope.cancel()
         super.onDestroy()
     }
@@ -94,8 +93,12 @@ class DarbLibraryService : MediaLibraryService() {
 
     private val said = object : LibraryPlayer.Events {
         override fun notice(message: String) = session.sendError(SessionError(SessionError.ERROR_IO, message))
-        override fun buttonsChanged() = session.setMediaButtonPreferences(buttons())
+        override fun buttonsChanged() {
+            library.playing.value = player.id
+            session.setMediaButtonPreferences(buttons())
+        }
         override fun placeChanged(id: String) {
+            library.heard()
             val section = Section.ofMediaId(id)
             lists.keys.filter { Section.ofMediaId(it) == section }.forEach(::changed)
         }
@@ -103,8 +106,14 @@ class DarbLibraryService : MediaLibraryService() {
 
     // ------------------------------------------------------------------ buttons
 
-    /** What stands beside play and next: for a talk, a little back, a little on and its pace; for the Quran, saying a surah again. */
-    private fun buttons(): List<CommandButton> = when (player.section) {
+    /** What stands beside play and next: for a talk, a little back, a little on and its pace; for the Quran, saying a surah again; and the heart. */
+    private fun buttons(): List<CommandButton> = sectionButtons() + listOfNotNull(player.id?.let(Kept::of)?.let { id ->
+        val kept = id in library.kept
+        CommandButton.Builder(if (kept) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED).setSessionCommand(KEEP)
+            .setDisplayName(getString(if (kept) R.string.darb_lib_let_go else R.string.darb_lib_keep)).setSlots(CommandButton.SLOT_OVERFLOW).build()
+    })
+
+    private fun sectionButtons(): List<CommandButton> = when (player.section) {
         Section.PODCAST, Section.ADAB -> listOf(
             CommandButton.Builder(CommandButton.ICON_SKIP_BACK_15).setPlayerCommand(Player.COMMAND_SEEK_BACK)
                 .setDisplayName(getString(R.string.darb_lib_back)).setSlots(CommandButton.SLOT_BACK_SECONDARY, CommandButton.SLOT_OVERFLOW).build(),
@@ -133,13 +142,14 @@ class DarbLibraryService : MediaLibraryService() {
 
         override fun onConnect(session: MediaSession, controller: ControllerInfo): MediaSession.ConnectionResult =
             MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SPEED).add(REPEAT).build())
+                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(SPEED).add(REPEAT).add(KEEP).build())
                 .setMediaButtonPreferences(buttons()).build()
 
         override fun onCustomCommand(session: MediaSession, controller: ControllerInfo, customCommand: SessionCommand, args: Bundle): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
                 SPEED.customAction -> player.nextSpeed()
                 REPEAT.customAction -> player.repeat(!player.repeats)
+                KEEP.customAction -> player.id?.let { library.toggleKept(Kept.of(it)) }
                 else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -200,7 +210,10 @@ class DarbLibraryService : MediaLibraryService() {
 
         private fun queue(library: Library, chosen: MediaItem): Queue? {
             library.queue(chosen.mediaId)?.let { return it }
-            library.entry(chosen.mediaId)?.let { entry -> return library.plays(entry)?.let(library::queue) }
+            // A show goes on with the part that was left last, if one was.
+            library.entry(chosen.mediaId)?.let { entry ->
+                return places.recent(entry.id + "/").firstNotNullOfOrNull(library::queue) ?: library.plays(entry)?.let(library::queue)
+            }
             val said = MediaItems.spoken(chosen) ?: return null
             val best = if (said.isBlank()) places.last() else library.search(said).firstNotNullOfOrNull(library::plays)
             return best?.let(library::queue)
@@ -232,6 +245,7 @@ class DarbLibraryService : MediaLibraryService() {
     private companion object {
         val SPEED = SessionCommand("app.darb.car.SPEED", Bundle.EMPTY)
         val REPEAT = SessionCommand("app.darb.car.REPEAT", Bundle.EMPTY)
+        val KEEP = SessionCommand("app.darb.car.KEEP", Bundle.EMPTY)
 
         fun <T> page(list: List<T>, page: Int, size: Int): List<T> {
             val from = page.toLong() * size

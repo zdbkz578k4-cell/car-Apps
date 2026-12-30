@@ -1,5 +1,7 @@
 package app.darb.car.library
 
+import android.net.Uri
+import app.darb.car.library.signs.SignProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import net.prototux.aare.BuildConfig
@@ -25,9 +27,17 @@ object LibraryNow {
     const val APP_ID = "media:" + BuildConfig.APPLICATION_ID
 
     private val current = MutableStateFlow<Section?>(null)
+    private val cover = MutableStateFlow<Art.Photo?>(null)
 
     /** The section of what plays (or is paused), or null: nothing was chosen yet. */
     val section: StateFlow<Section?> = current
 
-    fun set(section: Section?) { current.value = section }
+    /** Its cover, if that's one of our own photographs: the car's screen shows it in its look's own light. */
+    val photo: StateFlow<Art.Photo?> = cover
+
+    /** [picture]: the address of its cover. */
+    fun set(section: Section?, picture: Uri? = null) {
+        cover.value = picture?.let(SignProvider::photo)
+        current.value = section
+    }
 }

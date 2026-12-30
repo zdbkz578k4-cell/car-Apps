@@ -68,7 +68,7 @@
     <string name="darb_lib_part">الحلقة %1$s</string>
     <string name="darb_lib_heard">آخر ما سمعت</string>
     <string name="darb_lib_radio_general">إذاعات القرآن</string>
-    <string name="darb_lib_radio_country">إذاعات من السعودية</string>
+    <string name="darb_lib_radio_country">إذاعات من %1$s</string>
     <string name="darb_lib_radio_learning">علوم وسيرة</string>
     <string name="darb_lib_radio_reciters">إذاعات القرّاء</string>
     <string name="darb_lib_radio_translations">ترجمات معاني القرآن</string>
@@ -87,6 +87,8 @@
     <string name="darb_lib_speed">السرعة</string>
     <string name="darb_lib_repeat">كرّر السورة</string>
     <string name="darb_lib_repeat_off">أوقف التكرار</string>
+    <string name="darb_lib_keep">أضف إلى مفضّلتك</string>
+    <string name="darb_lib_let_go">أزل من مفضّلتك</string>
     <string name="darb_lib_skipped">«%1$s» غير متاح الآن، فننتقل إلى ما بعده</string>
     <string name="darb_lib_gone">هذا المقطع غير متاح الآن من مصدره</string>
     <string name="darb_lib_station_silent">هذه الإذاعة لا تبث الآن</string>
@@ -137,14 +139,51 @@
         <item quantity="other">%1$s إذاعة</item>
     </plurals>
 
+    <!-- شكلا «المدينة» و«تيتانيوم»: الشاشة الرئيسة -->
+    <string name="darb_theme_city">المدينة</string>
+    <string name="darb_theme_titanium">تيتانيوم</string>
+    <string name="darb_layout_cockpit">قمرة القيادة</string>
+    <string name="darb_sign_pause">إيقاف</string>
+    <string name="darb_map_open">الخريطة على الشاشة كلها</string>
+    <string name="darb_sign_phone">الهاتف</string>
+    <string name="darb_go_on">تابع من حيث وقفت</string>
+    <string name="darb_go_on_ideas">نقترح عليك</string>
+    <string name="darb_nothing_here">لا شيء يُشغَّل الآن</string>
+    <string name="darb_prayer_times">مواقيت الصلاة</string>
+    <string name="darb_prayer_where">تظهر المواقيت حين يُعرف مكان السيارة</string>
+    <string name="darb_prayer_next">الصلاة القادمة</string>
+    <string name="darb_kept">مفضّلتك</string>
+    <string name="darb_kept_add">أضف ما تسمعه</string>
+    <string name="darb_kept_add_short">أضِفه</string>
+    <string name="darb_kept_ideas">اقتراحات لك</string>
+    <string name="darb_good_morning">صباح الخير</string>
+    <string name="darb_good_evening">مساء الخير</string>
+    <string name="darb_before_noon">صباحًا</string>
+    <string name="darb_after_noon">مساءً</string>
+    <string name="darb_gauge_previous">العدّاد السابق</string>
+    <string name="darb_gauge_next">العدّاد التالي</string>
+    <string name="darb_sky_clear">صافٍ</string>
+    <string name="darb_sky_mostly_clear">صافٍ غالبًا</string>
+    <string name="darb_sky_partly_cloudy">غائم جزئيًا</string>
+    <string name="darb_sky_cloudy">غائم</string>
+    <string name="darb_sky_fog">ضباب</string>
+    <string name="darb_sky_drizzle">رذاذ</string>
+    <string name="darb_sky_rain">مطر</string>
+    <string name="darb_sky_snow">ثلج</string>
+    <string name="darb_sky_showers">زخّات مطر</string>
+    <string name="darb_sky_storm">عاصفة رعدية</string>
+
     <string name="darb_no_maps_title">لا يوجد تطبيق خرائط</string>
-    <string name="darb_no_maps_text">ثبّت «أورجانيك مابس» أو «أوسماند» على الهاتف لترى خريطته هنا</string>
+    <string name="darb_no_maps_text">ثبّت «أورجانيك مابس» أو «كومابس» على الهاتف لترى خريطته هنا</string>
 
     <string name="darb_page_title">مكتبة «درب»</string>
     <string name="darb_page_subtitle">القرآن والبودكاست والأدب والراديو</string>
     <string name="darb_page_adab">لوحة «أدب»</string>
     <string name="darb_page_adab_app">افتح تطبيق «أدب»</string>
     <string name="darb_page_adab_app_text">تفتح اللوحة في السيارة التطبيق المثبّت على هذا الهاتف، بتنزيلاته ومواضع التوقف فيه، بدل قسم «درب»</string>
+    <string name="darb_page_prayer_text">تُحسب على الهاتف بقواعد البلد الذي هو فيه، وقد يختلف مسجدك عنها بدقيقة أو دقيقتين.</string>
+    <string name="darb_page_prayer_here">حسب مكاني: %1$s</string>
+    <string name="darb_page_prayer_world">رابطة العالم الإسلامي</string>
     <string name="darb_page_kept">المحفوظ على الهاتف</string>
     <string name="darb_page_kept_text">يبقى ما سمعته أخيرًا مدةً على الهاتف، حتى 300 م.ب، ليُكمل الصوت حيث لا تصل الشبكة. ويُحذف الأقدم ليحل محله الأحدث.</string>
     <string name="darb_page_clear">امسح</string>
@@ -154,11 +193,12 @@
     <string name="darb_source_podcasts_text">من خلاصات أصحابه، ويُشغَّل من خوادمهم</string>
     <string name="darb_source_adab">الأدب والتاريخ</string>
     <string name="darb_source_adab_text">فهرس تطبيق «أدب» من الكتب والدروس المسموعة</string>
-    <string name="darb_source_radio">إذاعات من السعودية</string>
+    <string name="darb_source_radio">إذاعات البلد الذي أنت فيه</string>
     <string name="darb_source_owners">المحتوى كله لأصحابه. يشغّله «درب» من حيث وضعوه، ولا يعيد نشره.</string>
 
     <string name="darb_about_source">مصدر «درب»</string>
     <string name="darb_about_fonts">الخطوط</string>
+    <string name="darb_about_design">توزيع الشاشة الرئيسة، والصور</string>
     <!-- Android's own words for the menu entry, as its Arabic settings have them. -->
     <string name="darb_restricted_text">قد يمنع الهاتف هذا الإذن عن التطبيقات المثبّتة من ملف. لتسمح به: افتح «معلومات التطبيق»، ثم النقاط الثلاث أعلى الصفحة، ثم «السماح بالإعدادات المحظورة»، ثم ارجع إلى هنا واضغط «إعداد».</string>
     <string name="darb_cert_generated">شهادة صنعها «درب» على الهاتف</string>

@@ -64,7 +64,7 @@ class RadioShelfTest {
         ]"""
         val found = Station.parseCountry(answer)
         assertEquals(listOf("MBC FM" to "https://a.example/mbc.aac", "العربية" to "https://b.example/4"), found.map { it.name to it.url })
-        val shelf = RadioShelf(stations + found, places, ArabicTexts)
+        val shelf = RadioShelf(stations + found, places, ArabicTexts, "السعودية")
         assertEquals(listOf("إذاعات القرآن", "إذاعات من السعودية", "علوم وسيرة", "مزيد من الإذاعات"), shelf.list("radio")!!.map { it.heading }.distinct())
         assertEquals(emptyList<Station>(), Station.parseCountry("[]"))
         assertNull(Station.parse("""{"radios":[]}"""))

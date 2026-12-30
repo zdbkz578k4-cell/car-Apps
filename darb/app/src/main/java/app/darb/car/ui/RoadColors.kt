@@ -15,8 +15,9 @@ data class RoadColors(
     val sky: Color,
     /** The sun, or the moon. */
     val orb: Color,
-    /** The hills on the horizon. */
+    /** The town on the horizon. */
     val far: Color,
+    /** What's beside the road. */
     val ground: Color,
     val road: Color,
     /** The road's edge lines, and what's written on the asphalt. */
@@ -26,11 +27,11 @@ data class RoadColors(
 ) {
     companion object {
         val Night = RoadColors(
-            sky = Color(0xFF121A24), orb = Color(0xFFE8ECEF), far = Color(0xFF1D2833), ground = Color(0xFF242B31),
+            sky = Color(0xFF121A24), orb = Color(0xFFE8ECEF), far = Color(0xFF22303E), ground = Color(0xFF242B31),
             road = Color(0xFF33393E), line = Color(0xFFDFE4E7), steel = Color(0xFF6B757D),
         )
         val Day = RoadColors(
-            sky = Color(0xFF8FC3E0), orb = Color(0xFFFFF3C4), far = Color(0xFFDCB98A), ground = Color(0xFFCDA06B),
+            sky = Color(0xFF8FC3E0), orb = Color(0xFFFFF3C4), far = Color(0xFF7F9BAF), ground = Color(0xFFA7B3BB),
             road = Color(0xFF474C50), line = Color.White, steel = Color(0xFF6D777F),
         )
 

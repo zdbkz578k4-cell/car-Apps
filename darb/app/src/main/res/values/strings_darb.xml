@@ -70,7 +70,7 @@
     <string name="darb_lib_part">Part %1$s</string>
     <string name="darb_lib_heard">Recently played</string>
     <string name="darb_lib_radio_general">Quran radio</string>
-    <string name="darb_lib_radio_country">Stations of Saudi Arabia</string>
+    <string name="darb_lib_radio_country">Stations of %1$s</string>
     <string name="darb_lib_radio_learning">Learning and the Prophet\'s life</string>
     <string name="darb_lib_radio_reciters">Reciters\' stations</string>
     <string name="darb_lib_radio_translations">Translations of the Quran\'s meanings</string>
@@ -92,6 +92,8 @@
     <string name="darb_lib_speed">Speed</string>
     <string name="darb_lib_repeat">Repeat the surah</string>
     <string name="darb_lib_repeat_off">Stop repeating</string>
+    <string name="darb_lib_keep">Add to favourites</string>
+    <string name="darb_lib_let_go">Remove from favourites</string>
     <!-- What's said when something doesn't play -->
     <string name="darb_lib_skipped">“%1$s” isn\'t available now, so on to the next one</string>
     <string name="darb_lib_gone">This recording isn\'t available from its source now</string>
@@ -123,8 +125,42 @@
         <item quantity="other">%1$s stations</item>
     </plurals>
 
+    <!-- The City and Titanium looks: their home screen -->
+    <string name="darb_theme_city">City</string>
+    <string name="darb_theme_titanium">Titanium</string>
+    <string name="darb_layout_cockpit">Cockpit</string>
+    <string name="darb_sign_pause">Pause</string>
+    <string name="darb_map_open">Map on the whole screen</string>
+    <string name="darb_sign_phone">Phone</string>
+    <string name="darb_go_on">Go on listening</string>
+    <string name="darb_go_on_ideas">You might like</string>
+    <string name="darb_nothing_here">Nothing is playing</string>
+    <string name="darb_prayer_times">Prayer times</string>
+    <string name="darb_prayer_where">The times show once the car’s place is known</string>
+    <string name="darb_prayer_next">Next prayer</string>
+    <string name="darb_kept">Your favourites</string>
+    <string name="darb_kept_add">Add what’s playing</string>
+    <string name="darb_kept_add_short">Keep it</string>
+    <string name="darb_kept_ideas">Some ideas</string>
+    <string name="darb_good_morning">Good morning</string>
+    <string name="darb_good_evening">Good evening</string>
+    <string name="darb_before_noon">am</string>
+    <string name="darb_after_noon">pm</string>
+    <string name="darb_gauge_previous">Previous gauge</string>
+    <string name="darb_gauge_next">Next gauge</string>
+    <string name="darb_sky_clear">Clear</string>
+    <string name="darb_sky_mostly_clear">Mostly clear</string>
+    <string name="darb_sky_partly_cloudy">Partly cloudy</string>
+    <string name="darb_sky_cloudy">Cloudy</string>
+    <string name="darb_sky_fog">Fog</string>
+    <string name="darb_sky_drizzle">Drizzle</string>
+    <string name="darb_sky_rain">Rain</string>
+    <string name="darb_sky_snow">Snow</string>
+    <string name="darb_sky_showers">Showers</string>
+    <string name="darb_sky_storm">Thunderstorm</string>
+
     <string name="darb_no_maps_title">No maps app</string>
-    <string name="darb_no_maps_text">Install Organic Maps or OsmAnd on the phone to see its map here</string>
+    <string name="darb_no_maps_text">Install Organic Maps or CoMaps on the phone to see its map here</string>
 
     <!-- The phone app's page of the library -->
     <string name="darb_page_title">Darb\'s library</string>
@@ -132,6 +168,9 @@
     <string name="darb_page_adab">The Adab sign</string>
     <string name="darb_page_adab_app">Open the Adab app</string>
     <string name="darb_page_adab_app_text">The sign in the car opens the app on this phone, with its downloads and the places you stopped at, instead of Darb\'s own section</string>
+    <string name="darb_page_prayer_text">Worked out on the phone, by the rules of the country it is in. Your mosque may differ by a minute or two.</string>
+    <string name="darb_page_prayer_here">By where I am: %1$s</string>
+    <string name="darb_page_prayer_world">Muslim World League</string>
     <string name="darb_page_kept">Kept on the phone</string>
     <string name="darb_page_kept_text">What you listened to lately stays for a while, up to 300 MB, so it goes on where the network doesn\'t reach. The oldest makes room for the newest.</string>
     <string name="darb_page_clear">Clear</string>
@@ -141,11 +180,12 @@
     <string name="darb_source_podcasts_text">Their makers\' own feeds, played from their servers</string>
     <string name="darb_source_adab">Literature and history</string>
     <string name="darb_source_adab_text">The Adab app\'s catalogue of books and lessons read aloud</string>
-    <string name="darb_source_radio">Stations from Saudi Arabia</string>
+    <string name="darb_source_radio">Stations of the country you are in</string>
     <string name="darb_source_owners">All of it belongs to its makers. Darb plays it from where they put it, and doesn\'t publish it again.</string>
 
     <string name="darb_about_source">Darb\'s source code</string>
     <string name="darb_about_fonts">Fonts</string>
+    <string name="darb_about_design">Home screen layout, and photographs</string>
     <!-- Android's own words for the menu entry. -->
     <string name="darb_restricted_text">The phone may block this for apps installed from a file. To allow it: open "App info", then the three dots at the top, then "Allow restricted settings", then come back here and press "Set up".</string>
     <string name="darb_cert_generated">Made by Darb on this phone</string>

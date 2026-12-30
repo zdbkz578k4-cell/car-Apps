@@ -98,7 +98,9 @@ internal class LibraryPlayer(
     /** The player the screens see and command. */
     val player: Player get() = spoken
 
-    val section: Section? get() = Section.ofMediaId(exo.currentMediaItem?.mediaId)
+    /** The track that plays or is paused, by its id in the library; null before one was chosen. */
+    val id: String? get() = exo.currentMediaItem?.mediaId
+    val section: Section? get() = Section.ofMediaId(id)
     private val live: Boolean get() = section == Section.RADIO
 
     /** The surah that plays is said again and again, to learn it by heart. */
@@ -208,7 +210,7 @@ internal class LibraryPlayer(
         private var noNetworkSaidAt = 0L
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            LibraryNow.set(section)
+            LibraryNow.set(section, mediaItem?.mediaMetadata?.artworkUri)
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
                 // A station that ends as soon as it starts isn't broadcasting.
                 if (live && ++restarts > MOST_RESTARTS) {

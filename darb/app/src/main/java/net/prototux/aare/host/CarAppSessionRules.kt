@@ -103,6 +103,12 @@ internal fun surfaceCalls(
 internal fun resizeRestart(status: Status, firstSize: SurfaceSize?, nowSize: SurfaceSize?): Boolean =
     status == Status.READY && firstSize != null && nowSize != null && mapNeedsNewSession(firstSize, nowSize)
 
+/**
+ * Darb: whether an app that gave no answer is asked again at once: the first time only, while it's on
+ * screen. A phone that's busy as the car connects can take longer to start one than it's waited for.
+ */
+internal fun asksAgain(visible: Boolean, askedAgain: Boolean): Boolean = visible && !askedAgain
+
 /** How long an app must have been up for a crash to start the reconnect count afresh. */
 internal const val STABLE_MS = 60_000L
 

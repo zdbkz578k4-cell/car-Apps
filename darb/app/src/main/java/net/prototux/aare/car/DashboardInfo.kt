@@ -16,8 +16,8 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 
-/** The weather where the car is, for the rail. */
-data class Weather(val temperature: Int, val unit: String, val code: Int, val day: Boolean)
+/** The weather where the car is, for the rail; [high] and [low]: today's, if they're told. */
+data class Weather(val temperature: Int, val unit: String, val code: Int, val day: Boolean, val high: Int? = null, val low: Int? = null)
 
 /** The next calendar event, for the dashboard. */
 data class NextEvent(val title: String, val startMs: Long, val allDay: Boolean, val location: String)
@@ -120,25 +120,34 @@ internal fun usesFahrenheit(locale: Locale = Locale.getDefault()): Boolean = loc
 object DashboardInfo {
     private const val TAG = "AareDashboard"
 
+    /** Darb: weather older than this isn't shown any more: without a network, it's another place's or another hour's. */
+    const val WEATHER_KEPT_MS = 2 * 3_600_000L
+
     /** Blocking: call off the main thread. */
-    fun weather(location: Location): Weather? = runCatching {
+    fun weather(location: Location, fahrenheit: Boolean): Weather? = runCatching {
         // ~10 km is plenty for the weather, and says less about where the car is.
         val lat = "%.1f".format(Locale.ROOT, location.latitude)
         val lon = "%.1f".format(Locale.ROOT, location.longitude)
-        val fahrenheit = usesFahrenheit()
         val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-            "&current=temperature_2m,weather_code,is_day" + if (fahrenheit) "&temperature_unit=fahrenheit" else "")
+            "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto" + if (fahrenheit) "&temperature_unit=fahrenheit" else "")
         val c = url.openConnection() as HttpURLConnection
         c.connectTimeout = 8_000
         c.readTimeout = 8_000
         try {
-            val current = JSONObject(c.inputStream.bufferedReader().use { it.readText() }).getJSONObject("current")
-            Weather(Math.round(current.getDouble("temperature_2m")).toInt(), if (fahrenheit) "°F" else "°", current.getInt("weather_code"),
-                current.optInt("is_day", 1) == 1)
+            readWeather(c.inputStream.bufferedReader().use { it.readText() }, if (fahrenheit) "°F" else "°")
         } finally {
             c.disconnect()
         }
     }.onFailure { Log.i(TAG, "weather: ${it.message}") }.getOrNull()
+
+    /** What the forecast's answer says. */
+    internal fun readWeather(answer: String, unit: String): Weather {
+        val told = JSONObject(answer)
+        val current = told.getJSONObject("current")
+        fun today(name: String) = told.optJSONObject("daily")?.optJSONArray(name)?.optDouble(0)?.takeIf { it.isFinite() }?.let { Math.round(it).toInt() }
+        return Weather(Math.round(current.getDouble("temperature_2m")).toInt(), unit, current.getInt("weather_code"), current.optInt("is_day", 1) == 1,
+            high = today("temperature_2m_max"), low = today("temperature_2m_min"))
+    }
 
     /** The phone's last known position, when the car doesn't send one. */
     @SuppressLint("MissingPermission")

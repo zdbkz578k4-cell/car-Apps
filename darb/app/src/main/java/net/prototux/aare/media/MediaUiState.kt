@@ -230,7 +230,7 @@ internal class MediaUi(val connection: MediaConnection, private val scope: Corou
         if (text.isEmpty()) return
         // One search level at a time, else Back re-shows a stale result and each search leaks a level.
         stack.removeAll { it.id.startsWith("search:") }
-        stack += Level("search:$text", "“$text”", NodeLoader(scope, connection::loadListError) { page, size ->
+        stack += Level("search:$text", quoted(text), NodeLoader(scope, connection::loadListError) { page, size ->
             if (page == 0) connection.search(text, size) else emptyList()
         }, StyleHints(), isNode = false)
         view = MediaView.BROWSE
@@ -272,3 +272,6 @@ internal fun shouldOpenNowPlaying(
     knobUnmoved: Boolean,
 ): Boolean = !opened && hasInfo && view == MediaView.BROWSE && !hasStack &&
     (playing || (rotary && keyInput && knobUnmoved))
+
+/** [text] between the marks its own letters are quoted with. */
+internal fun quoted(text: String) = if (text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.ARABIC }) "«$text»" else "“$text”"

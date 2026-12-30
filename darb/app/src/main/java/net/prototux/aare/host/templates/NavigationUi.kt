@@ -52,20 +52,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.prototux.aare.R
+import net.prototux.aare.ui.theme.LocalCarColors
 import net.prototux.aare.ui.theme.LocalCarDimens
 import java.util.Date
 import java.util.SimpleTimeZone
@@ -75,17 +83,26 @@ import java.util.TimeZone
  * NavigationTemplate: the app's map, the turn card (maneuver, distance, cue, lanes, next step)
  * or a message card top start, the trip estimate bottom start, and the action strips.
  */
+/**
+ * Darb: the home screen draws the next turn itself over a map card, as high as this from the card's
+ * top; null where it doesn't. The app is told that much of its map is covered.
+ */
+internal val LocalBareMap = staticCompositionLocalOf<Dp?> { null }
+
 @Composable
 internal fun NavigationTemplateView(t: NavigationTemplate) {
     val compact = LocalCompactMap.current
+    val density = LocalDensity.current
+    var topHigh by remember(t.navigationInfo == null) { mutableStateOf(0.dp) }
     // in the dashboard card only the turn card stays, so the map keeps most of the card
-    MapScaffold(t.actionStrip, t.mapActionStrip, t.panModeDelegate, inCompact = true) {
+    MapScaffold(t.actionStrip, t.mapActionStrip, t.panModeDelegate, inCompact = true, topCard = { topHigh }) {
         val info = t.navigationInfo
         val estimate = t.destinationTravelEstimate.takeIf { !compact }
         val width = if (narrow) maxWidth else panelWidth()
-        val top = Modifier.align(Alignment.TopStart).width(width)
+        val top = Modifier.align(Alignment.TopStart).width(width).onSizeChanged { topHigh = with(density) { it.height.toDp() } }
         when (info) {
-            is RoutingInfo -> if (compact) CompactRoutingCard(info, t.backgroundColor, top.obstructsMap()) else RoutingCard(info, t.backgroundColor, top.obstructsMap())
+            is RoutingInfo -> if (compact) LocalBareMap.current?.let { Spacer(Modifier.align(Alignment.TopStart).fillMaxWidth().height((it - LocalCarDimens.current.gutter).coerceAtLeast(1.dp)).obstructsMap()) }
+                ?: CompactRoutingCard(info, t.backgroundColor, top.obstructsMap()) else RoutingCard(info, t.backgroundColor, top.obstructsMap())
             is MessageInfo -> MessageInfoCard(info, t.backgroundColor, top.obstructsMap())
         }
         if (estimate != null) {
@@ -104,7 +121,8 @@ private fun turnCardColors(background: CarColor?): Pair<Color, Color> {
         val bg = carColor(background, scheme.primaryContainer)
         bg to contentColorOn(bg)
     } else {
-        scheme.primaryContainer to scheme.onPrimaryContainer
+        val own = LocalCarColors.current
+        if (own.turn.isSpecified) own.turn to own.onTurn else scheme.primaryContainer to scheme.onPrimaryContainer
     }
 }
 
@@ -358,7 +376,7 @@ private fun arrivalText(dt: DateTimeWithZone, context: Context): String {
     // A fixed UTC offset, like the ZoneOffset this used to be built from: no daylight saving of its own.
     val zone: TimeZone = SimpleTimeZone(dt.zoneOffsetSeconds * 1000, "fixed")
     val format = android.text.format.DateFormat.getTimeFormat(context).apply { timeZone = zone }
-    val text = format.format(Date(millis))
+    val text = app.darb.car.Digits.latin(format.format(Date(millis)))
     val local = TimeZone.getDefault().getOffset(millis) == dt.zoneOffsetSeconds * 1000
     return if (local) text else "$text ${dt.zoneShortName}"
 }

@@ -23,28 +23,43 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.darb.car.ui.underLetters
 import net.prototux.aare.R
-import net.prototux.aare.ui.theme.LocalCarDimens
 import net.prototux.aare.ui.car.carClickable
+import net.prototux.aare.ui.theme.CarThemeSpec
+import net.prototux.aare.ui.theme.LocalCarDimens
+import net.prototux.aare.ui.theme.LocalCarTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Artwork for a browse item, loaded off the main thread; null until (or unless) it loads. */
 @Composable
@@ -75,6 +90,53 @@ internal fun ArtBox(art: Bitmap?, placeholder: ImageVector, modifier: Modifier, 
             Icon(placeholder, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.fillMaxSize(0.5f))
         }
     }
+}
+
+/** A cover's colours behind the words of a page: how strong they are in [scheme], and how each is [changed] so that the words can still be read on it. */
+internal class SoftCover(scheme: ColorScheme, theme: CarThemeSpec) {
+    // By the letters, not the background, which a glass theme leaves transparent.
+    val strength = if (scheme.onSurface.luminance() > .5f) .55f else .38f
+
+    private val pages = (if (scheme == theme.night) theme.nightBackdrop else theme.dayBackdrop).ifEmpty { listOf(scheme.background) }
+    private val inks = listOf(scheme.onSurface, scheme.onSurfaceVariant)
+
+    fun changed(color: Color): Color {
+        var shown = color
+        for (page in pages) for (ink in inks) shown = underLetters(shown, ink, page, strength)
+        return shown
+    }
+}
+
+/** [art] far out of focus over the whole page, weaker towards its edges: its colours, and nothing that runs through the text. */
+@Composable
+internal fun SoftBackdrop(art: Bitmap, modifier: Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val theme = LocalCarTheme.current
+    val cover = remember(scheme, theme) { SoftCover(scheme, theme) }
+    // Not on the screen's own thread: the one before stays until this one is made.
+    val made by produceState<ImageBitmap?>(null, art, cover) { value = withContext(Dispatchers.Default) { runCatching { outOfFocus(art, cover::changed).asImageBitmap() }.getOrNull() } }
+    val soft = made ?: return
+    Image(
+        soft, null, contentScale = ContentScale.Crop, alpha = cover.strength,
+        modifier = modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+            drawContent()
+            drawRect(Brush.verticalGradient(0f to Color.Transparent, .2f to Color.Black, .7f to Color.Black, 1f to Color.Black.copy(alpha = .25f)), blendMode = BlendMode.DstIn)
+            drawRect(Brush.horizontalGradient(0f to Color.Transparent, .12f to Color.Black, .88f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+        },
+    )
+}
+
+/** [art] made very small by halves, each of its colours [changed], and big again by doubling: each step smooths what the one before left. */
+internal fun outOfFocus(art: Bitmap, changed: (Color) -> Color): Bitmap {
+    var b = art
+    while (maxOf(b.width, b.height) > 20) b = Bitmap.createScaledBitmap(b, maxOf(b.width / 2, 1), maxOf(b.height / 2, 1), true)
+    b = b.copy(Bitmap.Config.ARGB_8888, true)
+    val dots = IntArray(b.width * b.height)
+    b.getPixels(dots, 0, b.width, 0, 0, b.width, b.height)
+    for (i in dots.indices) dots[i] = changed(Color(dots[i]).copy(alpha = 1f)).toArgb()
+    b.setPixels(dots, 0, b.width, 0, 0, b.width, b.height)
+    repeat(4) { b = Bitmap.createScaledBitmap(b, b.width * 2, b.height * 2, true) }
+    return b
 }
 
 /** A circular icon button with a car-size touch target; [filled] for the primary action. */

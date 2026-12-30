@@ -210,12 +210,12 @@ class Settings(context: Context) {
      * ("car_style"): CarPlay's keeps its look, everyone else gets AARE's.
      */
     var carThemeId: String
-        get() = prefs.getString("style_theme", null) ?: if (legacyCarPlay) "carplay" else "darb"
+        get() = prefs.getString("style_theme", null) ?: if (legacyCarPlay) "carplay" else "darb_city"
         set(v) = prefs.edit { putString("style_theme", v) }
 
     /** The car screen's layout, an id from `CarLayout`: [carThemeId]'s rule for the old setting. */
     var carLayoutId: String
-        get() = prefs.getString("style_layout", null) ?: if (legacyCarPlay) "dock" else "road"
+        get() = prefs.getString("style_layout", null) ?: if (legacyCarPlay) "dock" else "cockpit"
         set(v) = prefs.edit { putString("style_layout", v) }
 
     private val legacyCarPlay: Boolean get() = prefs.getString("car_style", null) == "carplay"

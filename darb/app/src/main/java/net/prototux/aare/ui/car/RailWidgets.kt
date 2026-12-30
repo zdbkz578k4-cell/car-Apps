@@ -25,13 +25,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.darb.car.fahrenheitHere
 import net.prototux.aare.R
 import net.prototux.aare.car.CarData
 import net.prototux.aare.car.Weather
-import net.prototux.aare.car.usesFahrenheit
 import kotlin.math.roundToInt
 
 /** A status item the rail or taskbar can show, chosen and ordered on the phone. */
@@ -70,7 +71,7 @@ internal fun List<RailWidget>.forDisplay(carHasTemperature: Boolean): List<RailW
 /**
  * The car's outside temperature for the rail, in the unit the dashboard's weather uses: the car
  * reports Celsius (AAP's Environment sensor carries no display unit), so it follows the phone's
- * locale like the fetched weather does ([usesFahrenheit]), and matches its "°" / "°F" style.
+ * country like the fetched weather does ([fahrenheitHere]), and matches its "°" / "°F" style.
  */
 internal fun outsideTemperatureLabel(celsius: Float, fahrenheit: Boolean): String =
     if (fahrenheit) "${(celsius * 9 / 5 + 32).roundToInt()}°F" else "${celsius.roundToInt()}°"
@@ -107,7 +108,7 @@ internal fun OutsideTemperatureWidget(carTemperature: Float?, weather: Weather?)
     if (carTemperature != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Thermostat, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
-            Text(outsideTemperatureLabel(carTemperature, usesFahrenheit()), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(outsideTemperatureLabel(carTemperature, fahrenheitHere(LocalContext.current)), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
         }
     } else {
         WeatherChip(weather)

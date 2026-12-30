@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.Dp
@@ -23,26 +24,9 @@ internal fun RoadScene(colors: RoadColors, horizon: Dp, unit: Dp, margin: Dp, ga
         val w = size.width
         val h = size.height
         val hy = horizon.toPx()
-        // The hills and the ground stretch with the screen; the road keeps its shape.
-        val x = w / 844f
-        val hills = Path().apply {
-            moveTo(0f, hy - 14 * u)
-            cubicTo(70 * x, hy - 44 * u, 150 * x, hy - 42 * u, 236 * x, hy - 24 * u)
-            cubicTo(330 * x, hy - 4 * u, 420 * x, hy - 12 * u, 520 * x, hy - 32 * u)
-            cubicTo(620 * x, hy - 52 * u, 720 * x, hy - 46 * u, w, hy - 18 * u)
-            lineTo(w, hy + 20 * u)
-            lineTo(0f, hy + 20 * u)
-            close()
-        }
-        val ground = Path().apply {
-            moveTo(0f, hy)
-            cubicTo(110 * x, hy - 18 * u, 230 * x, hy - 6 * u, 330 * x, hy - 4 * u)
-            lineTo(520 * x, hy - 4 * u)
-            cubicTo(620 * x, hy - 10 * u, 730 * x, hy - 24 * u, w, hy - 4 * u)
-            lineTo(w, h)
-            lineTo(0f, h)
-            close()
-        }
+        // The town stretches with the screen; the road keeps its shape.
+        val x = w / DESIGN
+        val town = Path().apply { for ((from, to, high) in TOWN) addRect(Rect(from * x, hy - high * u, to * x, hy)) }
         val cx = w / 2f
         val top = hy - 6 * u
         val length = h - top
@@ -69,15 +53,15 @@ internal fun RoadScene(colors: RoadColors, horizon: Dp, unit: Dp, margin: Dp, ga
             return trapezoid(top + from, cx - a, cx + a, top + to, cx - b, cx + b)
         }
         val dashes = listOf(dash(2 * u, 10 * u), dash(14 * u, 24 * u))
-        val orbAt = Offset(206 * x, hy - 24 * u)
+        val orbAt = Offset(206 * x, hy - 30 * u)
         val post = Size(10 * u, hy + 56 * u - 6 * u)
         val beam = Size(w - 2 * margin.toPx(), 5 * u)
         val side = margin.toPx()
         onDrawBehind {
             drawRect(colors.sky, size = Size(w, hy + 20 * u))
             drawCircle(colors.orb, radius = 24 * u, center = orbAt)
-            drawPath(hills, colors.far)
-            drawPath(ground, colors.ground)
+            drawPath(town, colors.far)
+            drawRect(colors.ground, Offset(0f, hy - 4 * u), Size(w, h - hy + 4 * u))
             drawPath(road, colors.road)
             drawPath(left, colors.line)
             drawPath(right, colors.line)
@@ -91,6 +75,12 @@ internal fun RoadScene(colors: RoadColors, horizon: Dp, unit: Dp, margin: Dp, ga
         }
     })
 }
+
+/** The width the scene was drawn at, and the town's houses on it: where each begins and ends, and how high it is. */
+private const val DESIGN = 844f
+private val TOWN = listOf(Triple(0, 34, 30), Triple(34, 62, 46), Triple(62, 96, 24), Triple(96, 122, 38), Triple(122, 156, 18), Triple(156, 252, 12), Triple(252, 284, 22), Triple(284, 312, 40),
+    Triple(312, 348, 28), Triple(348, 372, 16), Triple(372, 472, 9), Triple(472, 500, 18), Triple(500, 536, 32), Triple(536, 558, 52), Triple(558, 598, 26), Triple(598, 630, 42), Triple(630, 676, 20),
+    Triple(676, 700, 58), Triple(700, 742, 34), Triple(742, 780, 48), Triple(780, 844, 26))
 
 /** How fast the road widens towards the driver, to each side. */
 private const val ROAD_SPREAD = 1.45f

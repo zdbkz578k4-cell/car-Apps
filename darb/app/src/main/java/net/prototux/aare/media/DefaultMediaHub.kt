@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.media3.common.MediaItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -108,6 +109,10 @@ class DefaultMediaHub(context: Context, scope: CoroutineScope) : MediaHub {
         val app = apps.value.firstOrNull { it.packageName == packageName } ?: return
         select(app)
         _connection.value?.let { uiFor(it).showTab(index, player) }
+    }
+
+    override fun play(mediaId: String) {
+        _connection.value?.play(MediaItem.Builder().setMediaId(mediaId).build())
     }
 
     override suspend fun awaitConnection(timeoutMs: Long): Boolean {

@@ -147,6 +147,7 @@ fun CarShell(
     when (state.layout) {
         CarLayout.DOCK -> { DockShell(state, actions, appContent, navMap, overlay, modifier.rotaryWrap()); return }
         CarLayout.CLASSIC -> { ClassicShell(state, actions, appContent, navMap, overlay, modifier.rotaryWrap()); return }
+        CarLayout.COCKPIT -> { app.darb.car.ui.cockpit.Cockpit(state, actions, appContent, navMap, overlay, modifier.rotaryWrap()); return }
         CarLayout.ROAD -> { app.darb.car.ui.RoadShell(state, actions, appContent, navMap, overlay, modifier.rotaryWrap()); return }
         CarLayout.TASKBAR -> Unit
     }
@@ -196,6 +197,9 @@ internal fun ContentArea(
     navMap: @Composable (CarAppEntry, Modifier) -> Unit,
     modifier: Modifier,
     launcherHome: Boolean = false,
+    /** Darb: the rail lies over this area. Keeps clear of it everything but an app that [fills] the screen. */
+    apart: Modifier = Modifier,
+    fills: (CarAppEntry) -> Boolean = { false },
 ) {
     val gutter = LocalCarDimens.current.gutter
     // Give rotary / D-pad head units a starting point: focus lands on the first focusable of each
@@ -233,13 +237,13 @@ internal fun ContentArea(
                 Wallpaper(state, Modifier.fillMaxSize())
                 Dashboard(state, actions, navMap, Modifier.fillMaxSize(), gutter)
             }
-            CarScreen.Launcher -> Launcher(state, actions, Modifier.fillMaxSize())
+            CarScreen.Launcher -> Launcher(state, actions, Modifier.fillMaxSize().then(apart))
             is CarScreen.App -> {
                 val app = state.app(screen.appId)
                 val secondary = app?.let { state.app(state.secondaryAppId) }
                 when {
-                    app != null && secondary != null -> SplitPane(app, secondary, state, actions, appContent, Modifier.fillMaxSize())
-                    app != null -> appContent(app, Modifier.fillMaxSize())
+                    app != null && secondary != null -> SplitPane(app, secondary, state, actions, appContent, Modifier.fillMaxSize().then(apart))
+                    app != null -> appContent(app, if (fills(app)) Modifier.fillMaxSize() else Modifier.fillMaxSize().then(apart))
                     launcherHome -> Launcher(state, actions, Modifier.fillMaxSize())
                     else -> Dashboard(state, actions, navMap, Modifier.fillMaxSize(), gutter)
                 }

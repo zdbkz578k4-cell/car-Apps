@@ -19,8 +19,11 @@ import app.darb.car.library.LibraryNow
 import app.darb.car.library.Section
 import app.darb.car.phone.LibraryPage
 import app.darb.car.phone.PhoneHeader
+import app.darb.car.phone.PrayerSection
 import app.darb.car.prayer.Place
+import app.darb.car.prayer.PrayerRules
 import app.darb.car.ui.LocalWallClock
+import app.darb.car.ui.cockpit.LocalPicturesNow
 import com.android.resources.Density
 import com.android.resources.LayoutDirection
 import com.android.resources.ScreenOrientation
@@ -187,7 +190,7 @@ class DarbPhoneMockups {
     private fun page(night: Boolean, adab: Boolean?) = paparazzi.snapshot {
         PhoneTheme(dark = night) {
             Surface(Modifier.fillMaxSize()) {
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 48.dp)) { LibraryPage(adab, {}, 126L * 1024 * 1024) {} }
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 48.dp)) { LibraryPage(adab, {}, 126L * 1024 * 1024, {}) { PrayerSection(null, PrayerRules.UMM_AL_QURA) {} } }
             }
         }
     }
@@ -195,10 +198,13 @@ class DarbPhoneMockups {
     @Test fun headerDay() = header(false)
     @Test fun headerNight() = header(true)
 
+    /** The top of the phone's page in each look. */
     private fun header(night: Boolean) = paparazzi.snapshot {
         PhoneTheme(dark = night) {
-            Surface(Modifier.fillMaxSize()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { PhoneHeader(night) }
+            CompositionLocalProvider(LocalPicturesNow provides true) {
+                Surface(Modifier.fillMaxSize()) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { for (look in listOf("darb_city", "darb_titanium", "darb")) PhoneHeader(CarThemes.byId(look), night) }
+                }
             }
         }
     }

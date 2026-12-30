@@ -1,5 +1,6 @@
 package app.darb.car.library
 
+import app.darb.car.library.signs.Photos
 import net.prototux.aare.R
 import org.json.JSONArray
 import org.json.JSONObject
@@ -84,8 +85,8 @@ class Station(val id: String, val name: String, val url: String, val group: Grou
     }
 }
 
-/** The radio's tab: broadcasts, which have no beginning to go back to. */
-class RadioShelf(private val stations: List<Station>, private val places: Places, private val texts: Texts) : Shelf {
+/** The radio's tab: broadcasts, which have no beginning to go back to; [country] is the name of the one whose own stations are among them. */
+class RadioShelf(private val stations: List<Station>, private val places: Places, private val texts: Texts, private val country: String = "") : Shelf {
     override val section = Section.RADIO
 
     override fun list(id: String): List<Entry>? = when {
@@ -112,13 +113,13 @@ class RadioShelf(private val stations: List<Station>, private val places: Places
 
     private fun of(group: Station.Group) = stations.filter { it.group == group }
 
-    private fun heading(group: Station.Group) = texts.text(when (group) {
-        Station.Group.GENERAL -> R.string.darb_lib_radio_general
-        Station.Group.COUNTRY -> R.string.darb_lib_radio_country
-        Station.Group.LEARNING -> R.string.darb_lib_radio_learning
-        Station.Group.RECITERS -> R.string.darb_lib_radio_reciters
-        Station.Group.TRANSLATIONS -> R.string.darb_lib_radio_translations
-    })
+    private fun heading(group: Station.Group) = when (group) {
+        Station.Group.GENERAL -> texts.text(R.string.darb_lib_radio_general)
+        Station.Group.COUNTRY -> texts.text(R.string.darb_lib_radio_country, country)
+        Station.Group.LEARNING -> texts.text(R.string.darb_lib_radio_learning)
+        Station.Group.RECITERS -> texts.text(R.string.darb_lib_radio_reciters)
+        Station.Group.TRANSLATIONS -> texts.text(R.string.darb_lib_radio_translations)
+    }
 
     private fun entry(station: Station, heading: String? = null) = Entry(PREFIX + station.id, station.name, null, art(station), plays = true, heading = heading)
 
@@ -136,7 +137,7 @@ class RadioShelf(private val stations: List<Station>, private val places: Places
         return Queue.around(group.size, group.indexOf(station)) { track(group[it]) }
     }
 
-    private fun track(station: Station) = Track(PREFIX + station.id, station.name, heading(station.group), url = station.url, art = art(station), live = true)
+    private fun track(station: Station) = Track(PREFIX + station.id, station.name, heading(station.group), url = station.url, art = Photos.of(section, 0), live = true)
 
     private fun station(id: String): Station? = if (id.startsWith(PREFIX)) id.removePrefix(PREFIX).let { name -> stations.firstOrNull { it.id == name } } else null
 

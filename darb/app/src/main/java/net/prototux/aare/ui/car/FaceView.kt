@@ -92,11 +92,11 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import app.darb.car.fahrenheitHere
 import net.prototux.aare.R
 import net.prototux.aare.car.CarData
 import net.prototux.aare.car.Weather
 import net.prototux.aare.car.labelAgenda
-import net.prototux.aare.car.usesFahrenheit
 import net.prototux.aare.faces.FaceColor
 import net.prototux.aare.faces.FaceData
 import net.prototux.aare.faces.FaceGradient
@@ -151,7 +151,7 @@ private fun rememberFaceData(spec: FaceSpec, state: CarUiState): FaceData {
     val np = state.nowPlaying?.takeIf { FaceNeed.MEDIA in needs }
     return base.copy(
         temperature = state.weather?.temperature,
-        temperatureUnit = state.weather?.unit ?: if (usesFahrenheit()) "°F" else "°",
+        temperatureUnit = state.weather?.unit ?: if (fahrenheitHere(context)) "°F" else "°",
         event = event?.title, noEvents = stringResource(R.string.dash_no_events),
         eventTime = event?.takeIf { !it.allDay }?.let { DateFormat.getTimeFormat(context).format(it.startMs) }.orEmpty(),
         eventDay = item?.let { agendaDay(it, context) }.orEmpty(),
@@ -188,8 +188,9 @@ private fun CarData.State.faceCar() = FaceData.Car(
 @Composable
 internal fun FacePreview(spec: FaceSpec, modifier: Modifier) {
     val now = rememberNow(FaceNeed.SECONDS in spec.needs)
+    val fahrenheit = fahrenheitHere(LocalContext.current)
     val data = clockData(now).copy(
-        temperature = if (usesFahrenheit()) 70 else 21, temperatureUnit = if (usesFahrenheit()) "°F" else "°",
+        temperature = if (fahrenheit) 70 else 21, temperatureUnit = if (fahrenheit) "°F" else "°",
         event = stringResource(R.string.faces_sample_event), eventTime = DateFormat.getTimeFormat(LocalContext.current).format(now + 3_600_000),
         eventDay = stringResource(R.string.dash_event_today), eventPlace = "",
         track = stringResource(R.string.faces_sample_song), artist = stringResource(R.string.faces_sample_artist), playing = true, song = 0.4f,

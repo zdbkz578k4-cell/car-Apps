@@ -73,6 +73,9 @@ interface MediaHub {
      */
     fun openTab(packageName: String, index: Int, player: Boolean = false) {}
 
+    /** Darb: plays [mediaId] of the selected app's library, once it's connected (see [awaitConnection]). */
+    fun play(mediaId: String) {}
+
     fun playPause()
     fun next()
     fun previous()

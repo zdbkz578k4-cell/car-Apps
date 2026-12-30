@@ -69,11 +69,12 @@ object CarAccents {
 /**
  * This theme with [accent] (null: the theme's own). A single-colour theme is recoloured as a whole
  * ([tinted]); any other keeps its surfaces and text and swaps its accent, in the tones that suit
- * each scheme's background (some themes stay dark in the day).
+ * each scheme's background (some themes stay dark in the day). One whose pictures are lit in its
+ * accent keeps it ([CarThemeSpec.ownAccent]).
  */
 fun CarThemeSpec.withAccent(accent: CarAccent?): CarThemeSpec {
     singleColor?.let { own -> return tinted(accent ?: CarAccents.byId(own) ?: CarAccents.AMBER) }
-    if (accent == null) return this
+    if (accent == null || ownAccent) return this
     fun ColorScheme.accented(): ColorScheme {
         // By the text, not the background: a glass theme's background is transparent.
         val t = if (onSurface.luminance() > 0.5f) accent.dark else accent.light

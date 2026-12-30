@@ -1,7 +1,7 @@
 package net.prototux.aare.media
 
 import android.os.SystemClock
-import androidx.compose.foundation.Image
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,32 +55,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
 import app.darb.car.library.LibraryNow
 import app.darb.car.library.Section
 import app.darb.car.ui.LeftToRight
-import kotlinx.coroutines.delay
+import app.darb.car.ui.cockpit.rememberArtOf
 import net.prototux.aare.BuildConfig
 import net.prototux.aare.R
-import net.prototux.aare.ui.theme.LocalCarDimens
 import net.prototux.aare.ui.car.CarFocusVisibility
 import net.prototux.aare.ui.car.carAdjustable
 import net.prototux.aare.ui.car.carClickable
 import net.prototux.aare.ui.car.placeNow
+import net.prototux.aare.ui.theme.LocalCarDimens
+import kotlinx.coroutines.delay
 
 /**
  * Now playing: big art, title/artist/album, progress (seekable when the app allows it), transport
@@ -130,10 +128,9 @@ internal fun NowPlayingView(hub: DefaultMediaHub, source: PlaybackSource, state:
         // a soft backdrop of the art, fading into the background
         // While driving there's no visual at all: the plain player, its controls always there.
         val visualOn = NowPlayingVisuals.onNowPlaying(hub.settings.nowPlayingVisual, driving) != null
-        // Not behind the signs of Darb's library: their big plain figures would run through the text.
-        if (info.art != null && info.packageName != BuildConfig.APPLICATION_ID && (!visualOn || hub.settings.visualizerArtBackground)) {
-            Image(info.art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.22f)
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
+        val shown = rememberArtOf(info.packageName, info.art, 360.dp)
+        if (shown != null && (!visualOn || hub.settings.visualizerArtBackground)) {
+            SoftBackdrop(shown, Modifier.fillMaxSize())
         }
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp)) {
             val portrait = maxHeight > maxWidth
@@ -156,7 +153,7 @@ internal fun NowPlayingView(hub: DefaultMediaHub, source: PlaybackSource, state:
             val showFullScreen = settings.visualizerFullScreen && !driving && (if (visual != null) frames?.hasSound == true else info.playing)
             val art: @Composable (Modifier) -> Unit = { mod ->
                 Box(mod) {
-                    ArtBox(info.art, Icons.Rounded.MusicNote, Modifier.fillMaxSize(), MaterialTheme.shapes.large)
+                    ArtBox(shown, Icons.Rounded.MusicNote, Modifier.fillMaxSize(), MaterialTheme.shapes.large)
                     if (showFullScreen) {
                         CircleButton(Icons.Rounded.Fullscreen, stringResource(R.string.visualizer_full_screen), onClick = { hub.visualFullScreen = true },
                             modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).background(Color.Black.copy(alpha = 0.35f), CircleShape))

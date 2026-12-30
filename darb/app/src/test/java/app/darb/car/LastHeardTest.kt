@@ -23,6 +23,7 @@ class LastHeardTest {
         var selected: String? = null
         var connected = CompletableDeferred<Boolean>()
         var presses = 0
+        val chosen = mutableListOf<String>()
 
         override fun select(app: MediaApp) { selected = app.packageName }
         override suspend fun awaitConnection(timeoutMs: Long) = connected.await()
@@ -36,6 +37,7 @@ class LastHeardTest {
         fun connects() { playback.value = info(playing = false); connected.complete(true) }
 
         private fun info(playing: Boolean) = PlaybackInfo(selected.orEmpty(), "سورة البقرة", "", "", null, playing, 0, 1000, 0)
+        override fun play(mediaId: String) { if (connected.isCompleted) chosen += mediaId }
         override fun next() {}
         override fun previous() {}
         override fun pause() {}
@@ -54,6 +56,17 @@ class LastHeardTest {
         hub.connects()
         assertEquals(true, hub.playback.value?.playWanted)
         assertEquals(1, hub.presses)
+    }
+
+    @Test fun `something chosen on the home screen plays once its app is connected, only the last one`() {
+        found("other", "darb")
+        last.play("darb", "radio/1")
+        last.play("darb", "podcast/2")
+        assertEquals("darb", hub.selected)
+        assertEquals(emptyList<String>(), hub.chosen)
+        hub.connects()
+        assertEquals(listOf("podcast/2"), hub.chosen)
+        assertEquals("nothing is pressed besides", 0, hub.presses)
     }
 
     @Test fun `pressed again meanwhile, it still plays`() {

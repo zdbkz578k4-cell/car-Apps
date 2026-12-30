@@ -26,10 +26,10 @@ internal object PrayerClock {
         ummAlQura().apply { timeInMillis = utcMidnight + 12 * 3_600_000L }.get(android.icu.util.Calendar.MONTH) == IslamicCalendar.RAMADAN
     }.getOrDefault(false)
 
-    /** Today's date in the Umm al-Qura calendar, "9 رجب 1448": Latin digits, as on the other signs. */
-    fun hijriDate(nowMs: Long, locale: Locale = Locale.getDefault()): String? = runCatching {
+    /** Today's date in the Umm al-Qura calendar, "9 رجب", or with its [year] "9 رجب 1448": Latin digits, as on the other signs. */
+    fun hijriDate(nowMs: Long, locale: Locale = Locale.getDefault(), year: Boolean = false): String? = runCatching {
         val language = if (locale.language == "ar") "ar" else "en"
-        SimpleDateFormat("d MMMM", ULocale("$language@calendar=islamic-umalqura;numbers=latn")).format(Date(nowMs))
+        SimpleDateFormat(if (year) "d MMMM y" else "d MMMM", ULocale("$language@calendar=islamic-umalqura;numbers=latn")).format(Date(nowMs))
     }.getOrNull()
 
     private fun ummAlQura() = IslamicCalendar(android.icu.util.TimeZone.getTimeZone("UTC"), ULocale("en@calendar=islamic-umalqura"))
@@ -38,6 +38,12 @@ internal object PrayerClock {
 
 /** The prayer to show in [place] at [nowMs] (a time that moves on every minute or so); null without a place. */
 @Composable
-internal fun rememberNextPrayer(place: Place?, nowMs: Long): NextPrayer? = remember(place, nowMs) {
-    place?.let { p -> NextPrayer.at(p, nowMs, PrayerClock.utcMidnight(nowMs), PrayerClock::isRamadan) }
+internal fun rememberNextPrayer(place: Place?, rules: PrayerRules, nowMs: Long): NextPrayer? = remember(place, rules, nowMs) {
+    place?.let { p -> NextPrayer.at(p, nowMs, PrayerClock.utcMidnight(nowMs), rules, PrayerClock::isRamadan) }
+}
+
+/** All five prayers of that day (see [PrayerDay]); null without a place. */
+@Composable
+internal fun rememberPrayerDay(place: Place?, rules: PrayerRules, nowMs: Long): PrayerDay? = remember(place, rules, nowMs) {
+    place?.let { p -> PrayerDay.at(p, nowMs, PrayerClock.utcMidnight(nowMs), rules, PrayerClock::isRamadan) }
 }

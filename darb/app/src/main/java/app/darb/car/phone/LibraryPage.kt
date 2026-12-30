@@ -33,13 +33,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.darb.car.DarbPrefs
 import app.darb.car.Digits
+import app.darb.car.countryHere
 import app.darb.car.library.player.AudioCache
+import app.darb.car.prayer.PrayerRules
+import java.text.Collator
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.prototux.aare.R
 import net.prototux.aare.ui.Pill
 import net.prototux.aare.ui.Section
+import net.prototux.aare.ui.Select
 import net.prototux.aare.ui.Toggle
 import net.prototux.aare.ui.startSafely
 
@@ -53,19 +58,21 @@ internal fun LibraryPage() {
     // Opening the cache reads the disk.
     var kept by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(Unit) { kept = withContext(Dispatchers.IO) { AudioCache.size(context) } }
+    var rules by remember { mutableStateOf(prefs.prayerRules) }
     LibraryPage(adab, { adab = it; prefs.adabApp = it }, kept, {
         scope.launch { kept = withContext(Dispatchers.IO) { AudioCache.clear(context); AudioCache.size(context) } }
-    })
+    }) { PrayerSection(rules, PrayerRules.of(countryHere(context))) { rules = it; prefs.prayerRules = it } }
 }
 
 /** [adab]: whether its sign opens the Adab app, or null without one on this phone. [kept]: bytes, null while that's being read. */
 @Composable
-internal fun LibraryPage(adab: Boolean?, setAdab: (Boolean) -> Unit, kept: Long?, clear: () -> Unit) {
+internal fun LibraryPage(adab: Boolean?, setAdab: (Boolean) -> Unit, kept: Long?, clear: () -> Unit, prayers: @Composable () -> Unit) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (adab != null) Section(stringResource(R.string.darb_page_adab)) {
             Toggle(stringResource(R.string.darb_page_adab_app), stringResource(R.string.darb_page_adab_app_text), adab, setAdab)
         }
+        prayers()
         Section(stringResource(R.string.darb_page_kept)) {
             Quiet(stringResource(R.string.darb_page_kept_text))
             Spacer(Modifier.height(12.dp))
@@ -82,6 +89,19 @@ internal fun LibraryPage(adab: Boolean?, setAdab: (Boolean) -> Unit, kept: Long?
             Spacer(Modifier.height(8.dp))
             Quiet(stringResource(R.string.darb_source_owners))
         }
+    }
+}
+
+/** Whose rules the prayer times follow: the country's own ([here]), or [chosen] ones. */
+@Composable
+internal fun PrayerSection(chosen: PrayerRules?, here: PrayerRules, choose: (PrayerRules?) -> Unit) = Section(stringResource(R.string.darb_prayer_times)) {
+    Quiet(stringResource(R.string.darb_page_prayer_text))
+    Spacer(Modifier.height(12.dp))
+    val world = stringResource(R.string.darb_page_prayer_world)
+    fun name(rules: PrayerRules) = if (rules == PrayerRules.WORLD) world else Locale("", rules.country).displayCountry
+    val own = PrayerRules.entries.filter { it != PrayerRules.WORLD }.sortedWith(compareBy(Collator.getInstance(), ::name))
+    Select(null, listOf("" to stringResource(R.string.darb_page_prayer_here, name(here))) + (own + PrayerRules.WORLD).map { it.name to name(it) }, chosen?.name.orEmpty()) { picked ->
+        choose(PrayerRules.entries.firstOrNull { it.name == picked })
     }
 }
 

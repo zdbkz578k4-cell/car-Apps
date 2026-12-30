@@ -45,8 +45,10 @@ import androidx.compose.ui.input.key.type
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import app.darb.car.DarbPrefs
+import app.darb.car.fahrenheitHere
 import app.darb.car.LastHeard
 import app.darb.car.prayer.Daylight
+import app.darb.car.library.DarbLibrary
 import app.darb.car.library.LibraryNow
 import app.darb.car.library.Section
 import kotlinx.coroutines.CoroutineScope
@@ -637,6 +639,8 @@ class CarRuntime(
                 .collect { playbackGuard.keepPaused(it) }
         }
         scope.launch { watchDashboardInfo() }
+        // Darb: what its library has for the home screen.
+        scope.launch { DarbLibrary.of(context).home.collect { ui.shelf = it } }
         // Darb: in a car that sends no day or night signal, dusk and dawn come by the sun.
         scope.launch { while (true) { delay(60_000); if (carNight == null) applyScreenSettings() } }
         // The user's cards: read once, then followed as they're imported or deleted on the phone.
@@ -819,12 +823,13 @@ class CarRuntime(
         while (true) {
             val now = System.currentTimeMillis()
             ui.place = DarbPrefs.of(context).placeOr(carLocation ?: DashboardInfo.phoneLocation(context))
+            ui.prayerRules = DarbPrefs.of(context).rulesHere(context)
             // For the bar's clock or the dashboard's weather card.
-            if (!weatherWanted()) ui.weather = null
-            else if (now - lastWeather > 30 * 60_000) {
+            if (!weatherWanted() || now - lastWeather > DashboardInfo.WEATHER_KEPT_MS) { ui.weather = null; lastWeather = 0 }
+            if (weatherWanted() && now - lastWeather > 30 * 60_000) {
                 val where = carLocation ?: DashboardInfo.phoneLocation(context)
                 if (where != null) {
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DashboardInfo.weather(where) }?.let { ui.weather = it; lastWeather = now }
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DashboardInfo.weather(where, fahrenheitHere(context)) }?.let { ui.weather = it; lastWeather = now }
                 }
             }
             ui.nextEvents = if (calendarWanted())
@@ -835,7 +840,8 @@ class CarRuntime(
                 else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DashboardInfo.nextEvents(context, 1, weekAhead = true) }
             // Every 5 minutes, or sooner when a layout starts (or stops) showing the weather or the calendar.
             // Darb: every 15 seconds until the place is known for the first time, the next prayer waits for it.
-            val uses = { weatherWanted() to calendarWanted() }
+            // And at once when other prayer rules are chosen on the phone.
+            val uses = { Triple(weatherWanted(), calendarWanted(), DarbPrefs.rulesChosen) }
             val before = uses()
             kotlinx.coroutines.withTimeoutOrNull(if (ui.place == null) 15_000L else 5 * 60_000L) {
                 androidx.compose.runtime.snapshotFlow(uses).first { it != before }
@@ -1151,6 +1157,13 @@ class CarRuntime(
             openApp(library)
             media.openTab(library.packageName, section.ordinal, player = on)
         }
+        override fun playFromLibrary(id: String) {
+            val library = ui.app(LibraryNow.APP_ID) ?: return
+            ui.activeMediaAppId = library.id
+            settings.lastMediaApp = library.packageName
+            lastHeard.play(library.packageName, id)
+        }
+        override fun keepAtHand(id: String) = DarbLibrary.of(context).toggleKept(id)
         override fun openMaps() {
             val maps = ui.app(ui.activeNavAppId) ?: ui.apps.firstOrNull { it.isNavigation }
             if (maps != null) openApp(maps)

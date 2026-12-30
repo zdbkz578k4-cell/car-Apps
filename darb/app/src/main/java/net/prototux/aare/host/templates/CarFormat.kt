@@ -24,6 +24,7 @@ internal object CarFormat {
      */
     fun distance(value: Double, unit: Int, locale: Locale = Locale.getDefault(Locale.Category.FORMAT)): String {
         val v = if (value.isFinite()) maxOf(value, 0.0) else 0.0
+        if (locale.isArabic) return arabicDistance(v, unit)
         return when (unit) {
             UNIT_KILOMETERS_P1 -> String.format(locale, "%.1f km", v)
             UNIT_MILES_P1 -> String.format(locale, "%.1f mi", v)
@@ -35,6 +36,19 @@ internal object CarFormat {
         }
     }
 
+    /** Darb: "300 م", "14.2 كم", in the digits the road signs have. */
+    private fun arabicDistance(v: Double, unit: Int): String = when (unit) {
+        UNIT_KILOMETERS_P1 -> String.format(Locale.ROOT, "%.1f كم", v)
+        UNIT_MILES_P1 -> String.format(Locale.ROOT, "%.1f ميل", v)
+        UNIT_KILOMETERS -> "${upToOneDecimal(v, Locale.ROOT)} كم"
+        UNIT_MILES -> "${upToOneDecimal(v, Locale.ROOT)} ميل"
+        UNIT_FEET -> "${v.roundToLong()} قدم"
+        UNIT_YARDS -> "${v.roundToLong()} ياردة"
+        else -> "${v.roundToLong()} م"
+    }
+
+    private val Locale.isArabic: Boolean get() = language == "ar"
+
     private fun upToOneDecimal(v: Double, locale: Locale): String {
         val tenths = (v * 10).roundToLong()
         return if (tenths % 10 == 0L) "${tenths / 10}" else String.format(locale, "%.1f", tenths / 10.0)
@@ -44,17 +58,20 @@ internal object CarFormat {
      * Compact duration in the style of in-car UIs: "< 1 min", "45 min", "1 h 5 min", "2 d 3 h".
      * Rounded to the nearest minute; null for negative (unknown) values.
      */
-    fun duration(seconds: Long): String? {
+    fun duration(seconds: Long, locale: Locale = Locale.getDefault(Locale.Category.FORMAT)): String? {
         if (seconds < 0) return null
+        // Darb: "2 ي 3 س", "1 س 5 د".
+        val ar = locale.isArabic
+        val (d, h, min) = if (ar) listOf("ي", "س", "د") else listOf("d", "h", "min")
         val minutes = (seconds + 30) / 60
-        if (minutes == 0L) return "< 1 min"
+        if (minutes == 0L) return if (ar) "أقل من دقيقة" else "< 1 min"
         val days = minutes / (24 * 60)
         val hours = (minutes / 60) % 24
         val mins = minutes % 60
         return when {
-            days > 0 -> if (hours > 0) "$days d $hours h" else "$days d"
-            hours > 0 -> if (mins > 0) "$hours h $mins min" else "$hours h"
-            else -> "$mins min"
+            days > 0 -> if (hours > 0) "$days $d $hours $h" else "$days $d"
+            hours > 0 -> if (mins > 0) "$hours $h $mins $min" else "$hours $h"
+            else -> "$mins $min"
         }
     }
 

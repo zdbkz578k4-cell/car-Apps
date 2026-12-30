@@ -1,31 +1,36 @@
+"""«المدينة»: a bridge into a town on the water, after sunset (time=day: the same town on a clear morning)."""
 from bk import *
-A = args(); W, H, SPP = int(A.get('w', 960)), int(A.get('h', 540)), int(A.get('spp', 48))
+A = args(); SPP = int(A.get('spp', 48)); DAY = A.get('time') == 'day'
+# How much of the town is in the picture, in the screen's units from the gauge's middle: left, right, up, down.
+EL, ER, ET, EB = (float(v) for v in A.get('frame', '486,794,290,430').split(',')); W = int(A.get('w', 960)); H = round(W * (ET + EB) / (EL + ER))
 R = random.Random(int(A.get('seed', 7)))
 sc = clean(); film(sc, W, H, SPP, A['out'], bounces=4, threshold=0.02)
 
-HAZE = (0.115, 0.075, 0.16)
-def hazed(g, shader, far=2600.0, most=.94):
+def hazed(g, shader, far=float(A.get('far', 11000)) if DAY else 2600.0, most=.94):
     """The air between: things fade into the sky's own colour with distance."""
     d = g.node('ShaderNodeCameraData').outputs['View Distance']
     f = g.sub(1, g.m('EXPONENT', g.mul(d, -1 / far))); f = g.mul(f, most)
     z = g.xyz(g.node('ShaderNodeNewGeometry').outputs['Position'])[2]
-    col = g.mix(g.smooth(z, 0, 420), (0.27, 0.095, 0.115, 1), (0.055, 0.045, 0.125, 1))
+    col = g.mix(g.smooth(z, 0, 420), (.96, .80, .70, 1), (.50, .66, .90, 1)) if DAY else g.mix(g.smooth(z, 0, 420), (0.27, 0.095, 0.115, 1), (0.055, 0.045, 0.125, 1))
     lp = g.node('ShaderNodeLightPath').outputs['Is Camera Ray']
     return g.mixs(g.mul(f, lp), shader, g.emit(col, 1.0))
 
-# ---- the sky at the end of dusk
+# ---- the sky at the end of dusk, or of a clear morning
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes.clear(); g = G(w.node_tree)
 d = g.node('ShaderNodeTexCoord').outputs['Generated']; x, y, z = g.xyz(d)
 elev = g.m('MAXIMUM', z, 0)
-sky = g.ramp(g.pow(elev, .55), [(0.0, (.95, .30, .10)), (.10, (.74, .19, .13)), (.20, (.36, .10, .19)), (.36, (.095, .060, .20)), (.58, (.018, .030, .115)), (1, (.003, .008, .036))])
+sky = g.ramp(g.pow(elev, .55), [(0.0, (1.0, .74, .52)), (.12, (.98, .78, .66)), (.27, (.70, .76, .88)), (.45, (.32, .54, .88)), (1, (.07, .24, .62))] if DAY else [(0.0, (.95, .30, .10)), (.10, (.74, .19, .13)), (.20, (.36, .10, .19)), (.36, (.095, .060, .20)), (.58, (.018, .030, .115)), (1, (.003, .008, .036))])
 side = g.smooth(x, -.9, .9)                          # the last light is on one side
-sky = g.mix(g.mul(g.smooth(elev, .5, 0), g.mul(side, .55)), sky, (.75, .30, .13, 1))
+sky = g.mix(g.mul(g.smooth(elev, .5, 0), g.mul(side, .55)), sky, (1.05, .86, .66, 1) if DAY else (.75, .30, .13, 1))
 cv = g.vmul(d, (3.2, 3.2, 26))
 n = g.noise(g.vadd(cv, (3.1, 7.7, 2.2)), 1.25, 7, .56, .25)
 cl = g.mul(g.smooth(n, .50, .74), g.mul(g.smooth(elev, .0, .05), g.smooth(elev, .62, .14)))
-lit = g.mix(g.smooth(elev, .02, .30), (.95, .34, .20, 1), (.10, .07, .19, 1))
+lit = g.mix(g.smooth(elev, .02, .30), (1.05, .90, .82, 1), (.95, .95, .98, 1)) if DAY else g.mix(g.smooth(elev, .02, .30), (.95, .34, .20, 1), (.10, .07, .19, 1))
 sky = g.mix(g.mul(cl, .62), sky, lit)
-o = g.node('ShaderNodeOutputWorld'); b = g.node('ShaderNodeBackground'); g.put(b.inputs[0], sky); b.inputs[1].default_value = float(A.get('sky', .55)); g.l.new(b.outputs[0], o.inputs[0])
+o = g.node('ShaderNodeOutputWorld'); b = g.node('ShaderNodeBackground'); g.put(b.inputs[0], sky); b.inputs[1].default_value = float(A.get('sky', .92 if DAY else .55)); g.l.new(b.outputs[0], o.inputs[0])
+
+if DAY:                                               # a low sun from the right, behind the camera
+    q = bpy.data.lights.new('sun', 'SUN'); q.energy = float(A.get('sun', 5.2)); q.color = (1, .74, .48); q.angle = .02; ob = bpy.data.objects.new('sun', q); ob.rotation_euler = Vector((-.80, .34, -.40)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(ob)
 
 # ---- faces of the towers: windows on a grid, lit floor by floor
 def facade(name, warm, cool, strength, base, wu, wv, density, vertical=False, rough=.18):
@@ -44,15 +49,20 @@ def facade(name, warm, cool, strength, base, wu, wv, density, vertical=False, ro
     win = g.mul(g.mul(win, pane), g.mul(g.rng(fv, .24, .82, .45, 1.15), g.xyz(blind)[0]))
     col = g.mix(g.smooth(g.add(g.mul(oi, .8), g.mul(r2[1], .35)), .42, .72), (*warm, 1), (*cool, 1))
     e = g.mul(g.mul(on, win), g.mul(strength, g.add(.16, g.mul(g.pow(r2[2], 2.6), 1.5))))
-    s = g.bsdf(Base_Color=(*base, 1), Metallic=.55, Roughness=rough, Emission_Color=col, Emission_Strength=e)
+    if DAY:                                           # the same windows as glass in a pale front
+        tint = g.mix(oi, (.03, .10, .20, 1), (.07, .20, .30, 1)); front = g.mix(g.fract(g.mul(oi, 7.31)), (.78, .72, .66, 1), (.26, .36, .48, 1)); hole = g.mul(win, g.rng(r2[2], 0, 1, .75, 1.0))
+        s = g.bsdf(Base_Color=g.mix(hole, front, tint), Metallic=g.mul(hole, .55), Roughness=g.rng(hole, 0, 1, .55, .12))
+    else: s = g.bsdf(Base_Color=(*base, 1), Metallic=.55, Roughness=rough, Emission_Color=col, Emission_Strength=e)
     g.out(hazed(g, s.outputs[0])); return m
 WARM, COOL = (1.0, .56, .24), (.52, .74, 1.0)
 glassA = facade('glassA', WARM, COOL, 3.4, (.016, .022, .042), 3.1, 3.7, .34)
 glassB = facade('glassB', (1.0, .66, .36), (.62, .80, 1.0), 2.6, (.012, .018, .036), 1.7, 3.6, .40, vertical=True)
 glassC = facade('glassC', (1.0, .46, .17), (.85, .88, 1.0), 3.6, (.026, .024, .032), 3.4, 3.4, .26, rough=.45)
-roof, g = material('roof'); g.out(hazed(g, g.bsdf(Base_Color=(.012, .013, .02, 1), Roughness=.8).outputs[0]))
+roof, g = material('roof'); g.out(hazed(g, g.bsdf(Base_Color=(.62, .62, .64, 1) if DAY else (.012, .013, .02, 1), Roughness=.8).outputs[0]))
 def lit(name, col, s, haze=True, cast=1.0):
     m, g = material(name)
+    if DAY and not name.startswith('t'): g.out(hazed(g, g.bsdf(Base_Color=(.85, .85, .86, 1), Roughness=.4).outputs[0])); return m
+    if DAY: s *= .16
     if cast != 1.0: s = g.mul(s, g.add(cast, g.mul(g.node('ShaderNodeLightPath').outputs['Is Camera Ray'], 1 - cast)))
     e = g.emit((*col, 1), s); g.out(hazed(g, e, most=.6) if haze else e); return m
 crownW, crownC, crownG, red = lit('cw', (1, .66, .34), 5), lit('cc', (.25, .60, 1), 5), lit('cg', (1, .34, .55), 4), lit('red', (1, .05, .03), 40)
@@ -105,13 +115,13 @@ def ribbon(name, l0, l1, z, mat, s_list=S0, h=None):
 asphalt, g = material('asphalt'); pos = g.node('ShaderNodeNewGeometry').outputs['Position']
 n1 = g.noise(pos, .055, 5, .6, .3); n2 = g.noise(pos, 26, 3, .6); wet = g.smooth(n1, .40, .62)
 rough = g.rng(wet, 0, 1, .235, .13); h = g.add(g.mul(n2, .6), g.mul(g.noise(pos, 1.3, 3, .5), .8))
-s = g.bsdf(Base_Color=g.mix(wet, (.018, .019, .023, 1), (.011, .012, .015, 1)), Roughness=rough, Specular_IOR_Level=.75, Normal=g.bump(h, .16, .02))
+s = g.bsdf(Base_Color=g.mix(wet, (.30, .295, .30, 1), (.24, .24, .25, 1)) if DAY else g.mix(wet, (.018, .019, .023, 1), (.011, .012, .015, 1)), Roughness=g.add(rough, .22) if DAY else rough, Specular_IOR_Level=.75, Normal=g.bump(h, .16, .02))
 g.out(hazed(g, s.outputs[0]))
 water, g = material('water'); pos = g.node('ShaderNodeNewGeometry').outputs['Position']
 n1 = g.noise(g.vmul(pos, (1, .55, 1)), .32, 3, .55, .4); n2 = g.noise(pos, 1.9, 3, .6)
-g.out(hazed(g, g.bsdf(Base_Color=(.003, .006, .012, 1), Roughness=.045, Specular_IOR_Level=.9, Normal=g.bump(g.add(g.mul(n1, 1.0), g.mul(n2, .22)), .55, .32)).outputs[0]))
+g.out(hazed(g, g.bsdf(Base_Color=(.012, .10, .17, 1) if DAY else (.003, .006, .012, 1), Roughness=.045, Specular_IOR_Level=.9, Normal=g.bump(g.add(g.mul(n1, 1.0), g.mul(n2, .22)), .55, .32)).outputs[0]))
 bpy.ops.mesh.primitive_plane_add(size=16000, location=(0, 4000, -6.)); bpy.context.object.data.materials.append(water)
-land, g = material('land'); g.out(hazed(g, g.bsdf(Base_Color=(.010, .011, .016, 1), Roughness=.6).outputs[0]))
+land, g = material('land'); g.out(hazed(g, g.bsdf(Base_Color=(.40, .42, .40, 1) if DAY else (.010, .011, .016, 1), Roughness=.6).outputs[0]))
 SHORE = 760.
 mesh('land', [(-5000, SHORE, -2), (5000, SHORE, -2), (5000, 6000, -2), (-5000, 6000, -2), (-5000, SHORE, -9), (5000, SHORE, -9)], [(0, 1, 2, 3), (4, 5, 1, 0)], [land])
 HALF = 17.5
@@ -123,7 +133,7 @@ for side in (-1, 1):
     for i in range(1, 4):
         l = side * (2.1 + 3.65 * i)
         for k in range(0, 75): s = -10 + k * 12.; ribbon('dash', l - .08, l + .08, .012, paint, [s, s + 2.5, s + 5])
-rail, g = material('rail'); g.out(hazed(g, g.bsdf(Base_Color=(.35, .36, .38, 1), Metallic=.6, Roughness=.4).outputs[0]))
+rail, g = material('rail'); g.out(hazed(g, g.bsdf(Base_Color=(.70, .71, .73, 1) if DAY else (.35, .36, .38, 1), Metallic=.2 if DAY else .6, Roughness=.4).outputs[0]))
 for l in (-.35, .35): ribbon('median', l, l * .55, 0, rail, h=.95)
 ribbon('mediantop', -.2, .2, .95, rail)
 for l in (-HALF - .5, HALF + .5): ribbon('guard', l, l, .45, rail, h=.38)
@@ -159,7 +169,7 @@ for k in range(0, 26):
         curve('pole', [a, b, c], .09, pole, res=1)
         e0, e1 = off(s, l - side * 2.5, 11.28), off(s, l - side * 3.7, 11.42)
         curve('lamp', [e0, e1], .13, lampm, res=1)
-        if k < 13:
+        if k < 13 and not DAY:
             q = bpy.data.lights.new('sp', 'SPOT'); q.energy = 2600; q.color = (1, .70, .40); q.spot_size = 2.3; q.spot_blend = .9; q.shadow_soft_size = .3
             ob = bpy.data.objects.new('sp', q); ob.location = off(s, l - side * 3.1, 11.2); ob.visible_glossy = False; sc.collection.objects.link(ob)
 
@@ -214,6 +224,21 @@ for _ in range(900):                                    # between them, lower on
     if len(placed) > 700: break
 
 HOR = 268.
-camera((float(A.get('cx', 0.)), 0, float(A.get('cz', 11.5))), lens=LENS, rot=(math.pi / 2, 0, 0), shift=((640 - VP) / 1280, (HOR - 360) / 1280))
+if ER > 860 or EL > 500:                                # more town at both ends, for wider screens; the rest stays as it is
+    for t in [(1275, 1500, 225, 25, 'round', glassC, None), (1335, 1750, 300, 27, 'taper', glassB, crownC, 30), (1395, 1500, 215, 24, 'slim', glassA, crownW), (1450, 1950, 380, 29, 'steps', glassA, crownC, 30), (1510, 1600, 240, 25, 'round', glassB, None),
+              (1575, 1750, 330, 28, 'oct', glassC, crownW, 30), (1640, 1500, 220, 25, 'taper', glassA, None), (1700, 1850, 290, 26, 'slim', glassB, crownC), (1765, 1550, 215, 25, 'steps', glassC, crownW), (1830, 1700, 270, 26, 'round', glassA, crownG), (1895, 1550, 205, 24, 'taper', glassB, None), (1960, 1750, 280, 27, 'steps', glassA, crownC), (2040, 1550, 215, 25, 'slim', glassC, crownW),
+              (70, 1600, 220, 25, 'slim', glassA, crownC), (10, 1500, 205, 25, 'round', glassB, None), (-50, 1750, 270, 26, 'steps', glassA, crownW), (-110, 1550, 210, 25, 'taper', glassC, None), (-170, 1700, 250, 26, 'oct', glassB, crownC), (-240, 1550, 205, 24, 'slim', glassA, crownW)]: tall(*t)
+    n = len(placed)
+    for _ in range(900):
+        px, dist = R.choice([R.uniform(1340, 2080), R.uniform(1340, 2080), R.uniform(-260, -60)]), R.uniform(1250, 2600); r = R.uniform(14, 26); x = dist * (px - VP) / FOC
+        if all(math.hypot(x - a, dist - b) > (r + c) * .9 for a, b, c in placed): placed.append((x, dist, r)); block(x, dist, R.uniform(34, 122), r, r * R.uniform(.7, 1), R.uniform(-.2, .2), R.choice([None, None, crownW, crownC]))
+        if len(placed) > n + 190: break
+    n = len(placed)
+    for _ in range(2500):
+        y = R.uniform(SHORE + 14, 1330); x = R.choice([1, 1, -1]) * R.uniform(1.10, 1.80) * y; r = R.uniform(10, 21); h = R.uniform(9, 34) + (y - SHORE) / 570 * R.uniform(0, 52)
+        if free(x, y, r): placed.append((x, y, r)); block(x, y, h, r * R.uniform(.7, 1), r * R.uniform(.7, 1), crown=R.choice([None] * 7 + [crownW, crownC]))
+        if len(placed) > n + 170: break
+FW, FH = EL + ER, ET + EB; big = max(FW, FH)
+camera((float(A.get('cx', 0.)), 0, float(A.get('cz', 11.5))), lens=LENS * 1280 / big, rot=(math.pi / 2, 0, 0), shift=((FW / 2 - EL) / big, (ET - (290 - HOR) - FH / 2) / big))
 print('objects', len(bpy.data.objects), 'polys', sum(len(m.polygons) for m in bpy.data.meshes), flush=True)
 render(sc)
