@@ -2,9 +2,9 @@ package net.prototux.aare.car
 
 /**
  * What the session does about a car screen that may be black, decided apart from the session so
- * it can be tested: asking again for the video focus the car didn't answer, and redrawing a
- * projected screen whose encoder went quiet. The session keeps the timers and does what is
- * returned.
+ * it can be tested: asking again for the video focus the car didn't answer, redrawing a
+ * projected screen whose encoder went quiet, and (Darb) starting an encoder again that stays
+ * quiet. The session keeps the timers and does what is returned.
  *
  * The ticks are for one thread (main); [frameAt] is for any thread. Times are from one monotonic
  * clock (ms).
@@ -17,6 +17,12 @@ class VideoWatch(
     private val stallMs: Long = 1_000L,
     /** How often to look for a stall, while there is a projection. */
     val stallCheckMs: Long = 500L,
+    /**
+     * Darb: a screen that was redrawn and still gave no frame for this long has an encoder that's
+     * stuck. On a phone so busy that a call between processes takes over a second, Android loses
+     * what it passed along with it, and an encoder whose pictures never come back takes no more.
+     */
+    private val stuckMs: Long = 8_000L,
 ) {
     sealed interface FocusAction {
         /** Nothing to do, and nothing more to wait for. */
@@ -43,6 +49,11 @@ class VideoWatch(
             val line: String?
                 get() = if (first) "video: no frame from the encoder for $quietMs ms; redrawing the car screen" else null
         }
+
+        /** Darb: redrawing didn't help: start the encoder again. */
+        data class Restart(val quietMs: Long) : StallAction {
+            val line: String get() = "video: still no frame from the encoder after $quietMs ms; starting it again"
+        }
     }
 
     private var focusAsks = 0
@@ -68,6 +79,9 @@ class VideoWatch(
     /** When the encoder last produced a frame, or when its silence started to count. */
     @Volatile private var lastFrameMs = 0L
     private var stalled = false
+    /** Darb: the silence that ends in a new encoder: twice as long after each, so that a phone that's only slow isn't kept busy with them. */
+    private var patienceMs = stuckMs
+    private var restartedMs: Long? = null
 
     /**
      * A frame came out of the encoder. Also where the count starts: the projection shown, or the
@@ -78,13 +92,24 @@ class VideoWatch(
     /** Every [stallCheckMs]. [focused]: the car shows the projection. */
     fun onStallTick(nowMs: Long, focused: Boolean): StallAction {
         val quiet = nowMs - lastFrameMs
+        if (focused && quiet > patienceMs) {
+            patienceMs = (patienceMs * 2).coerceAtMost(stuckMs * 8)
+            restartedMs = nowMs
+            stalled = false
+            lastFrameMs = nowMs // the new one's silence counts from here
+            return StallAction.Restart(quiet)
+        }
         if (focused && quiet > stallMs) {
             val first = !stalled
             stalled = true
             return StallAction.Redraw(quiet, first)
         }
         // A screen the car doesn't show keeps its stall: frames end it, not the focus going away.
-        if (quiet <= stallMs) stalled = false
+        if (quiet <= stallMs) {
+            stalled = false
+            // It has worked for a while since it was started again: what comes next is another trouble.
+            restartedMs?.let { if (nowMs - it > stuckMs * 8) { restartedMs = null; patienceMs = stuckMs } }
+        }
         return StallAction.None
     }
 }

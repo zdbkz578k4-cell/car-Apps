@@ -142,6 +142,38 @@ class VideoWatchTest {
         assertEquals(StallAction.Redraw(quietMs = 1_500, first = true), w.onStallTick(31_500, focused = true))
     }
 
+    /** Ticks every half second from [from] to [to], with no frame in between; when it said to start the encoder again. */
+    private fun VideoWatch.silence(from: Long, to: Long, focused: Boolean = true): List<Long> =
+        (from + 500..to step 500).filter { onStallTick(it, focused) is StallAction.Restart }
+
+    @Test fun anEncoderThatStaysQuietIsStartedAgain() {
+        val w = VideoWatch()
+        w.frameAt(0)
+        // Redrawn from the first second on; after eight it's stuck. A new one that's quiet as well gets twice the time, up to about a minute.
+        assertEquals(listOf(8_500L, 25_000L, 57_500L, 122_000L, 186_500L), w.silence(0, 200_000))
+        assertEquals("video: still no frame from the encoder after 8500 ms; starting it again", StallAction.Restart(8_500).line)
+    }
+
+    @Test fun aSlowEncoderIsLeftAlone() {
+        val w = VideoWatch()
+        // A busy phone: a frame every seven seconds only.
+        for (n in 0L..20L) {
+            w.frameAt(n * 7_000)
+            assertEquals(emptyList<Long>(), w.silence(n * 7_000, n * 7_000 + 7_000))
+        }
+        // The car shows its own screen: the encoder is paused, however long that takes.
+        assertEquals(emptyList<Long>(), w.silence(147_000, 900_000, focused = false))
+    }
+
+    @Test fun anEncoderThatWorkedSinceIsNotMadeToWaitLonger() {
+        val w = VideoWatch()
+        w.frameAt(0)
+        assertEquals(listOf(8_500L), w.silence(0, 9_000))
+        // The new one works for over a minute, then gets stuck as well: eight seconds again.
+        for (t in 9_000L..80_000L step 500) { w.frameAt(t); assertEquals(StallAction.None, w.onStallTick(t, focused = true)) }
+        assertEquals(listOf(88_500L), w.silence(80_000, 90_000))
+    }
+
     @Test fun losingFocusDuringAStallDoesNotLogItAgain() {
         val w = VideoWatch()
         w.frameAt(0)

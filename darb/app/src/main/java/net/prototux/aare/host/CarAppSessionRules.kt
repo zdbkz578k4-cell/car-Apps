@@ -109,6 +109,28 @@ internal fun resizeRestart(status: Status, firstSize: SurfaceSize?, nowSize: Sur
  */
 internal fun asksAgain(visible: Boolean, askedAgain: Boolean): Boolean = visible && !askedAgain
 
+/**
+ * Darb: until when an app asked for at [askedAt] is waited for. One that's up has to answer soon: an
+ * app that only accepts Google's host can be up and never answer, rather than refuse. But Android can
+ * take long to start one on a phone that's busy as the car connects, and one that has taken Darb for
+ * its host can take long to load its map before its first screen.
+ */
+internal class AnswerLimit(val askedAt: Long) {
+    var due = askedAt + START_MS
+        private set
+
+    /** Its service is up, or it answered the first question: the next answer comes soon, if it does. */
+    fun up(now: Long) { due = now + ANSWER_MS }
+
+    /** It took Darb for its host, and makes its first screen. */
+    fun accepted(now: Long) { due = now + START_MS }
+
+    companion object {
+        const val START_MS = 30_000L
+        const val ANSWER_MS = 10_000L
+    }
+}
+
 /** How long an app must have been up for a crash to start the reconnect count afresh. */
 internal const val STABLE_MS = 60_000L
 

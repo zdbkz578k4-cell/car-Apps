@@ -864,6 +864,7 @@ class CarSession(
     private fun startProjection(config: VideoConfiguration, rightHandDrive: Boolean) {
         teardownVideo()
         videoConfig = config
+        driverOnRight = rightHandDrive
         val (w, h) = resolution(config.codecResolution)
         val fps = if (config.frameRate == VideoFrameRateType.VIDEO_FPS_60) 60 else 30
         val dpi = densityOf(config, w, h)
@@ -909,13 +910,7 @@ class CarSession(
                     if (closed || encoder !== enc || configRestarts >= MAX_RESTARTS) return@post
                     configRestarts++
                     net.prototux.aare.SessionAapLog.w("video: the encoder's codec config got lost, starting it again ($configRestarts)")
-                    try {
-                        startProjection(videoConfig ?: config, rightHandDrive)
-                    } catch (failure: Exception) {
-                        Log.e(TAG, "can't restart the projection", failure)
-                        listener.onStatus(this@CarSession, context.getString(R.string.notif_status_cant_start_video, failure.message))
-                        aap.stop()
-                    }
+                    restartProjection(videoConfig ?: config, rightHandDrive)
                 }
             }
             override fun onError(e: Exception) {
@@ -923,14 +918,8 @@ class CarSession(
                 main.post {
                     // The session ended, or this encoder was already replaced: nothing to restart.
                     if (closed || encoder !== enc) return@post
-                    try {
+                    restartProjection(videoConfig ?: config, rightHandDrive) {
                         if (!encoderRestarts.allow()) throw IllegalStateException("the encoder keeps failing", e)
-                        startProjection(videoConfig ?: config, rightHandDrive)
-                    } catch (failure: Exception) {
-                        // Same as a failed first start: end the session (onClosed tears it all down).
-                        Log.e(TAG, "can't restart the projection", failure)
-                        listener.onStatus(this@CarSession, context.getString(R.string.notif_status_cant_start_video, failure.message))
-                        aap.stop()
                     }
                 }
             }
@@ -962,6 +951,22 @@ class CarSession(
         if (ch.focused) startVideoReports()
     }
 
+    /** Starts the projection again, with a new encoder, unless [check] throws. Main thread. */
+    private fun restartProjection(config: VideoConfiguration, rightHandDrive: Boolean, check: () -> Unit = {}) {
+        try {
+            check()
+            startProjection(config, rightHandDrive)
+        } catch (failure: Exception) {
+            // Same as a failed first start: end the session (onClosed tears it all down).
+            Log.e(TAG, "can't restart the projection", failure)
+            listener.onStatus(this, context.getString(R.string.notif_status_cant_start_video, failure.message))
+            aap.stop()
+        }
+    }
+
+    /** The driver's side of the projection that runs, for starting it again (main thread). */
+    private var driverOnRight = false
+
     /** Encoders started again because their codec config got lost (main thread). */
     private var configRestarts = 0
 
@@ -976,7 +981,8 @@ class CarSession(
      * (KEY_REPEAT_PREVIOUS_FRAME_AFTER), but some encoders stop producing anything once the
      * picture doesn't change, and a head unit that gets no frames shows black. While the car shows
      * AARE's screen and nothing came out for a second ([VideoWatch]), the screen is redrawn, which
-     * gives the encoder a new buffer. Main thread; runs while there is a projection.
+     * gives the encoder a new buffer. Darb: if nothing comes even then, the encoder is stuck, and a
+     * new one takes its place. Main thread; runs while there is a projection.
      */
     private val stallCheck = object : Runnable {
         override fun run() {
@@ -985,6 +991,11 @@ class CarSession(
             if (action is VideoWatch.StallAction.Redraw) {
                 action.line?.let { DiagLog.add(it) }
                 display?.invalidate()
+            }
+            val config = videoConfig
+            if (action is VideoWatch.StallAction.Restart && config != null) {
+                DiagLog.add(action.line)
+                return restartProjection(config, driverOnRight) // which looks again by itself
             }
             main.postDelayed(this, videoWatch.stallCheckMs)
         }

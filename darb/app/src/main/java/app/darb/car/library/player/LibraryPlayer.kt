@@ -41,6 +41,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import net.prototux.aare.DiagLog
 import net.prototux.aare.R
 import net.prototux.aare.player.CarPlayerAudio
 import java.io.IOException
@@ -84,7 +85,7 @@ internal class LibraryPlayer(
         .setSeekBackIncrementMs(BACK_MS)
         .setSeekForwardIncrementMs(FORWARD_MS)
         // None of these is a fault here: a car that takes no sound yet, a road without a network, a
-        // long call, a recording longer than its file says.
+        // long call, a recording longer than its file says. What is one, [StuckSound] tells.
         .setStuckPlayingDetectionTimeoutMs(Int.MAX_VALUE)
         .setStuckBufferingDetectionTimeoutMs(Int.MAX_VALUE)
         .setStuckSuppressedDetectionTimeoutMs(Int.MAX_VALUE)
@@ -196,6 +197,8 @@ internal class LibraryPlayer(
         private var hearingSince = 0L
         private val heardMs: Long get() = heardBeforeMs + if (hearingSince != 0L) SystemClock.elapsedRealtime() - hearingSince else 0
         private var ticking: Job? = null
+        private val stuck = StuckSound()
+        private var minding: Job? = null
         /** Something was heard that the lists don't show yet. */
         private var toShow = false
 
@@ -303,6 +306,12 @@ internal class LibraryPlayer(
             // Waiting for more of it to come isn't a stop: on a road where that happens again and
             // again, the lists aren't made anew each time.
             val waits = exo.playbackState == Player.STATE_BUFFERING && exo.playWhenReady
+            if (waits && exo.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE) {
+                if (minding?.isActive != true) minding = scope.launch { mind() }
+            } else {
+                minding?.cancel()
+                stuck.plays()
+            }
             if (toShow && !exo.isPlaying && !waits) {
                 toShow = false
                 exo.currentMediaItem?.let { this@LibraryPlayer.events.placeChanged(it.mediaId) }
@@ -314,8 +323,19 @@ internal class LibraryPlayer(
             while (true) {
                 delay(TICK_MS)
                 if (heardMs > HEARD_MS) skipped = 0
-                if (heardMs > SETTLED_MS) restarts = 0
+                if (heardMs > SETTLED_MS) { restarts = 0; stuck.settled() }
                 keepPlace()
+            }
+        }
+
+        /** While it waits: a player that's stuck begins again from the same place. */
+        private suspend fun mind() {
+            while (true) {
+                delay(MIND_MS)
+                if (!stuck.at(SystemClock.elapsedRealtime(), exo.currentPosition, exo.totalBufferedDuration)) continue
+                DiagLog.add("library: no sound with ${exo.totalBufferedDuration / 1000} s loaded; beginning again from there")
+                exo.stop()
+                exo.prepare()
             }
         }
 
@@ -382,6 +402,7 @@ internal class LibraryPlayer(
 
         private const val MOVED_BACK_MS = 250L
         private const val TICK_MS = 12_000L
+        private const val MIND_MS = 2_000L
         private const val HEARD_MS = 3_000L
         private const val START_OVER_MS = 1_000L
         private const val REFUSED_MS = 1_500L

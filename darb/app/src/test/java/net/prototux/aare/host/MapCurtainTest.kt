@@ -3,6 +3,7 @@ package net.prototux.aare.host
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.view.PixelCopy
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,6 +36,20 @@ class MapCurtainTest {
         assertFalse(black.over(PixelCopy.ERROR_SOURCE_NO_DATA, 0))
         assertFalse(black.over(PixelCopy.SUCCESS, 20_000)); assertFalse(black.over(PixelCopy.SUCCESS, 20_000 + MapPatience.BLACK_MS - 1))
         assertTrue(black.over(PixelCopy.SUCCESS, 20_000 + MapPatience.BLACK_MS))
+    }
+
+    @Test fun `an app that's still starting is waited for, one that's up has to answer soon`() {
+        val limit = AnswerLimit(askedAt = 1_000)
+        // A phone that's busy as the car connects took 14 seconds to start one, and another 12 to load its map.
+        assertTrue(1_000 + 14_000 < limit.due)
+        limit.up(15_000)
+        assertEquals(25_000, limit.due)
+        limit.up(16_000)
+        assertEquals(26_000, limit.due)
+        limit.accepted(17_000)
+        assertTrue(17_000 + 12_000 < limit.due)
+        // Never up at all: not for ever.
+        assertEquals(31_000, AnswerLimit(askedAt = 1_000).due)
     }
 
     @Test fun `an app that gave no answer is asked once more, while it's on screen`() {

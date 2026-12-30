@@ -157,6 +157,8 @@ class CarAppConnection(
     @Volatile private var mic: MicPipe? = null
     /** Counts [connect] attempts, so a timeout only ends the attempt it was started for. */
     private var connectSeq = 0
+    /** Darb: until when the attempt under way is waited for. */
+    private var limit = AnswerLimit(0)
     /** Set by [release]: this connection never binds again. */
     private var released = false
     /** Open from [connect] to [cleanup]: answers and deaths of an ended session are dropped. */
@@ -182,13 +184,8 @@ class CarAppConnection(
         replies.open()
         // An app that only accepts Google's host can bind and then never answer, rather than refuse:
         // without a limit it showed "Starting" forever, and the driver couldn't tell why.
-        val seq = ++connectSeq
-        main.postDelayed({
-            if (connectSeq == seq && status == Status.CONNECTING) {
-                fail(context.getString(R.string.carapp_error_no_answer, info.label), "no answer in ${CONNECT_TIMEOUT_MS / 1000} s")
-                if (asksAgain(visible, askedAgain)) { askedAgain = true; connect(intent) }
-            }
-        }, CONNECT_TIMEOUT_MS)
+        limit = AnswerLimit(clock())
+        watch(++connectSeq, intent)
         val bindIntent = Intent(CarAppInfo.SERVICE_ACTION).setComponent(info.service)
         // A second session of the same app, for the cluster display: the library tells them apart by SessionInfo.
         if (cluster) SessionInfoIntentEncoder.encode(SessionInfo(SessionInfo.DISPLAY_TYPE_CLUSTER, "aare-cluster"), bindIntent)
@@ -203,6 +200,19 @@ class CarAppConnection(
         bound = ok
         if (!ok) fail(context.getString(R.string.carapp_error_start, info.label), "its service couldn't be bound")
     }
+
+    /** Ends attempt [seq] once its [limit] has passed; Darb: which moves on as the app starts and answers. */
+    private fun watch(seq: Int, intent: Intent?) {
+        main.postDelayed({
+            if (connectSeq == seq && status == Status.CONNECTING) {
+                if (clock() < limit.due) return@postDelayed watch(seq, intent)
+                fail(context.getString(R.string.carapp_error_no_answer, info.label), "no answer in ${(clock() - limit.askedAt) / 1000} s")
+                if (asksAgain(visible, askedAgain)) { askedAgain = true; connect(intent) }
+            }
+        }, (limit.due - clock()).coerceAtLeast(1))
+    }
+
+    private fun clock(): Long = android.os.SystemClock.elapsedRealtime()
 
     /** On screen (map on the dashboard counts) or not: drives the app's Screen lifecycle. */
     fun setVisible(v: Boolean) {
@@ -379,6 +389,7 @@ class CarAppConnection(
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
             linkDeath(binder)
+            limit.up(clock())
             val app = ICarApp.Stub.asInterface(binder)
             carApp = app
             handshake(app)
@@ -405,6 +416,7 @@ class CarAppConnection(
 
     private fun handshake(app: ICarApp) {
         call("getAppInfo", onSuccess = { result ->
+            limit.up(clock())
             val appInfo = result as? AppInfo
             val hostMax = CarAppApiLevels.getLatest()
             val appLatest = appInfo?.latestCarAppApiLevel ?: CarAppApiLevels.LEVEL_1
@@ -422,6 +434,7 @@ class CarAppConnection(
     }
 
     private fun create(app: ICarApp) {
+        limit.accepted(clock())
         val intent = pendingIntent ?: Intent(CarAppInfo.SERVICE_ACTION).setComponent(info.service)
         pendingIntent = null
         call("onAppCreate", onSuccess = {
@@ -908,8 +921,6 @@ class CarAppConnection(
 
     companion object {
         private const val TAG = "AareCarApp"
-        /** How long an app may take from bind to its first answers before it counts as not starting. */
-        private const val CONNECT_TIMEOUT_MS = 10_000L
         /** How long a map surface waits for its app to let go of it before it goes anyway. */
         private const val SURFACE_RELEASE_WAIT_MS = 500L
         /** How long a new map size has to hold before an app that sizes its map once is restarted. */
