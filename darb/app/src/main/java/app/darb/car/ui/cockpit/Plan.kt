@@ -65,8 +65,8 @@ internal class Plan private constructor(
     val height: Float,
     val kind: Kind,
     val rail: Spot,
-    /** The rail beside an app: longer by the way home. */
-    val railBeside: Spot,
+    /** The time over the rail beside an app; null: the rail has it. */
+    val time: Spot?,
     /** The app beside it. */
     val app: Rect,
     val clock: Spot,
@@ -124,7 +124,7 @@ internal class Plan private constructor(
     private fun mirrored(): Plan {
         fun Rect.flip() = Rect(this@Plan.width - right, top, this@Plan.width - left, bottom)
         fun Spot.flip() = copy(at = at.flip())
-        return Plan(unit, width, height, kind, rail.flip(), railBeside.flip(), app.flip(), clock.flip(), greeting.flip(), gauge.copy(x = width - gauge.x),
+        return Plan(unit, width, height, kind, rail.flip(), time?.flip(), app.flip(), clock.flip(), greeting.flip(), gauge.copy(x = width - gauge.x),
             arrows.map { Offset(width - it.x, it.y) }, goOnLabels.map { it.flip() }, goOn.map { it.flip() }, player.flip(), prayer.flip(), kept.flip(), map?.flip(), mirrored = true)
     }
 
@@ -180,7 +180,7 @@ internal class Plan private constructor(
             val gauge = gauge(x0, x1, if (whole) 77f else 84f, goOn - 28, goOn, 9f, whole)
             return Plan(
                 unit = unit.dp, width = W, height = H, kind = Kind.FULL,
-                rail = Spot(Rect(18f, 84f, 108f, bottom)), railBeside = Spot(Rect(18f, 16f, 108f, bottom)), app = Rect(x0, 16f, W - 18, bottom),
+                rail = Spot(Rect(18f, 84f, 108f, bottom)), time = Spot(Rect(18f, 16f, 108f, 72f)), app = Rect(x0, 16f, W - 18, bottom),
                 clock = Spot(Rect(24f, 10f, cards - 18, 76f)), greeting = Spot(Rect(cards, 10f, W - 18, 76f)),
                 gauge = gauge, arrows = listOf(Offset(x0 + 32, gauge.y), Offset(x1 - 32, gauge.y)),
                 goOnLabels = corners(gauge, x0, x1, goOn - 28, goOn - 4, 10f).map { Spot(it) },
@@ -210,7 +210,7 @@ internal class Plan private constructor(
             fun spot(at: Rect, k: Float, letters: Float = 1.22f) = Spot(at, k, letters)
             return Plan(
                 unit = unit.dp, width = W, height = H, kind = Kind.SMALL,
-                rail = spot(Rect(10f, 52f, 78f, bottom), .755f, 1.12f), railBeside = spot(Rect(10f, 10f, 78f, bottom), .755f, 1.12f), app = Rect(x0, 10f, W - 10, bottom),
+                rail = spot(Rect(10f, 52f, 78f, bottom), .755f, 1.12f), time = spot(Rect(10f, 10f, 78f, 44f), .755f, 1.06f), app = Rect(x0, 10f, W - 10, bottom),
                 clock = spot(Rect(14f, 5f, cards - 10, 47f), .66f), greeting = spot(Rect(cards, 5f, W - 10, 47f), .66f),
                 gauge = gauge, arrows = listOf(Offset(x0 + 26, gauge.y), Offset(x1 - 26, gauge.y)),
                 goOnLabels = corners(gauge, x0, x1, goOn - 21, goOn - 3, 6f).map { spot(it, .7f, 1.14f) },
@@ -241,7 +241,7 @@ internal class Plan private constructor(
             val split = x0 + (x1 - x0 - 14) * .585f
             return Plan(
                 unit = unit.dp, width = W, height = H, kind = Kind.UPRIGHT,
-                rail = Spot(rail), railBeside = Spot(rail), app = Rect(x0, 18f, x1, end),
+                rail = Spot(rail), time = null, app = Rect(x0, 18f, x1, end),
                 clock = Spot(Rect(24f, 10f, x1 - 214, 76f)), greeting = Spot(Rect(x1 - 214, 10f, x1, 76f)),
                 gauge = gauge, arrows = listOf(Offset(x0 + 32, gauge.y), Offset(x1 - 32, gauge.y)),
                 goOnLabels = corners(gauge, x0, x1, goOn - 28, goOn - 4, 10f).map { Spot(it) },

@@ -67,7 +67,7 @@ class MapFillsTheScreenTest {
     }
 
     @Test fun `a touch on what lies on the map isn't one on the map`() = map(1280, 720, Look.CITY).use { screen ->
-        val home = "6:12"
+        val home = screen.activity.getString(R.string.darb_sign_home)
         screen.press(screen.button(home)); assertEquals(listOf("goHome"), asked.toList()); asked.clear()
         screen.press(screen.button(screen.activity.getString(R.string.media_action_pause))); assertEquals(listOf("mediaPlayPause"), asked.toList()); asked.clear()
         screen.press(screen.button(screen.activity.getString(R.string.media_action_next))); assertEquals(listOf("mediaNext"), asked.toList()); asked.clear()

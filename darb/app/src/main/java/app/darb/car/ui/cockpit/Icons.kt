@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 internal object Icons {
     val Quran = line("Quran", "M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5M12 6.5C14 5 17 4.5 21 5v13c-4-.5-7 0-9 1.5M12 6.5V19.5")
     val Podcast = line("Podcast", "M12 3a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-7 0v-5A3.5 3.5 0 0 1 12 3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7")
+    val Library = line("Library", "M4 15.5V12a8 8 0 0 1 16 0v3.5M5.500 13.500H7a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-3a1.500 1.500 0 0 1 1.500-1.500zM18.500 13.500H17a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h1a2 2 0 0 0 2-2v-3a1.500 1.500 0 0 0-1.500-1.500z")
     val Adab = line("Adab", "M20 4C12 4 7 8.5 6 16l-2 4M6 16c7 .5 12-3.5 14-12M9 13h6")
     val Radio = line("Radio", "M4 9h16v11H4zM7 9l11-5M8.5 14.5a.01.01 0 1 0 .01 0M13 13h4M13 16.5h4")
     val Maps = line("Maps", "M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z")

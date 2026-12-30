@@ -59,9 +59,13 @@ internal fun LibraryPage() {
     var kept by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(Unit) { kept = withContext(Dispatchers.IO) { AudioCache.size(context) } }
     var rules by remember { mutableStateOf(prefs.prayerRules) }
+    var rest by remember { mutableStateOf(prefs.restReminder) }
     LibraryPage(adab, { adab = it; prefs.adabApp = it }, kept, {
         scope.launch { kept = withContext(Dispatchers.IO) { AudioCache.clear(context); AudioCache.size(context) } }
-    }) { PrayerSection(rules, PrayerRules.of(countryHere(context))) { rules = it; prefs.prayerRules = it } }
+    }) {
+        PrayerSection(rules, PrayerRules.of(countryHere(context))) { rules = it; prefs.prayerRules = it }
+        RestSection(rest) { rest = it; prefs.restReminder = it }
+    }
 }
 
 /** [adab]: whether its sign opens the Adab app, or null without one on this phone. [kept]: bytes, null while that's being read. */
@@ -103,6 +107,12 @@ internal fun PrayerSection(chosen: PrayerRules?, here: PrayerRules, choose: (Pra
     Select(null, listOf("" to stringResource(R.string.darb_page_prayer_here, name(here))) + (own + PrayerRules.WORLD).map { it.name to name(it) }, chosen?.name.orEmpty()) { picked ->
         choose(PrayerRules.entries.firstOrNull { it.name == picked })
     }
+}
+
+/** Whether the car's screen says so when it's time for a rest. */
+@Composable
+internal fun RestSection(on: Boolean, set: (Boolean) -> Unit) = Section(stringResource(R.string.darb_page_road)) {
+    Toggle(stringResource(R.string.darb_page_rest), stringResource(R.string.darb_page_rest_text), on, set)
 }
 
 @Composable

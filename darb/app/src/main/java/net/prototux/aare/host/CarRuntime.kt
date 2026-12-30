@@ -47,6 +47,7 @@ import androidx.core.graphics.drawable.toBitmap
 import app.darb.car.DarbPrefs
 import app.darb.car.fahrenheitHere
 import app.darb.car.LastHeard
+import app.darb.car.drive.TripNow
 import app.darb.car.prayer.Daylight
 import app.darb.car.library.DarbLibrary
 import app.darb.car.library.LibraryNow
@@ -641,6 +642,13 @@ class CarRuntime(
         scope.launch { watchDashboardInfo() }
         // Darb: what its library has for the home screen.
         scope.launch { DarbLibrary.of(context).home.collect { ui.shelf = it } }
+        // Darb: how far and how long this drive is, and a word when it's time for a rest. Not for the preview on the phone.
+        if (primary) scope.launch {
+            TripNow.count(context) { hours ->
+                if (DarbPrefs.of(context).restReminder) notice(context.getString(R.string.darb_rest_title),
+                    context.getString(R.string.darb_rest_text, context.resources.getQuantityString(R.plurals.darb_hours, hours, "$hours")), durationMs = 12_000)
+            }
+        }
         // Darb: in a car that sends no day or night signal, dusk and dawn come by the sun.
         scope.launch { while (true) { delay(60_000); if (carNight == null) applyScreenSettings() } }
         // The user's cards: read once, then followed as they're imported or deleted on the phone.
@@ -1145,15 +1153,16 @@ class CarRuntime(
             }
         }
 
-        override fun openSection(section: Section) {
+        override fun openSection(section: Section, browse: Boolean) {
             // The user's own Adab app instead of the built-in section, if they asked for it.
-            val adab = if (section == Section.ADAB && DarbPrefs.of(context).adabApp)
+            val adab = if (!browse && section == Section.ADAB && DarbPrefs.of(context).adabApp)
                 ui.apps.firstOrNull { it.packageName == DarbPrefs.ADAB_PACKAGE && it.kind == CarAppKind.MEDIA } else null
             if (adab != null) { openApp(adab); return }
             val library = ui.app(LibraryNow.APP_ID) ?: return
-            // The sign of what plays now opens the player, the others their section's list.
+            // On the road signs the one of what plays opens the player, the others their section's list.
             val now = media.playback.value
-            val on = now != null && now.packageName == library.packageName && now.playWanted && LibraryNow.section.value == section
+            val on = !browse && now != null && now.packageName == library.packageName && now.playWanted && LibraryNow.section.value == section
+            LibraryNow.show(section)
             openApp(library)
             media.openTab(library.packageName, section.ordinal, player = on)
         }

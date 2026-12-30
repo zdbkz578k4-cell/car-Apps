@@ -20,6 +20,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,7 +71,8 @@ internal fun Cockpit(
             val plan = remember(w, h, look.gauge.whole, state.controlScale, state.railOnRight) { Plan.of(w, h, look.gauge.whole, state.controlScale, state.railOnRight) }
             val behind = rememberBehind(plan, look)
             val opening = rememberOpening(state)
-            val page = remember { mutableStateOf(GaugePage.SPEED) }
+            val first = LocalFirstPage.current
+            val page = remember { mutableStateOf(first) }
             val home = state.screen == CarScreen.Dashboard
             CompositionLocalProvider(LocalLook provides look, LocalFinish provides look.finish, LocalWritten provides written, LocalBehind provides behind, LocalOpening provides opening, LocalUnit provides plan.unit) {
                 PlateBehind(plan, look, behind, sharp = home)
@@ -129,6 +131,9 @@ internal val CarAppEntry.drawsItsMap: Boolean get() = isNavigation && kind != Ca
 /** Places are reckoned from the left in every language; words go their own way (see [LocalWritten]). */
 @Composable
 private fun FromTheLeft(content: @Composable () -> Unit) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
+
+/** What the gauge shows first; a drawn picture of the screen may want another page. */
+internal val LocalFirstPage = staticCompositionLocalOf { GaugePage.SPEED }
 
 /** The car screens whose cockpit has lit up already: once at the start of a drive, not each time the way leads home. */
 private val opened = WeakHashMap<CarUiState, Boolean>()

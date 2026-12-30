@@ -14,7 +14,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.darb.car.drive.LocalSpeedSource
+import app.darb.car.drive.LocalTripSource
 import app.darb.car.drive.ShownSpeed
+import app.darb.car.drive.Trip
 import app.darb.car.library.HomeItem
 import app.darb.car.library.HomeShelf
 import app.darb.car.library.LibraryNow
@@ -23,6 +25,8 @@ import app.darb.car.library.signs.Photos
 import app.darb.car.library.signs.SignProvider
 import app.darb.car.prayer.Place
 import app.darb.car.ui.LocalWallClock
+import app.darb.car.ui.cockpit.GaugePage
+import app.darb.car.ui.cockpit.LocalFirstPage
 import app.darb.car.ui.cockpit.LocalPicturesNow
 import app.darb.car.ui.cockpit.NavHostStandIn
 import app.darb.car.ui.cockpit.routeTemplate
@@ -100,7 +104,19 @@ class CockpitMockups {
     @Test fun launcherCityDay() = shot(1280, 720, "darb_city", night = false) { screen = CarScreen.Launcher }
     @Test fun launcherTitanium() = shot(800, 480, "darb_titanium", night = true) { screen = CarScreen.Launcher }
 
-    private fun shot(width: Int, height: Int, look: String, night: Boolean, speed: Int? = 96, arabic: Boolean = true, change: CarUiState.() -> Unit = {}) {
+    @Test fun library() = shot(1280, 720, "darb_city", night = false) { screen = CarScreen.App(LibraryNow.APP_ID) }
+    @Test fun phoneSmall() = shot(800, 480, "darb_city", night = true) { screen = CarScreen.App("phone") }
+
+    @Test fun tripCityNight() = shot(1280, 720, "darb_city", night = true, trip = Trip(47_300.0, 38 * 60_000L, 38 * 60_000L, 1))
+    @Test fun tripCityDay() = shot(1280, 720, "darb_city", night = false, trip = Trip(126_400.0, 102 * 60_000L, 102 * 60_000L, 1))
+    @Test fun tripTitaniumNight() = shot(1280, 720, "darb_titanium", night = true, trip = Trip(126_400.0, 102 * 60_000L, 102 * 60_000L, 1))
+    @Test fun tripTitaniumDay() = shot(1280, 720, "darb_titanium", night = false, trip = Trip(1_038_000.0, 605 * 60_000L, 131 * 60_000L, 1))
+    @Test fun tripSmall() = shot(800, 480, "darb_city", night = true, trip = Trip(231_000.0, 141 * 60_000L, 141 * 60_000L, 1))
+    @Test fun tripSmallTitanium() = shot(800, 480, "darb_titanium", night = true, trip = Trip(231_000.0, 141 * 60_000L, 119 * 60_000L, 1))
+    @Test fun tripUprightEnglish() = shot(720, 1280, "darb_titanium", night = true, arabic = false, trip = Trip(126_400.0, 102 * 60_000L, 102 * 60_000L, 1))
+
+    /** [trip]: that page of the gauge, with this on it. */
+    private fun shot(width: Int, height: Int, look: String, night: Boolean, speed: Int? = 96, arabic: Boolean = true, trip: Trip? = null, change: CarUiState.() -> Unit = {}) {
         paparazzi.unsafeUpdateConfig(deviceConfig = screen(width, height, arabic))
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Riyadh"))
         Locale.setDefault(if (arabic) Locale("ar", "SA") else Locale.UK)
@@ -110,7 +126,7 @@ class CockpitMockups {
         paparazzi.snapshot {
             CompositionLocalProvider(
                 LocalSpeedSource provides { speed?.let { ShownSpeed(it, miles = false) } }, LocalWallClock provides { if (night) EVENING else MORNING },
-                LocalPicturesNow provides true,
+                LocalPicturesNow provides true, LocalTripSource provides { trip }, LocalFirstPage provides if (trip != null) GaugePage.TRIP else GaugePage.SPEED,
             ) {
                 CarTheme(night = state.night, theme = state.theme) {
                     CarShell(state, DarbMockups.NoActions, appContent = { app, m -> if (app.isNavigation) Route(night, m) else MapStandIn(night, m) }, navMap = { _, m -> MapStandIn(night, m) })

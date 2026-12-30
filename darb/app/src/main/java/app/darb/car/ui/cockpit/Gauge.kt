@@ -70,8 +70,13 @@ private const val DIAL_PX = 900 / 520f
 /**
  * What the gauge says: [part] of its scale (1: all of it), written out in the middle as [big] over
  * [small], and the numbers around it if the dial has room for them, the high ones from [high] on.
+ * [more]: what else it says after [small], on a line of its own if the dial has one. [above]: a word over
+ * the number, in the look's own colour when it's [urgent].
  */
-internal class Reading(val part: Float, val big: String, val small: String, val marks: List<String>, val spoken: String, val high: Int = marks.size, val size: Float = 1f)
+internal class Reading(
+    val part: Float, val big: String, val small: String, val marks: List<String>, val spoken: String, val high: Int = marks.size, val size: Float = 1f,
+    val more: String? = null, val above: String? = null, val urgent: Boolean = false,
+)
 
 /** The gauge at [plan]'s place, dressed by the look. [opening]: how far the lamp test at the start of a drive is, 1 when it's done. */
 @Composable
@@ -107,7 +112,14 @@ private fun Face(g: Dp, reading: Reading, opening: () -> Float, small: Boolean, 
             val high = look.speedSize * reading.size * if (small) 1.2f else 1f
             Text(reading.big, Modifier.align(Alignment.Center).absoluteOffset(y = -g * if (small) 18 else 13),
                 style = numbers(high, look.speedWeight, spacing = -.04f).copy(shadow = shadow), color = look.ink, maxLines = 1, softWrap = false)
-            Text(reading.small, Modifier.align(Alignment.Center).absoluteOffset(y = g * if (small) 80 else 61), style = letters(if (small) 41 else 22.5).copy(shadow = shadow), color = look.dim, maxLines = 1, softWrap = false)
+            @Composable
+            fun word(text: String, y: Int, high: Number, weight: FontWeight = FontWeight.Medium, color: Color = look.dim) =
+                Text(text, Modifier.align(Alignment.Center).absoluteOffset(y = g * y), style = letters(high, weight).copy(shadow = shadow), color = color, maxLines = 1, softWrap = false)
+            // An arc is open under the number for one line; an instrument has room for two, but between its numbers.
+            val two = reading.more != null && look.gauge.whole
+            word(if (reading.more != null && !two) "${reading.small} · ${reading.more}" else reading.small, if (small) 80 else if (two) 53 else 61, if (small) 41 else if (reading.more != null && !two) 20 else 22.5)
+            if (two) word(reading.more!!, 81, 22.5)
+            if (reading.above != null && !small) word(reading.above, -66, if (look.gauge.whole) 22.5 else 20.5, if (reading.urgent) FontWeight.Bold else FontWeight.Medium, if (reading.urgent) look.accent else look.dim)
         }
     }
 }

@@ -8,6 +8,7 @@
     <string name="darb_sign_podcast">بودكاست</string>
     <string name="darb_sign_adab">أدب</string>
     <string name="darb_sign_radio">الراديو</string>
+    <string name="darb_sign_library">المكتبة</string>
     <string name="darb_sign_maps">الخرائط</string>
     <string name="darb_sign_call">اتصال</string>
     <string name="darb_sign_apps">التطبيقات</string>
@@ -143,7 +144,6 @@
     <string name="darb_theme_city">المدينة</string>
     <string name="darb_theme_titanium">تيتانيوم</string>
     <string name="darb_layout_cockpit">قمرة القيادة</string>
-    <string name="darb_sign_pause">إيقاف</string>
     <string name="darb_map_open">الخريطة على الشاشة كلها</string>
     <string name="darb_sign_phone">الهاتف</string>
     <string name="darb_go_on">تابع من حيث وقفت</string>
@@ -162,6 +162,23 @@
     <string name="darb_after_noon">مساءً</string>
     <string name="darb_gauge_previous">العدّاد السابق</string>
     <string name="darb_gauge_next">العدّاد التالي</string>
+    <!-- الرحلة: المسافة والمدة والمتوسط، «كم في 1:42 · متوسط 74» -->
+    <string name="darb_trip">هذه الرحلة</string>
+    <string name="darb_trip_in">%1$s في %2$s</string>
+    <string name="darb_trip_average">متوسط %1$s</string>
+    <string name="darb_minutes_short">%1$s د</string>
+    <string name="darb_trip_rest_in">استراحة بعد %1$s د</string>
+    <string name="darb_trip_rest">خذ استراحة</string>
+    <string name="darb_rest_title">حان وقت الاستراحة</string>
+    <string name="darb_rest_text">قدت %1$s بلا استراحة. قف ربع ساعة ثم أكمل.</string>
+    <plurals name="darb_hours">
+        <item quantity="zero">%1$s ساعة</item>
+        <item quantity="one">ساعة</item>
+        <item quantity="two">ساعتين</item>
+        <item quantity="few">%1$s ساعات</item>
+        <item quantity="many">%1$s ساعة</item>
+        <item quantity="other">%1$s ساعة</item>
+    </plurals>
     <string name="darb_sky_clear">صافٍ</string>
     <string name="darb_sky_mostly_clear">صافٍ غالبًا</string>
     <string name="darb_sky_partly_cloudy">غائم جزئيًا</string>
@@ -180,10 +197,13 @@
     <string name="darb_page_subtitle">القرآن والبودكاست والأدب والراديو</string>
     <string name="darb_page_adab">لوحة «أدب»</string>
     <string name="darb_page_adab_app">افتح تطبيق «أدب»</string>
-    <string name="darb_page_adab_app_text">تفتح اللوحة في السيارة التطبيق المثبّت على هذا الهاتف، بتنزيلاته ومواضع التوقف فيه، بدل قسم «درب»</string>
+    <string name="darb_page_adab_app_text">في شكل «لوحات الطريق» تفتح اللوحة التطبيق المثبّت على هذا الهاتف، بتنزيلاته ومواضع التوقف فيه، بدل قسم «درب»</string>
     <string name="darb_page_prayer_text">تُحسب على الهاتف بقواعد البلد الذي هو فيه، وقد يختلف مسجدك عنها بدقيقة أو دقيقتين.</string>
     <string name="darb_page_prayer_here">حسب مكاني: %1$s</string>
     <string name="darb_page_prayer_world">رابطة العالم الإسلامي</string>
+    <string name="darb_page_road">على الطريق</string>
+    <string name="darb_page_rest">التذكير بالاستراحة</string>
+    <string name="darb_page_rest_text">تنبيه على شاشة السيارة بعد ساعتين من القيادة بلا استراحة، ثم بعد كل ساعة</string>
     <string name="darb_page_kept">المحفوظ على الهاتف</string>
     <string name="darb_page_kept_text">يبقى ما سمعته أخيرًا مدةً على الهاتف، حتى 300 م.ب، ليُكمل الصوت حيث لا تصل الشبكة. ويُحذف الأقدم ليحل محله الأحدث.</string>
     <string name="darb_page_clear">امسح</string>

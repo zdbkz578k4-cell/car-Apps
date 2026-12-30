@@ -354,8 +354,8 @@ interface CarActions {
     fun mediaSkipTo(track: QueueTrack) {}
     /** Opens [app] (the music player) with the full-screen visualizer over it, where that's allowed; else just the player. */
     fun openVisualizer(app: CarAppEntry) = openApp(app)
-    /** Darb: opens its library at [section]. */
-    fun openSection(section: app.darb.car.library.Section) {}
+    /** Darb: opens its library at [section]: at its lists with [browse], else at the player if that's what plays. */
+    fun openSection(section: app.darb.car.library.Section, browse: Boolean = false) {}
     /** Darb: plays [id] of its library, a track or a whole show, where it was left. */
     fun playFromLibrary(id: String) {}
     /** Darb: keeps [id] of its library at hand on the home screen, or lets go of it. */

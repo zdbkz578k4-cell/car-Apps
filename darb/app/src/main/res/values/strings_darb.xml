@@ -9,6 +9,7 @@
     <string name="darb_sign_podcast">Podcasts</string>
     <string name="darb_sign_adab">Adab</string>
     <string name="darb_sign_radio">Radio</string>
+    <string name="darb_sign_library">Library</string>
     <string name="darb_sign_maps">Maps</string>
     <string name="darb_sign_call">Call</string>
     <string name="darb_sign_apps">Apps</string>
@@ -129,7 +130,6 @@
     <string name="darb_theme_city">City</string>
     <string name="darb_theme_titanium">Titanium</string>
     <string name="darb_layout_cockpit">Cockpit</string>
-    <string name="darb_sign_pause">Pause</string>
     <string name="darb_map_open">Map on the whole screen</string>
     <string name="darb_sign_phone">Phone</string>
     <string name="darb_go_on">Go on listening</string>
@@ -148,6 +148,19 @@
     <string name="darb_after_noon">pm</string>
     <string name="darb_gauge_previous">Previous gauge</string>
     <string name="darb_gauge_next">Next gauge</string>
+    <!-- The trip: how far, how long, how fast: "km in 1:42 · avg 74" -->
+    <string name="darb_trip">This trip</string>
+    <string name="darb_trip_in">%1$s in %2$s</string>
+    <string name="darb_trip_average">avg %1$s</string>
+    <string name="darb_minutes_short">%1$s min</string>
+    <string name="darb_trip_rest_in">Break in %1$s min</string>
+    <string name="darb_trip_rest">Take a break</string>
+    <string name="darb_rest_title">Time for a break</string>
+    <string name="darb_rest_text">You’ve driven for %1$s without one. Stop for a quarter of an hour.</string>
+    <plurals name="darb_hours">
+        <item quantity="one">%1$s hour</item>
+        <item quantity="other">%1$s hours</item>
+    </plurals>
     <string name="darb_sky_clear">Clear</string>
     <string name="darb_sky_mostly_clear">Mostly clear</string>
     <string name="darb_sky_partly_cloudy">Partly cloudy</string>
@@ -167,10 +180,13 @@
     <string name="darb_page_subtitle">Quran, podcasts, literature and radio</string>
     <string name="darb_page_adab">The Adab sign</string>
     <string name="darb_page_adab_app">Open the Adab app</string>
-    <string name="darb_page_adab_app_text">The sign in the car opens the app on this phone, with its downloads and the places you stopped at, instead of Darb\'s own section</string>
+    <string name="darb_page_adab_app_text">In the road signs look the sign opens the app on this phone, with its downloads and the places you stopped at, instead of Darb\'s own section</string>
     <string name="darb_page_prayer_text">Worked out on the phone, by the rules of the country it is in. Your mosque may differ by a minute or two.</string>
     <string name="darb_page_prayer_here">By where I am: %1$s</string>
     <string name="darb_page_prayer_world">Muslim World League</string>
+    <string name="darb_page_road">On the road</string>
+    <string name="darb_page_rest">Break reminder</string>
+    <string name="darb_page_rest_text">A word on the car\'s screen after two hours of driving without a break, then every hour</string>
     <string name="darb_page_kept">Kept on the phone</string>
     <string name="darb_page_kept_text">What you listened to lately stays for a while, up to 300 MB, so it goes on where the network doesn\'t reach. The oldest makes room for the newest.</string>
     <string name="darb_page_clear">Clear</string>

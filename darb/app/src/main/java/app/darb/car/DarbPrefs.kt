@@ -27,6 +27,16 @@ class DarbPrefs private constructor(val prefs: SharedPreferences) {
         get() = prefs.getFloat("speed", 1f)
         set(v) = prefs.edit { putFloat("speed", v) }
 
+    /** The trip so far (see [app.darb.car.drive.Trip.kept]): it goes on after a short stop. Only how far and how long. */
+    var trip: String?
+        get() = prefs.getString("trip", null)
+        set(v) = prefs.edit { putString("trip", v) }
+
+    /** A word on the car's screen after two hours of driving without a rest, and each hour after. */
+    var restReminder: Boolean
+        get() = prefs.getBoolean("rest_reminder", true)
+        set(v) = prefs.edit { putBoolean("rest_reminder", v) }
+
     /** The rules the prayer times are reckoned by, if they were chosen on the phone; null: the country's own. */
     var prayerRules: PrayerRules?
         get() = prefs.getString("prayer_rules", null)?.let { name -> PrayerRules.entries.firstOrNull { it.name == name } }

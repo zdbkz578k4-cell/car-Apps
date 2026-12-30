@@ -27,6 +27,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,13 +49,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import app.darb.car.drive.LocalSpeedSource
+import app.darb.car.drive.LocalTripSource
+import app.darb.car.drive.RoadSpeed
 import app.darb.car.drive.ShownSpeed
+import app.darb.car.drive.Trip
+import app.darb.car.milesHere
 import app.darb.car.prayer.PrayerClock
 import app.darb.car.ui.rememberMinute
 import app.darb.car.ui.signClock
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import net.prototux.aare.R
 import net.prototux.aare.car.Weather
 import net.prototux.aare.ui.car.CarActions
@@ -80,7 +86,7 @@ internal fun Home(plan: Plan, state: CarUiState, actions: CarActions, navMap: @C
 
     val now = rememberMinute()
     Box(Modifier.fillMaxSize().onFocusChanged { focused = it.hasFocus }) {
-        Speed(plan, now, page, gaugeOpening)
+        GaugePages(plan, now, page, gaugeOpening)
         TopLine(plan, state, actions, now)
         Greeting(plan, state, actions, now)
         GoOn(plan, state, actions)
@@ -173,7 +179,7 @@ internal fun skyWord(w: Weather): Int = when (w.code) {
     else -> R.string.darb_sky_cloudy
 }
 
-/** A greeting by the hour, the bell of the notifications and the assistant. */
+/** A greeting by the hour and the bell of the notifications. */
 @Composable
 private fun Greeting(plan: Plan, state: CarUiState, actions: CarActions, nowMs: Long) = Part(plan, plan.greeting, Modifier.comesIn(1).rotaryArea()) {
     val look = LocalLook.current
@@ -189,35 +195,44 @@ private fun Greeting(plan: Plan, state: CarUiState, actions: CarActions, nowMs: 
                 Icon(Icons.Bell, notifications.label, Modifier.size(u(27)), tint = look.ink)
                 if (state.unseen > 0) Unseen(state.unseen, Modifier.align(Alignment.TopEnd).offset(x = -u(3), y = u(4)))
             }
-            Spacer(Modifier.width(u(if (plan.kind == Plan.Kind.SMALL) 8 else 6)))
-            val stops = state.voiceButtonIsStop
-            RoundButton(if (stops) Icons.Stop else Icons.Voice, stringResource(R.string.darb_sign_voice), round, 27, if (stops || state.listening) look.play else look.mic,
-                if (stops || state.listening) look.playInk else look.ink) { actions.assistant() }
         }
     }
 }
 
 // ---------------------------------------------------------------- the gauge
 
-/** What the gauge can show; the arrows at its sides change it. */
-internal enum class GaugePage { SPEED, CLOCK }
+/** What the gauge can show, in the order its arrows go through. */
+internal enum class GaugePage { SPEED, TRIP, CLOCK }
 
 @Composable
-private fun Speed(plan: Plan, nowMs: Long, page: MutableState<GaugePage>, opening: () -> Float) {
+private fun GaugePages(plan: Plan, nowMs: Long, page: MutableState<GaugePage>, opening: () -> Float) {
     val speed = LocalSpeedSource.current()
-    val shown = if (speed == null) GaugePage.CLOCK else page.value
-    val turn = { page.value = if (page.value == GaugePage.SPEED) GaugePage.CLOCK else GaugePage.SPEED }
-    Gauge(plan, if (shown == GaugePage.SPEED && speed != null) speedReading(speed) else clockReading(nowMs), opening)
-    // Nothing to change to while neither the car nor the phone knows the speed.
-    if (speed == null) return
+    val trip = LocalTripSource.current()
+    val context = LocalContext.current
+    val miles = speed?.miles ?: remember { milesHere(context) }
+    // What neither the car nor the phone knows has no page.
+    val pages = GaugePage.entries.filter { (it != GaugePage.SPEED || speed != null) && (it != GaugePage.TRIP || trip != null) }
+    val shown = page.value.takeIf { it in pages } ?: GaugePage.CLOCK
+    Gauge(plan, when {
+        shown == GaugePage.SPEED && speed != null -> speedReading(speed)
+        shown == GaugePage.TRIP && trip != null -> tripReading(trip, miles)
+        else -> clockReading(nowMs)
+    }, opening)
+    if (pages.size < 2) return
+    val turn = rememberUpdatedState { by: Int -> page.value = pages[(pages.indexOf(shown) + by).mod(pages.size)] }
+    // The next page is where the next word is: on the left in Arabic.
+    val right = if (LocalWritten.current == LayoutDirection.Rtl) -1 else 1
     val g = plan.gauge
     val swipe = with(LocalDensity.current) { (plan.unit * 40).toPx() }
-    Box(Modifier.absoluteOffset(plan.unit * (g.x - g.r), plan.unit * (g.y - g.r)).size(plan.unit * (g.r * 2)).pointerInput(page) {
+    Box(Modifier.absoluteOffset(plan.unit * (g.x - g.r), plan.unit * (g.y - g.r)).size(plan.unit * (g.r * 2)).pointerInput(page, right) {
         var moved = 0f
-        detectHorizontalDragGestures(onDragStart = { moved = 0f }, onDragEnd = { if (abs(moved) > swipe) turn() }) { _, by -> moved += by }
+        // Pushed to the left, it makes way for the one on its right.
+        detectHorizontalDragGestures(onDragStart = { moved = 0f }, onDragEnd = { if (abs(moved) > swipe) turn.value(if (moved < 0) right else -right) }) { _, by -> moved += by }
     })
-    val labels = listOf(R.string.darb_gauge_previous, R.string.darb_gauge_next)
-    listOf(Icons.Left, Icons.Right).forEachIndexed { i, icon -> Arrow(plan, plan.arrows.minMaxBy(i), icon, stringResource(labels[i]), turn) }
+    for ((i, icon) in listOf(Icons.Left, Icons.Right).withIndex()) {
+        val by = if (i == 1) right else -right
+        Arrow(plan, plan.arrows.minMaxBy(i), icon, stringResource(if (by > 0) R.string.darb_gauge_next else R.string.darb_gauge_previous)) { turn.value(by) }
+    }
 }
 
 /** The left arrow of the two (0) or the right one (1), wherever the driver sits. */
@@ -240,6 +255,31 @@ internal fun speedReading(speed: ShownSpeed): Reading {
     val step = if (speed.miles) 10 else 20
     return Reading(speed.number / (step * 11f), "${speed.number}", unit, List(12) { "${it * step}" }, "${speed.number} $unit", high = 9)
 }
+
+/**
+ * How far this trip went, in how long and how fast. The light goes round with the time since the last
+ * rest, a mark for each quarter of an hour, and is in the high ones when the next is due.
+ */
+@Composable
+internal fun tripReading(trip: Trip, miles: Boolean): Reading {
+    val far = trip.metres / if (miles) 1_609.344 else 1_000.0
+    val distance = if (far < 99.95) String.format(Locale.ROOT, "%.1f", far) else "${far.roundToInt()}"
+    val minutes = (trip.roadMs / 60_000).toInt()
+    val time = if (minutes < 60) stringResource(R.string.darb_minutes_short, "$minutes") else String.format(Locale.ROOT, "%d:%02d", minutes / 60, minutes % 60)
+    val unit = stringResource(if (miles) R.string.darb_unit_mi else R.string.darb_unit_km)
+    val small = stringResource(R.string.darb_trip_in, unit, time)
+    val average = trip.average?.let { stringResource(R.string.darb_trip_average, "${RoadSpeed.shown(it.toFloat(), miles)}") }
+    val left = ((Trip.REST_DUE_MS - trip.legMs + 59_999) / 60_000).toInt()
+    val above = when {
+        left <= 0 -> stringResource(R.string.darb_trip_rest)
+        left <= 60 -> stringResource(R.string.darb_trip_rest_in, "$left")
+        else -> stringResource(R.string.darb_trip)
+    }
+    return Reading(trip.legMs / (QUARTER_MS * 11f), distance, small, List(12) { if (it == 0) "0" else String.format(Locale.ROOT, "%d:%02d", it / 4, it % 4 * 15) },
+        listOfNotNull(above, "$distance $small", average).joinToString("، "), high = (Trip.REST_DUE_MS / QUARTER_MS).toInt(), size = .62f, more = average, above = above, urgent = left <= 0)
+}
+
+private const val QUARTER_MS = 15 * 60_000L
 
 /** The time, the light going round with the minutes. */
 @Composable

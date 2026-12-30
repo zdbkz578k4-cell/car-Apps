@@ -48,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +72,7 @@ import androidx.compose.ui.zIndex
 import androidx.media3.common.MediaItem
 import app.darb.car.library.Library
 import app.darb.car.library.LibraryNow
+import app.darb.car.library.Section
 import app.darb.car.library.signs.SignProvider
 import app.darb.car.ui.cockpit.LocalFinish
 import app.darb.car.ui.cockpit.rememberArtOf
@@ -142,6 +144,7 @@ internal fun MediaAppScreen(hub: DefaultMediaHub, app: MediaApp, driving: Boolea
         }
     }
     BackHandler(enabled = ui.canGoBack) { ui.back() }
+    if (app.isDarb) TellSection(ui)
 
     // With a visualizer, now playing takes the whole screen: the bar's two buttons float over it.
     // Not while driving: the visual is off then, and the usual top bar is back.
@@ -251,6 +254,14 @@ internal fun AppBadge(app: MediaApp, sizeDp: Int) {
 
 /** Darb's own library, among the media apps. */
 private val MediaApp.isDarb: Boolean get() = packageName == BuildConfig.APPLICATION_ID
+
+/** The section that's open in it, for the car screen's rail: the list's own, or the player's. */
+@Composable
+private fun TellSection(ui: MediaUi) {
+    val plays by LibraryNow.section.collectAsState()
+    val open = if (ui.view == MediaView.NOW_PLAYING || ui.view == MediaView.QUEUE) plays else Section.entries.getOrNull(ui.tab)
+    SideEffect { LibraryNow.show(open) }
+}
 
 /** The section of what plays in it. */
 @Composable

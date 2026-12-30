@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import app.darb.car.drive.LocalSpeedSource
+import app.darb.car.drive.LocalTripSource
 import app.darb.car.drive.ShownSpeed
+import app.darb.car.drive.Trip
 import app.darb.car.library.HomeItem
 import app.darb.car.library.HomeShelf
 import app.darb.car.library.LibraryNow
@@ -64,13 +66,14 @@ internal fun cockpitState(look: String, night: Boolean = true): CarUiState = Car
 
 /** [state] on a car's screen of [w] by [h] dp, with [app] where an app would be. To be closed. */
 internal fun cockpit(
-    w: Int, h: Int, state: CarUiState, actions: CarActions = DrawnScreen.noActions, speed: () -> Int? = { 96 }, arabic: Boolean = true,
+    w: Int, h: Int, state: CarUiState, actions: CarActions = DrawnScreen.noActions, speed: () -> Int? = { 96 }, arabic: Boolean = true, trip: Trip? = null,
     app: @Composable (CarAppEntry, Modifier) -> Unit = { _, m -> Box(m) },
 ): DrawnScreen<ComponentActivity> {
     RuntimeEnvironment.setQualifiers("${if (arabic) "ar-ldrtl" else "en-ldltr"}-w${w}dp-h${h}dp-${if (w > h) "land" else "port"}-mdpi")
     return DrawnScreen(Robolectric.buildActivity(ComponentActivity::class.java).setup(), w, h).also {
         it.activity.setContent {
-            CompositionLocalProvider(LocalSpeedSource provides { speed()?.let { v -> ShownSpeed(v, miles = false) } }, LocalWallClock provides { EVENING }, LocalPicturesNow provides true) {
+            CompositionLocalProvider(LocalSpeedSource provides { speed()?.let { v -> ShownSpeed(v, miles = false) } }, LocalWallClock provides { EVENING }, LocalPicturesNow provides true,
+                LocalTripSource provides { trip }) {
                 CarTheme(night = state.night, theme = state.theme) { CarShell(state, actions, appContent = app, navMap = { _, m -> Box(m) }) }
             }
         }

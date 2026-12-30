@@ -43,6 +43,13 @@ class PlanTest {
         for (at in plan.arrows) assertFalse("$name: an arrow at $at on $g", g.touches(Rect(at, 22f)))
     }
 
+    @Test fun `beside an app the time stands over the rail, and neither is in the app's way`() = every { name, plan ->
+        val time = plan.time?.at
+        assertEquals("$name: only a rail along the bottom has the time itself", plan.railAcross, time == null)
+        for (at in listOfNotNull(plan.rail.at, time)) assertFalse("$name: $at on the app at ${plan.app}", at.overlaps(plan.app))
+        if (time != null) assertTrue("$name: $time over ${plan.rail.at}", time.bottom < plan.rail.at.top && time.left == plan.rail.at.left && time.right == plan.rail.at.right && time.top >= 0)
+    }
+
     @Test fun `the gauge can be read from the seat`() = every { name, plan ->
         // Its digits are two thirds of the ring's radius high: about a centimetre on the smallest screens.
         assertTrue("$name: ${plan.gauge.r * plan.unit.value} dp", plan.gauge.r * plan.unit.value >= 84)
@@ -57,7 +64,7 @@ class PlanTest {
             val hud = plan.hud(cards, buttons, fromLeft)
             val app = plan.app
             assertTrue("$name: ${hud.at} in $app", hud.at.left >= app.left - .1f && hud.at.right <= app.right + .1f && hud.at.top > app.center.y && hud.at.bottom <= app.bottom + .1f)
-            assertFalse("$name: ${hud.at} on the rail", hud.at.overlaps(plan.railBeside.at))
+            assertFalse("$name: ${hud.at} on the rail", hud.at.overlaps(plan.rail.at))
             // An app's cards take their whole side of the map, its buttons the other; on an upright screen both end above.
             val low = plan.lowest(hud)
             val left = if (fromLeft) cards else buttons

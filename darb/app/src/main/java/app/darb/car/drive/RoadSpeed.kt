@@ -40,10 +40,13 @@ object RoadSpeed {
     private const val GPS_SURE = 2.5f
 
     /** The speed in m/s from the best reading that's recent, or null: the car's own, then the phone's. */
-    fun best(car: Reading?, gps: Reading?, nowMs: Long): Float? {
-        car?.takeIf { it.fresh(nowMs) }?.let { return abs(it.metresPerSecond) }
+    fun best(car: Reading?, gps: Reading?, nowMs: Long): Float? = reading(car, gps, nowMs)?.metresPerSecond
+
+    /** The same with when it was read. */
+    fun reading(car: Reading?, gps: Reading?, nowMs: Long): Reading? {
+        car?.takeIf { it.fresh(nowMs) }?.let { return it.copy(metresPerSecond = abs(it.metresPerSecond)) }
         val g = gps?.takeIf { it.fresh(nowMs) } ?: return null
-        return if (g.metresPerSecond < GPS_STILL) 0f else g.metresPerSecond
+        return if (g.metresPerSecond < GPS_STILL) g.copy(metresPerSecond = 0f) else g
     }
 
     /** [metresPerSecond] as the dashboard would show it, in km/h or [miles] an hour. */
@@ -99,7 +102,7 @@ internal fun rememberRoadSpeed(): ShownSpeed? {
 
 /** Follows the phone's GPS speed until the returned function is called; null without the permission or a GPS. */
 @SuppressLint("MissingPermission") // checked
-private fun phoneSpeed(context: Context, onSpeed: (RoadSpeed.Reading) -> Unit): (() -> Unit)? {
+internal fun phoneSpeed(context: Context, onSpeed: (RoadSpeed.Reading) -> Unit): (() -> Unit)? {
     if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return null
     val lm = context.getSystemService(LocationManager::class.java) ?: return null
     val listener = LocationListenerCompat { l ->
