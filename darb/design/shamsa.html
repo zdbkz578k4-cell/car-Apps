@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><body><script src="kit.js"></script><script src="map.js"></script><script src="gauges.js"></script><script>
+const Q=new URLSearchParams(location.search),B=Q.get('b')||'plates/shamsa',GOLD='linear-gradient(100deg,#b9822f,#ffe2a0 55%,#e2aa4c)';
+const LOOK={plate:B+'_off.png',ink:'#fff6e0',dim:'rgba(232,222,190,.70)',dimS:'rgba(232,222,190,.74)',acc:'#f2c56b',clock:'#ffe7b4',clockW:500,line:'rgba(242,197,107,.35)',display:'ReemKufi',titleS:33,
+ r:24,card:'linear-gradient(160deg,rgba(9,52,40,.80),rgba(2,20,16,.88))',blur:'blur(16px)',edge:'linear-gradient(150deg,rgba(255,224,150,.85),rgba(214,160,70,.28) 30%,rgba(214,160,70,.16) 68%,rgba(255,214,130,.65))',edgeW:1.2,shadow:'0 16px 36px rgba(0,8,6,.55),inset 0 1px 0 rgba(255,236,190,.16)',
+ chip:'rgba(242,197,107,.13)',mic:GOLD,micInk:'#12281f',micSh:'0 6px 18px rgba(230,170,70,.28)',tile:'rgba(242,197,107,.14)',track:'rgba(242,214,150,.20)',fill:GOLD,fillS:'#e9b85c',knob:'radial-gradient(circle at 38% 32%,#fff6da,#f0c266 55%,#b67c28)',
+ sel:'background:linear-gradient(165deg,#ffe6a9,#d99c3d);box-shadow:0 8px 20px rgba(220,150,50,.30),inset 0 1px 0 rgba(255,255,255,.6)',selInk:'#14291f',
+ play:'linear-gradient(165deg,#ffe9b4,#dda142 80%)',playInk:'#12281f',playSh:'0 8px 24px rgba(226,165,66,.34),inset 0 1px 0 rgba(255,255,255,.7)',speedSize:112,speedCss:'color:#fff3d2;text-shadow:0 3px 18px rgba(0,0,0,.6)',speedW:600,
+ turn:GOLD,turnInk:'#10261d',turnCss:'box-shadow:0 10px 26px rgba(0,0,0,.35)',eta:'rgba(3,30,23,.82)',etaInk:'#ffeec4',
+ map:{ground:'#04251c',block:'#07332a',park:'#0a4633',water:'#04283a',minor:'#14493b',major:'#1f5c4a',case:'#4b4a24',high:'#7c6a35',way:'#f1b74f',wayCore:'#fff2cf',wallA:'#0b4135',wallB:'#08352b',roof:'#11513f',fog:'rgba(3,26,20,.97)',fog0:'rgba(3,26,20,0)',car:'#fff8e6',carGlow:'rgba(255,205,110,.75)'},
+ cover:relief(142,'plates/cover.png','الكهف','18'),
+ fav:[cover(58,58,{plain:1,cell:13,sw:1.1}),cover(58,58,{plain:1,cell:13,sw:1.1,deg:60,colors:{hi:'#2a4fb8',mid:'#132562',lo:'#0a1232'}}),cover(58,58,{plain:1,cell:11,sw:1.1,colors:{hi:'#a8442c',mid:'#5e1c14',lo:'#2a0b08'}})],
+ under:`<div class="a" style="inset:0;background:radial-gradient(ellipse 150px 30px at 752px 402px,rgba(0,20,14,.92),rgba(0,20,14,.6) 55%,transparent),linear-gradient(180deg,rgba(0,20,14,.90),rgba(0,20,14,.62) 60px,transparent 112px)"></div>`,
+ gauge:litGauge(B+'_on.png',{lead:24,soft:1.5,fadeIn:10})};
+</script><script src="ui.js"></script>

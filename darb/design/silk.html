@@ -1,0 +1,22 @@
+<!DOCTYPE html><meta charset="utf-8"><body><script src="kit.js"></script><script src="map.js"></script><script src="gauges.js"></script><script>
+const Q=new URLSearchParams(location.search);
+const wave=(w,h,f)=>{const R=rnd(21),n=74;let s='';for(let i=0;i<n;i++){const t=i/n,a=(.28+.72*Math.abs(Math.sin(i*.37)*Math.cos(i*.113+1)))*(.55+.45*R()),b=Math.max(4,a*h);s+=`<rect x="${(i*(w-132)/n).toFixed(1)}" y="${((h-b)/2).toFixed(1)}" width="3.1" height="${b.toFixed(1)}" rx="1.55" fill="${t<f?'#fff':'rgba(255,255,255,.30)'}"/>`}
+ return `<div class="row" style="height:${h}px;gap:12px"><span class="num" style="font-size:16px;font-weight:500">14:22</span><svg width="${w-132}" height="${h}" style="flex:none">${s}</svg><span class="num dim" style="font-size:16px;font-weight:500">42:10</span></div>`};
+// a tube of glass, filled with light as far as the speed
+const tube=G=>layer(g=>{const c0=A0(G,0),c1=A0(G,G.max),cv=A0(G,G.v);const d=g.createRadialGradient(G.x,G.y,20,G.x,G.y,G.r*1.3);d.addColorStop(0,'rgba(12,2,40,.50)');d.addColorStop(.7,'rgba(12,2,40,.30)');d.addColorStop(1,'rgba(12,2,40,0)');g.fillStyle=d;g.beginPath();g.arc(G.x,G.y,G.r*1.3,0,7);g.fill();
+ g.lineCap='round';const arc=(r,w,s,a=c0,b=c1)=>{g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.arc(G.x,G.y,r,a,b);g.stroke()};
+ g.save();g.shadowColor='rgba(10,0,30,.55)';g.shadowBlur=26;g.shadowOffsetY=8;arc(G.r,26,'rgba(255,255,255,.13)');g.restore();arc(G.r,26,'rgba(255,255,255,.10)');arc(G.r+9.5,2,'rgba(255,255,255,.42)');arc(G.r-10,1.4,'rgba(255,255,255,.16)');
+ const cg=g.createConicGradient(c0-.12,G.x,G.y);const S=[[0,'#57e6ff'],[.16,'#6f8bff'],[.30,'#c15cff'],[.44,'#ff5fae'],[.56,'#ff9a5a'],[.62,'#ffc46b'],[1,'#57e6ff']];S.forEach(s=>cg.addColorStop(...s));
+ g.save();g.filter='blur(14px)';g.globalAlpha=.85;arc(G.r,20,cg,c0,cv);g.restore();arc(G.r,15,cg,c0,cv);g.save();g.globalAlpha=.75;g.filter='blur(1.2px)';arc(G.r+3.5,3,'rgba(255,255,255,.85)',c0,cv);g.restore();
+ const hx=G.x+G.r*Math.cos(cv),hy=G.y+G.r*Math.sin(cv);g.save();g.shadowColor='rgba(255,255,255,.95)';g.shadowBlur=22;g.fillStyle='#fff';g.beginPath();g.arc(hx,hy,10.5,0,7);g.fill();g.restore();
+ for(let v=0;v<=G.max;v+=20){const a=A0(G,v),r0=G.r+24;g.fillStyle=v<=G.v?'rgba(255,255,255,.95)':'rgba(255,255,255,.38)';g.beginPath();g.arc(G.x+r0*Math.cos(a),G.y+r0*Math.sin(a),2.1,0,7);g.fill()}});
+const LOOK={plate:Q.get('plate')||'plates/silk.png',ink:'#fff',dim:'rgba(255,240,255,.76)',dimS:'rgba(255,240,255,.80)',acc:'#fff',clock:'#fff',clockW:500,line:'rgba(255,255,255,.35)',
+ r:32,card:'linear-gradient(150deg,rgba(255,255,255,.20),rgba(255,255,255,.07) 45%,rgba(20,0,50,.20))',blur:'blur(30px) saturate(1.35) brightness(.72)',edge:'linear-gradient(150deg,rgba(255,255,255,.78),rgba(255,255,255,.12) 32%,rgba(255,255,255,.08) 68%,rgba(255,255,255,.46))',edgeW:1.2,shadow:'0 18px 44px rgba(20,0,50,.36),inset 0 1px 12px rgba(255,255,255,.10)',
+ chip:'rgba(255,255,255,.18)',mic:'rgba(255,255,255,.22)',tile:'rgba(255,255,255,.20)',tileInk:'#fff',track:'rgba(255,255,255,.24)',fill:'#fff',fillS:'#fff',
+ sel:'background:rgba(255,255,255,.94);box-shadow:0 8px 22px rgba(40,0,80,.30)',selInk:'#4a1590',play:'#fff',playInk:'#4a1590',playSh:'0 10px 30px rgba(40,0,80,.35)',speedW:500,speedCss:'text-shadow:0 4px 26px rgba(20,0,50,.55)',progress:wave,coverR:24,
+ turn:'rgba(255,255,255,.94)',turnInk:'#43128a',turnCss:'box-shadow:0 10px 26px rgba(30,0,60,.30)',eta:'rgba(255,255,255,.94)',etaInk:'#43128a',
+ map:{ground:'#2a1160',block:'#341772',park:'#23407a',water:'#1a2a86',minor:'#51309a',major:'#6a45b8',case:'#7a3a8a',high:'#b05aa8',way:'#ff7db4',wayCore:'#ffffff',wallA:'#42218a',wallB:'#371a78',roof:'#5230a2',fog:'rgba(52,16,110,.95)',fog0:'rgba(52,16,110,0)',car:'#fff',carGlow:'rgba(255,170,220,.85)'},
+ cover:relief(142,'plates/cover.png','الكهف','18'),
+ fav:[cover(58,58,{plain:1,cell:13,sw:1.1}),cover(58,58,{plain:1,cell:13,sw:1.1,deg:60,colors:{hi:'#2c55c9',mid:'#15286e',lo:'#0a1236'}}),cover(58,58,{plain:1,cell:11,sw:1.1,colors:{hi:'#d67232',mid:'#7a2f14',lo:'#35110a'}})],
+ gauge:tube};
+</script><script src="ui.js"></script>

@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><body><script src="kit.js"></script><script src="map.js"></script><script src="gauges.js"></script><script>
+const Q=new URLSearchParams(location.search),B=Q.get('b')||'plates/pearl',TEAL='linear-gradient(120deg,#0b6f86,#12a08a)';
+const LOOK={plate:B+'_off.png',bg:'#eee',ink:'#1d2a30',dim:'rgba(29,42,48,.66)',dimS:'rgba(29,42,48,.72)',acc:'#0b7f83',clock:'#12313a',clockW:600,line:'rgba(150,110,50,.45)',moonC:'#c08a35',
+ r:28,card:'linear-gradient(165deg,rgba(255,255,255,.92),rgba(247,244,238,.86))',blur:'blur(18px)',edge:'linear-gradient(150deg,rgba(255,255,255,1),rgba(196,150,80,.42) 60%,rgba(196,150,80,.60))',edgeW:1.2,shadow:'0 18px 38px rgba(92,78,56,.20),0 3px 8px rgba(92,78,56,.10)',
+ chip:'linear-gradient(180deg,#ffffff,#ebe7df)',mic:TEAL,micInk:'#fff',micSh:'0 8px 20px rgba(11,111,134,.30)',tile:'rgba(11,127,131,.11)',track:'rgba(29,42,48,.13)',fill:TEAL,fillS:'#12908a',knob:'#fff',knobSh:'0 2px 8px rgba(20,60,70,.40),0 0 0 1.5px #0b7f83',
+ sel:'background:linear-gradient(150deg,#0b6f86,#12a08a);box-shadow:0 8px 20px rgba(11,111,134,.32),inset 0 1px 0 rgba(255,255,255,.35)',selInk:'#fff',play:TEAL,playInk:'#fff',playSh:'0 10px 26px rgba(11,111,134,.34),inset 0 1px 0 rgba(255,255,255,.4)',prayW:400,
+ speedSize:110,speedW:600,speedCss:'color:#12313a',unit:'#96703a',coverSh:'0 10px 24px rgba(40,60,50,.32)',favSh:'0 5px 12px rgba(40,60,50,.28)',
+ turn:TEAL,turnInk:'#fff',turnCss:'box-shadow:0 10px 24px rgba(11,111,134,.30)',eta:'rgba(255,255,255,.95)',etaInk:'#12313a',
+ map:{ground:'#ece8df',block:'#f6f3ec',park:'#d3e6cf',water:'#bfe0ea',minor:'#ffffff',major:'#ffffff',case:'#e2c48c',high:'#f3dcaa',way:'#0d8f93',wayCore:'#d8fffa',wallA:'#dcd5c8',wallB:'#d0c8b9',roof:'#f3eee4',fog:'rgba(240,236,228,.97)',fog0:'rgba(240,236,228,0)',car:'#0b6f86',carGlow:'rgba(255,255,255,.95)'},
+ cover:relief(142,'plates/cover.png','الكهف','18'),
+ fav:[cover(58,58,{plain:1,cell:13,sw:1.1}),cover(58,58,{plain:1,cell:13,sw:1.1,deg:60,colors:{hi:'#2c55c9',mid:'#1d3a96',lo:'#122460'}}),cover(58,58,{plain:1,cell:11,sw:1.1,colors:{hi:'#c4783a',mid:'#8a4522',lo:'#5a2812'}})],
+ now:{clock:'2:05',icon:1,temp:23,next:2,name:'العصر',at:'2:57',left:'بعد 52 دقيقة',part:.71,eta:'2:31'},trackDot:'#c9c4b8',
+ under:`<div class="a" style="inset:0;background:radial-gradient(ellipse 165px 34px at 752px 402px,rgba(250,248,244,.96),rgba(250,248,244,.7) 55%,transparent),linear-gradient(180deg,rgba(250,248,244,.95),rgba(250,248,244,.74) 62px,transparent 118px),radial-gradient(circle at 486px 290px,transparent 215px,rgba(250,248,244,.46) 330px)"></div>`,
+ gauge:litGauge(B+'_on.png',{lead:24,soft:1.2,fadeIn:6,in:205,outR:250})};
+</script><script src="ui.js"></script>
