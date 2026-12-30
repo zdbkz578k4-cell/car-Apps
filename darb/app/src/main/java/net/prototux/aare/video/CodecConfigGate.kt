@@ -24,6 +24,13 @@ internal class CodecConfigGate(private val kind: VideoCodecKind) {
     private var missReported = false
 
     /**
+     * A key frame came and there's no config for it anywhere: no car can show this stream. The encoder's
+     * own config got lost inside the phone (a very busy one drops what its encoder made).
+     */
+    var configLost = false
+        private set
+
+    /**
      * The encoder's output format: csd-0, and csd-1 where the codec splits its config in two. Kept
      * only when it holds every parameter set in Annex-B form: half a config, or one in another
      * layout, would end the search and leave the car with something it cannot decode, where the
@@ -55,10 +62,12 @@ internal class CodecConfigGate(private val kind: VideoCodecKind) {
      * gets its config with the first key frame that carries one. [Source.NONE] is returned once.
      */
     fun beforeFrame(data: ByteArray, offset: Int, length: Int, keyFrame: Boolean): Supplied? {
+        configLost = false
         if (!applies || configSent) return null
         val inBand = if (keyFrame) parameterSets(kind, data, offset, length) else null
         val config = inBand ?: formatConfig
         if (config == null) {
+            configLost = keyFrame
             if (missReported) return null
             missReported = true
             return Supplied(Source.NONE, null)

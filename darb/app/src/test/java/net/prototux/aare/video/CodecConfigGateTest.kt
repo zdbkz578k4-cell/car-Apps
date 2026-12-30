@@ -131,6 +131,24 @@ class CodecConfigGateTest {
     }
 
     @Test
+    fun aKeyFrameWithoutAnyConfigTellsThatItGotLost() {
+        for (kind in VideoCodecKind.entries) {
+            val gate = CodecConfigGate(kind)
+            val has = kind == VideoCodecKind.H264 || kind == VideoCodecKind.H265
+            gate.frame(delta, keyFrame = false); assertFalse("a key frame may still bring it", gate.configLost)
+            gate.frame(idr); assertEquals("$kind", has, gate.configLost)
+            gate.frame(delta, keyFrame = false); assertFalse("once for each key frame", gate.configLost)
+            gate.frame(idr); assertEquals("$kind", has, gate.configLost)
+            // The encoder sends it after all.
+            gate.onFlaggedConfig(sps + pps); gate.frame(idr); assertFalse(gate.configLost)
+        }
+        val known = CodecConfigGate(VideoCodecKind.H264)
+        known.onOutputFormat(csd0, csd1); known.frame(idr); assertFalse("the format has it", known.configLost)
+        val inBand = CodecConfigGate(VideoCodecKind.H264)
+        inBand.frame(sps + pps + idr); assertFalse("the key frame has it", inBand.configLost)
+    }
+
+    @Test
     fun incompleteEncoderFormatIsNotSentAndKeyFramesAreStillTried() {
         val gate = CodecConfigGate(VideoCodecKind.H264)
         // An SPS without its PPS.

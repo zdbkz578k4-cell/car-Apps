@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.media3.common.MediaItem
+import app.darb.car.library.HomeItem
 import app.darb.car.library.Library
 import app.darb.car.library.LibraryNow
 import app.darb.car.library.Section
@@ -442,7 +443,9 @@ private fun Tile(hub: DefaultMediaHub, item: MediaItem, style: ContentStyle, onC
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
             if (item.isExplicit) ExplicitBadge()
-            Text(item.titleText, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Darb: its own tiles are named as on its home screen, where a name's first word isn't what they all begin with.
+            val title = if (hub.connection.value?.packageName == BuildConfig.APPLICATION_ID) HomeItem.short(item.titleText) else item.titleText
+            Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val sub = item.subtitleText
         if (sub.isNotEmpty()) {

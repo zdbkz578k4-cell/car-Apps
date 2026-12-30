@@ -903,6 +903,21 @@ class CarSession(
                 ch.sendFrame(data, offset, length, ptsUs, keyFrame) { encoder?.recycle(it) }
                 abr.onFrame(ch)
             }
+            override fun onConfigLost() {
+                main.post {
+                    // A few times only, then on as it is: some encoder may send its config with a later key frame.
+                    if (closed || encoder !== enc || configRestarts >= MAX_RESTARTS) return@post
+                    configRestarts++
+                    net.prototux.aare.SessionAapLog.w("video: the encoder's codec config got lost, starting it again ($configRestarts)")
+                    try {
+                        startProjection(videoConfig ?: config, rightHandDrive)
+                    } catch (failure: Exception) {
+                        Log.e(TAG, "can't restart the projection", failure)
+                        listener.onStatus(this@CarSession, context.getString(R.string.notif_status_cant_start_video, failure.message))
+                        aap.stop()
+                    }
+                }
+            }
             override fun onError(e: Exception) {
                 net.prototux.aare.SessionAapLog.e("video encoder failed, restarting", e)
                 main.post {
@@ -946,6 +961,9 @@ class CarSession(
         // A restarted stream (encoder error, new layout) while the car shows it.
         if (ch.focused) startVideoReports()
     }
+
+    /** Encoders started again because their codec config got lost (main thread). */
+    private var configRestarts = 0
 
     /** An encoder that fails again and again ends the session rather than restart forever. */
     private val encoderRestarts = RestartLimiter(MAX_RESTARTS, RESTART_WINDOW_MS)

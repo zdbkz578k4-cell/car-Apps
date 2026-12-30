@@ -28,6 +28,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The media streams against head units of different protocol versions and behaviours: what the
@@ -54,6 +55,9 @@ class MediaStreamTest {
         dropOverflow: Boolean = false,
         /** The UI config reply's wait for a frame; the app's own unless a test needs room on a slow runner. */
         uiReplyWaitMs: Long = VideoChannel.UI_REPLY_WAIT_MS,
+        /** The stand-in encoder's own key frames get lost inside the phone; only one that's asked for comes through. */
+        private val keyFramesLost: Boolean = false,
+        keyFrameWaitMs: Long = VideoChannel.KEY_FRAME_WAIT_MS,
     ) {
         val hu: HeadUnitSimulator
         @Volatile var video: VideoChannel? = null
@@ -63,6 +67,9 @@ class MediaStreamTest {
         val focused = CountDownLatch(1)
         /** Set to stop the stand-in encoder's frames, as a still car screen gives none. */
         @Volatile var still = false
+        /** Times the phone was asked for a key frame, and one that's still to come. */
+        val keyFramesAsked = AtomicInteger()
+        private val keyFrameDue = AtomicBoolean()
         /** UI configs handed to the phone's layout, in order. */
         val laidOut = LinkedBlockingQueue<UiConfig>()
         /** Video frames the head unit had when each layout was done. */
@@ -85,7 +92,7 @@ class MediaStreamTest {
                     override fun onServiceDiscovery(session: AapSession, response: ServiceDiscoveryResponse): List<ServiceChannel> =
                         response.channelsList.mapNotNull { s ->
                             when {
-                                s.hasMediaSinkService() && s.mediaSinkService.videoConfigsCount > 0 -> VideoChannel(s, Listener(), allowDropOverflow = dropOverflow, uiReplyWaitMs = uiReplyWaitMs).also { video = it }
+                                s.hasMediaSinkService() && s.mediaSinkService.videoConfigsCount > 0 -> VideoChannel(s, Listener(), allowDropOverflow = dropOverflow, uiReplyWaitMs = uiReplyWaitMs, keyFrameWaitMs = keyFrameWaitMs).also { video = it }
                                 s.hasMediaSinkService() -> AudioChannel(s, allowDropOverflow = dropOverflow).also { audio += it }
                                 else -> null
                             }
@@ -130,7 +137,7 @@ class MediaStreamTest {
                 Thread {
                     var n = 0
                     while (encoding.get()) {
-                        val key = n % 30 == 0
+                        val key = keyFrameDue.getAndSet(false) || n % 30 == 0 && !keyFramesLost
                         val size = if (key) 4_000 else 300
                         if (!still) video!!.sendFrame(ByteArray(10 + size), 10, size, n * 33_333L, key) {}
                         n++
@@ -138,7 +145,7 @@ class MediaStreamTest {
                     }
                 }.start()
             }
-            override fun onKeyFrameNeeded() {}
+            override fun onKeyFrameNeeded() { keyFramesAsked.incrementAndGet(); keyFrameDue.set(true) }
             override fun onUiConfig(config: UiConfig, applied: () -> Unit) {
                 laidOut.add(config)
                 // Laid out a little later, on another thread, as on the phone's main thread.
@@ -193,6 +200,27 @@ class MediaStreamTest {
         val frames = link.hu.videoFrames.get()
         Thread.sleep(300)
         assertTrue("video keeps flowing", link.hu.videoFrames.get() > frames)
+    }
+
+    @Test
+    fun aLostKeyFrameIsAskedForAgain() {
+        val link = Link(keyFramesLost = true, keyFrameWaitMs = 200)
+        assertTrue(link.focused.await(5, TimeUnit.SECONDS))
+        assertEquals("not before it's late", 0, link.keyFramesAsked.get())
+        val until = System.currentTimeMillis() + 5000
+        while (link.hu.videoFrames.get() < 20 && System.currentTimeMillis() < until) Thread.sleep(20)
+        assertTrue("the picture came: ${link.hu.videoFrames.get()} frames", link.hu.videoFrames.get() >= 20)
+        assertEquals("asked for once", 1, link.keyFramesAsked.get())
+        assertTrue("what came before it was held back", link.video!!.droppedFrames > 0)
+    }
+
+    @Test
+    fun aKeyFrameThatComesIsNotAskedFor() {
+        val link = Link(keyFrameWaitMs = 200)
+        assertTrue(link.focused.await(5, TimeUnit.SECONDS))
+        Thread.sleep(700)
+        assertTrue(link.hu.videoFrames.get() > 20)
+        assertEquals(0, link.keyFramesAsked.get())
     }
 
     @Test

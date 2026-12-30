@@ -12,12 +12,14 @@ data class HomeItem(
     /** What's left to hear of it, if that's known. */
     val leftMs: Long? = null,
 ) {
-    /** [title] as a small tile says it, whose picture shows what kind of thing it is: "أسمار" for "بودكاست أسمار", and no asides. */
-    val short: String get() = title.replace(ASIDE, "").removePrefix(PODCAST).trim().ifEmpty { title }
+    val short: String get() = short(title)
 
-    private companion object {
-        const val PODCAST = "بودكاست "
-        val ASIDE = Regex("""\s*\([^()]*\)\s*$""")
+    companion object {
+        private const val PODCAST = "بودكاست "
+        private val ASIDE = Regex("""\s*\([^()]*\)\s*$""")
+
+        /** [title] as a small tile says it, whose picture shows what kind of thing it is: "أسمار" for "بودكاست أسمار", and no asides. */
+        fun short(title: String): String = title.replace(ASIDE, "").removePrefix(PODCAST).trim().ifEmpty { title }
     }
 }
 

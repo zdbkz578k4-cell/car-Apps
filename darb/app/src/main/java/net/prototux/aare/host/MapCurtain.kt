@@ -3,6 +3,7 @@ package net.prototux.aare.host
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.PixelCopy
 import android.view.Surface
 import androidx.compose.animation.core.animateFloatAsState
@@ -24,7 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Darb: what stands where a navigation app's map will be, until the app has drawn it. A map lies
@@ -49,7 +49,31 @@ internal fun MapCurtain(surface: Surface?, modifier: Modifier, curtain: @Composa
 /** Until there's a picture on [surface] that isn't all black: nobody tells when an app draws its first one, so it's asked for. */
 private suspend fun awaitPicture(surface: Surface) = withContext(Dispatchers.Default) {
     val small = Bitmap.createBitmap(ACROSS, ACROSS, Bitmap.Config.ARGB_8888)
-    withTimeoutOrNull(LONGEST_MS) { while (!hasPicture(copy(surface, small), small)) delay(EVERY_MS) }
+    val patience = MapPatience()
+    while (true) {
+        val answer = copy(surface, small)
+        if (hasPicture(answer, small) || patience.over(answer, SystemClock.elapsedRealtime())) return@withContext
+        delay(EVERY_MS)
+    }
+}
+
+/** How long a map is waited for, from what [PixelCopy] answered each time it was looked for. */
+internal class MapPatience {
+    private var fromMs = -1L
+    private var blackMs = -1L
+
+    /** Whether to look no further at [nowMs]: long after it was first looked for, or some time after the app drew something that stays black. */
+    fun over(answer: Int, nowMs: Long): Boolean {
+        if (fromMs < 0) fromMs = nowMs
+        if (answer == PixelCopy.SUCCESS && blackMs < 0) blackMs = nowMs
+        return nowMs - fromMs >= LONGEST_MS || blackMs >= 0 && nowMs - blackMs >= BLACK_MS
+    }
+
+    companion object {
+        /** A map app starting on a slow phone takes its time, and what stands in for the map looks better than a black hole. */
+        const val LONGEST_MS = 45_000L
+        const val BLACK_MS = 12_000L
+    }
 }
 
 /** What [PixelCopy] answered is a picture; or it can't tell, and then there's nothing to wait for. */
@@ -66,6 +90,4 @@ private suspend fun copy(surface: Surface, into: Bitmap): Int = suspendCancellab
 
 private const val ACROSS = 8
 private const val EVERY_MS = 80L
-/** A map that's black all over isn't waited for longer than this. */
-private const val LONGEST_MS = 4_000L
 private const val FADE_MS = 260

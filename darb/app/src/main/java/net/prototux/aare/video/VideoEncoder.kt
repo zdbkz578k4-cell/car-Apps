@@ -73,6 +73,9 @@ class VideoEncoder(
         fun onFrame(data: ByteArray, offset: Int, length: Int, ptsUs: Long, keyFrame: Boolean)
 
         fun onError(e: Exception)
+
+        /** A key frame came without any codec config: only a new encoder can give one (see [CodecConfigGate.configLost]). */
+        fun onConfigLost() {}
     }
 
     private var codec: MediaCodec? = null
@@ -244,6 +247,7 @@ class VideoEncoder(
                         val out = obtain(headroom + info.size)
                         buf.get(out, headroom, info.size)
                         configGate.beforeFrame(out, headroom, info.size, keyFrame)?.let { sendSupplied(it) }
+                        if (configGate.configLost) sink.onConfigLost()
                         sink.onFrame(out, headroom, info.size, info.presentationTimeUs + bootClockOffsetUs(), keyFrame)
                     }
                 }

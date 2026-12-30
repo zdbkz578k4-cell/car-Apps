@@ -341,6 +341,8 @@ class VideoChannel(
      * its Config (vehicles.json `startVideoOnFocus`). Off by default.
      */
     private val startOnFocus: Boolean = false,
+    /** How long frames are held back for want of a key frame before one is asked for; tests don't wait that long. */
+    private val keyFrameWaitMs: Long = KEY_FRAME_WAIT_MS,
 ) : MediaSinkChannel(service, "video", codec) {
 
     interface Listener {
@@ -389,6 +391,8 @@ class VideoChannel(
     /** Applied UI configs, confirmed to the head unit after the next frame sent. */
     private val uiReplies = ConcurrentLinkedQueue<UiConfig>()
     private var needKeyFrame = true
+    /** When the first frame was held back for want of a key frame, or one was asked for since (System.nanoTime); 0: none is. */
+    private var noKeyFrameSinceNs = 0L
     @Volatile var droppedFrames = 0L
         private set
 
@@ -561,7 +565,7 @@ class VideoChannel(
                     startStream(startIndex)
                     startedUnanswered = assumed
                 }
-                synchronized(lock) { needKeyFrame = true; while (pending.isNotEmpty()) pending.removeFirst().let { it.recycle(it.buf) } }
+                synchronized(lock) { needKeyFrame = true; noKeyFrameSinceNs = 0; while (pending.isNotEmpty()) pending.removeFirst().let { it.recycle(it.buf) } }
                 // Resend the codec config after the (re)start, the same as at connection.
                 codecConfig?.let { sendCodecConfigData(it, 0, it.size, Priority.VIDEO) }
             } else if (mode == VideoFocusMode.VIDEO_FOCUS_NATIVE) {
@@ -616,8 +620,10 @@ class VideoChannel(
             if (needKeyFrame && !keyFrame) {
                 droppedFrames++
                 recycle(buf)
+                askForKeyFrame()
                 return
             }
+            noKeyFrameSinceNs = 0
             if (keyFrame) {
                 // A key frame supersedes everything still waiting.
                 while (pending.isNotEmpty()) { pending.removeFirst().let { it.recycle(it.buf) }; droppedFrames++ }
@@ -634,6 +640,20 @@ class VideoChannel(
             pending.addLast(Pending(buf, offset, length, ptsUs, keyFrame, recycle))
             pump()
         }
+    }
+
+    /**
+     * The key frame that should be here by now got lost inside the phone (a very busy one drops what its
+     * encoder made): without another one the car would show nothing until the encoder's next, which on a
+     * still screen can be long. Asked for once a while, not with each frame: every one costs much to send.
+     */
+    private fun askForKeyFrame() {
+        val now = System.nanoTime()
+        if (noKeyFrameSinceNs == 0L) { noKeyFrameSinceNs = now; return }
+        if (now - noKeyFrameSinceNs < keyFrameWaitMs * 1_000_000) return
+        noKeyFrameSinceNs = now
+        session.log.i("$name: no key frame for $keyFrameWaitMs ms, asking the encoder for one")
+        listener.onKeyFrameNeeded()
     }
 
     /**
@@ -690,6 +710,8 @@ class VideoChannel(
         const val MAX_PENDING = 8
         /** How long a WAIT Config waits for a READY one before the stream starts anyway. */
         const val WAIT_CONFIG_START_MS = 500L
+        /** Longer than a key frame that was asked for takes to come. */
+        const val KEY_FRAME_WAIT_MS = 700L
         /** The longest a UI config reply waits for a frame with the new layout. */
         const val UI_REPLY_WAIT_MS = 250L
 

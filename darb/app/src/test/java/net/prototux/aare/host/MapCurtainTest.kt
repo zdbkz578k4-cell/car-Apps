@@ -27,6 +27,16 @@ class MapCurtainTest {
         assertTrue(hasPicture(PixelCopy.ERROR_UNKNOWN, black))
     }
 
+    @Test fun `an app that takes long to start is waited for, one that stays black not as long`() {
+        val slow = MapPatience()
+        for (ms in 0L until MapPatience.LONGEST_MS step 80) assertFalse("$ms", slow.over(PixelCopy.ERROR_SOURCE_NO_DATA, 1_000 + ms))
+        assertTrue(slow.over(PixelCopy.ERROR_SOURCE_NO_DATA, 1_000 + MapPatience.LONGEST_MS))
+        val black = MapPatience()
+        assertFalse(black.over(PixelCopy.ERROR_SOURCE_NO_DATA, 0))
+        assertFalse(black.over(PixelCopy.SUCCESS, 20_000)); assertFalse(black.over(PixelCopy.SUCCESS, 20_000 + MapPatience.BLACK_MS - 1))
+        assertTrue(black.over(PixelCopy.SUCCESS, 20_000 + MapPatience.BLACK_MS))
+    }
+
     @Test fun `an app that gave no answer is asked once more, while it's on screen`() {
         assertTrue(asksAgain(visible = true, askedAgain = false))
         assertFalse(asksAgain(visible = true, askedAgain = true))
