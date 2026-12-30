@@ -331,7 +331,7 @@ internal class LibraryPlayer(
         /** While it waits: a player that's stuck begins again from the same place. */
         private suspend fun mind() {
             while (true) {
-                delay(MIND_MS)
+                delay(StuckSound.EVERY_MS)
                 if (!stuck.at(SystemClock.elapsedRealtime(), exo.currentPosition, exo.totalBufferedDuration)) continue
                 DiagLog.add("library: no sound with ${exo.totalBufferedDuration / 1000} s loaded; beginning again from there")
                 exo.stop()
@@ -402,7 +402,6 @@ internal class LibraryPlayer(
 
         private const val MOVED_BACK_MS = 250L
         private const val TICK_MS = 12_000L
-        private const val MIND_MS = 2_000L
         private const val HEARD_MS = 3_000L
         private const val START_OVER_MS = 1_000L
         private const val REFUSED_MS = 1_500L

@@ -165,6 +165,19 @@ class VideoWatchTest {
         assertEquals(emptyList<Long>(), w.silence(147_000, 900_000, focused = false))
     }
 
+    @Test fun aPhoneThatWasHeldUpItselfIsNotAStuckEncoder() {
+        val w = VideoWatch()
+        w.frameAt(0)
+        // Its own thread stood still for twenty seconds, three times: nothing was redrawn that could have come out.
+        for (t in listOf(20_000L, 40_000L, 60_000L)) assertTrue(w.onStallTick(t, focused = true) is StallAction.Redraw)
+        // It runs again, and redrawing still gives nothing: eight seconds in all, of which three have gone by.
+        assertEquals(listOf(65_500L), w.silence(60_000, 66_000))
+        // A frame in the middle of such a pause starts the count again.
+        w.frameAt(90_000)
+        assertEquals(StallAction.None, w.onStallTick(90_400, focused = true))
+        assertEquals(emptyList<Long>(), w.silence(90_400, 105_000))
+    }
+
     @Test fun anEncoderThatWorkedSinceIsNotMadeToWaitLonger() {
         val w = VideoWatch()
         w.frameAt(0)

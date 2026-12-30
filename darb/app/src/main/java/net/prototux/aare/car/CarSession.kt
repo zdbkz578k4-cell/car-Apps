@@ -866,7 +866,7 @@ class CarSession(
         videoConfig = config
         driverOnRight = rightHandDrive
         val (w, h) = resolution(config.codecResolution)
-        val fps = if (config.frameRate == VideoFrameRateType.VIDEO_FPS_60) 60 else 30
+        val fps = framesOf(config)
         val dpi = densityOf(config, w, h)
         val layout = layoutOf(config, w, h)
         // Non-square car pixels: the UI is laid out on a logical screen that the car's pixels
@@ -880,6 +880,36 @@ class CarSession(
         touchCalibration?.let { DiagLog.add("calibration: using the one saved for ${calibrationCarName}: ${it.describe()}") }
 
         val ch = video ?: return
+        val enc = encoderFor(ch, config)
+        enc.start()
+        encoder = enc
+
+        showLayout(layout, dpi, rightHandDrive)
+        applyChrome(config)
+        // Assigned before show(), so that a failing show() still has teardownVideo() release the display.
+        val pd = ProjectionDisplay(context, w, h, dpi, enc.inputSurface) {
+            val d = LocalDensity.current
+            val l = projectionLayout.value ?: layout
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                with(d) {
+                    runtime.Root(Modifier.padding(start = l.padLeft.toDp(), top = l.padTop.toDp(), end = l.padRight.toDp(), bottom = l.padBottom.toDp())
+                        .pixelAspect(aspect))
+                }
+                // Over the whole frame, margins included: its first step moves them.
+                CalibrationOverlay(Modifier.fillMaxSize())
+            }
+        }
+        display = pd
+        pd.show()
+        watchVideo()
+        // A restarted stream (encoder error, new layout) while the car shows it.
+        if (ch.focused) startVideoReports()
+    }
+
+    /** An encoder for the picture [config] asks for, not started yet, whose stream goes to the car through [ch]. */
+    private fun encoderFor(ch: VideoChannel, config: VideoConfiguration): VideoEncoder {
+        val (w, h) = resolution(config.codecResolution)
+        val fps = framesOf(config)
         // lateinit: the sink below needs to know whether its encoder is still the current one.
         lateinit var enc: VideoEncoder
         enc = VideoEncoder(w, h, fps, kind = videoCodec, constantBitrate = settings.constantBitrateVideo,
@@ -910,7 +940,7 @@ class CarSession(
                     if (closed || encoder !== enc || configRestarts >= MAX_RESTARTS) return@post
                     configRestarts++
                     net.prototux.aare.SessionAapLog.w("video: the encoder's codec config got lost, starting it again ($configRestarts)")
-                    restartProjection(videoConfig ?: config, rightHandDrive)
+                    replaceEncoder(videoConfig ?: config)
                 }
             }
             override fun onError(e: Exception) {
@@ -918,37 +948,46 @@ class CarSession(
                 main.post {
                     // The session ended, or this encoder was already replaced: nothing to restart.
                     if (closed || encoder !== enc) return@post
-                    restartProjection(videoConfig ?: config, rightHandDrive) {
+                    restartProjection(videoConfig ?: config, driverOnRight) {
                         if (!encoderRestarts.allow()) throw IllegalStateException("the encoder keeps failing", e)
                     }
                 }
             }
         })
-        enc.start()
-        encoder = enc
+        return enc
+    }
 
-        showLayout(layout, dpi, rightHandDrive)
-        applyChrome(config)
-        // Assigned before show(), so that a failing show() still has teardownVideo() release the display.
-        val pd = ProjectionDisplay(context, w, h, dpi, enc.inputSurface) {
-            val d = LocalDensity.current
-            val l = projectionLayout.value ?: layout
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
-                with(d) {
-                    runtime.Root(Modifier.padding(start = l.padLeft.toDp(), top = l.padTop.toDp(), end = l.padRight.toDp(), bottom = l.padBottom.toDp())
-                        .pixelAspect(aspect))
-                }
-                // Over the whole frame, margins included: its first step moves them.
-                CalibrationOverlay(Modifier.fillMaxSize())
-            }
+    private fun framesOf(config: VideoConfiguration): Int = if (config.frameRate == VideoFrameRateType.VIDEO_FPS_60) 60 else 30
+
+    /**
+     * Darb: a new encoder in place of one that's stuck, under the same screen. The page the driver has
+     * open stays open, and a phone that's busy enough already doesn't have to draw it all from the start.
+     * Main thread.
+     */
+    private fun replaceEncoder(config: VideoConfiguration) {
+        val ch = video ?: return
+        val pd = display ?: return
+        try {
+            logVideo()
+            pd.setSurface(null) // before its surface goes
+            encoder?.stop(); encoder = null
+            val enc = encoderFor(ch, config)
+            enc.start()
+            encoder = enc
+            pd.setSurface(enc.inputSurface)
+            pd.invalidate()
+            watchVideo()
+        } catch (failure: Exception) {
+            net.prototux.aare.SessionAapLog.w("video: a new encoder didn't start, the whole projection again", failure)
+            restartProjection(config, driverOnRight)
         }
-        display = pd
-        pd.show()
+    }
+
+    /** Looks from now on whether pictures come out of the encoder. Main thread. */
+    private fun watchVideo() {
         videoWatch.frameAt(SystemClock.elapsedRealtime())
         main.removeCallbacks(stallCheck)
         main.postDelayed(stallCheck, videoWatch.stallCheckMs)
-        // A restarted stream (encoder error, new layout) while the car shows it.
-        if (ch.focused) startVideoReports()
     }
 
     /** Starts the projection again, with a new encoder, unless [check] throws. Main thread. */
@@ -995,7 +1034,7 @@ class CarSession(
             val config = videoConfig
             if (action is VideoWatch.StallAction.Restart && config != null) {
                 DiagLog.add(action.line)
-                return restartProjection(config, driverOnRight) // which looks again by itself
+                return replaceEncoder(config) // which looks again by itself
             }
             main.postDelayed(this, videoWatch.stallCheckMs)
         }

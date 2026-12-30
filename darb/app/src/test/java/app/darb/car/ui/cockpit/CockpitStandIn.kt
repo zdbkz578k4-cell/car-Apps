@@ -64,9 +64,10 @@ internal fun cockpitState(look: String, night: Boolean = true): CarUiState = Car
     )
 }
 
-/** [state] on a car's screen of [w] by [h] dp, with [app] where an app would be. To be closed. */
+/** [state] on a car's screen of [w] by [h] dp, with [app] where an app would be and [map] where its map would. To be closed. */
 internal fun cockpit(
     w: Int, h: Int, state: CarUiState, actions: CarActions = DrawnScreen.noActions, speed: () -> Int? = { 96 }, arabic: Boolean = true, trip: Trip? = null,
+    map: @Composable (CarAppEntry, Modifier) -> Unit = { _, m -> Box(m) },
     app: @Composable (CarAppEntry, Modifier) -> Unit = { _, m -> Box(m) },
 ): DrawnScreen<ComponentActivity> {
     RuntimeEnvironment.setQualifiers("${if (arabic) "ar-ldrtl" else "en-ldltr"}-w${w}dp-h${h}dp-${if (w > h) "land" else "port"}-mdpi")
@@ -74,7 +75,7 @@ internal fun cockpit(
         it.activity.setContent {
             CompositionLocalProvider(LocalSpeedSource provides { speed()?.let { v -> ShownSpeed(v, miles = false) } }, LocalWallClock provides { EVENING }, LocalPicturesNow provides true,
                 LocalTripSource provides { trip }) {
-                CarTheme(night = state.night, theme = state.theme) { CarShell(state, actions, appContent = app, navMap = { _, m -> Box(m) }) }
+                CarTheme(night = state.night, theme = state.theme) { CarShell(state, actions, appContent = app, navMap = map) }
             }
         }
     }

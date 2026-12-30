@@ -10,17 +10,24 @@ internal class StuckSound {
     /** Twice as long after each time, so that a phone that's only slow to begin gets there. */
     private var patienceMs = FIRST_MS
     private var place = -1L
-    private var since = 0L
+    private var last = 0L
+    private var waited = 0L
 
-    /** Asked now and then while it waits at [positionMs] with [aheadMs] loaded after it: whether to begin again from there. */
+    /**
+     * Asked every [EVERY_MS] while it waits at [positionMs] with [aheadMs] loaded after it: whether to
+     * begin again from there. When the asking itself was held up, that time counts as two turns at most.
+     */
     fun at(now: Long, positionMs: Long, aheadMs: Long): Boolean {
+        val gone = (now - last).coerceAtMost(EVERY_MS * 2)
+        last = now
         if (aheadMs < ENOUGH_MS || positionMs != place) {
             place = positionMs
-            since = now
+            waited = 0
             return false
         }
-        if (now - since < patienceMs) return false
-        since = now
+        waited += gone
+        if (waited < patienceMs) return false
+        waited = 0
         patienceMs = (patienceMs * 2).coerceAtMost(FIRST_MS * 8)
         return true
     }
@@ -33,6 +40,7 @@ internal class StuckSound {
 
     companion object {
         const val FIRST_MS = 10_000L
+        const val EVERY_MS = 2_000L
         /** More than the player itself waits for before it goes on. */
         const val ENOUGH_MS = 8_000L
     }

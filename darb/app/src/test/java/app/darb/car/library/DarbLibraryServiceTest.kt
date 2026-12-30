@@ -129,6 +129,13 @@ class DarbLibraryServiceTest {
         }
     }
 
+    /** Heard for a good while: by the app's clock too, which falls behind the sound here when the computer is busy. */
+    private fun wellInto() {
+        until("it's heard", seconds = 30) { browser.isPlaying }
+        val since = SystemClock.elapsedRealtime()
+        until("well into it", seconds = 30) { browser.currentPosition > 4_000 && SystemClock.elapsedRealtime() - since > 4_000 }
+    }
+
     private fun told() = "state ${browser.playbackState}, playWhenReady ${browser.playWhenReady}, held back ${browser.playbackSuppressionReason}, " +
         "at ${browser.currentPosition}, ${browser.currentMediaItem?.mediaId}, error ${browser.playerError?.message}, notices $notices, asked ${server.asked.takeLast(5)}"
 
@@ -357,7 +364,7 @@ class DarbLibraryServiceTest {
         carArrives()
         val surah = surahs()[6]
         choose(surah)
-        until("well into it", seconds = 30) { browser.currentPosition > 4_000 }
+        wellInto()
         stop()
         notices.clear()
         start()

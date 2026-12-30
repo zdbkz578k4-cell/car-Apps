@@ -21,6 +21,7 @@ class VideoWatch(
      * Darb: a screen that was redrawn and still gave no frame for this long has an encoder that's
      * stuck. On a phone so busy that a call between processes takes over a second, Android loses
      * what it passed along with it, and an encoder whose pictures never come back takes no more.
+     * Time in which the ticks themselves were held up doesn't count: nothing was redrawn in it.
      */
     private val stuckMs: Long = 8_000L,
 ) {
@@ -82,6 +83,9 @@ class VideoWatch(
     /** Darb: the silence that ends in a new encoder: twice as long after each, so that a phone that's only slow isn't kept busy with them. */
     private var patienceMs = stuckMs
     private var restartedMs: Long? = null
+    /** Darb: the silence so far, a long pause between two ticks counted as two ticks, and the last one looked at. */
+    private var waitedMs = 0L
+    private var tickMs = 0L
 
     /**
      * A frame came out of the encoder. Also where the count starts: the projection shown, or the
@@ -92,7 +96,11 @@ class VideoWatch(
     /** Every [stallCheckMs]. [focused]: the car shows the projection. */
     fun onStallTick(nowMs: Long, focused: Boolean): StallAction {
         val quiet = nowMs - lastFrameMs
-        if (focused && quiet > patienceMs) {
+        // From the last frame, or from the last tick if none came since.
+        if (!focused || lastFrameMs >= tickMs) waitedMs = 0
+        if (focused) waitedMs += (nowMs - maxOf(tickMs, lastFrameMs)).coerceAtMost(stallCheckMs * 2)
+        tickMs = nowMs
+        if (focused && waitedMs > patienceMs) {
             patienceMs = (patienceMs * 2).coerceAtMost(stuckMs * 8)
             restartedMs = nowMs
             stalled = false

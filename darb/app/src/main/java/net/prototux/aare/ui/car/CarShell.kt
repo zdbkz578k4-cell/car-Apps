@@ -200,6 +200,8 @@ internal fun ContentArea(
     /** Darb: the rail lies over this area. Keeps clear of it everything but an app that [fills] the screen. */
     apart: Modifier = Modifier,
     fills: (CarAppEntry) -> Boolean = { false },
+    /** Darb: the screen to show. A page that fades out as the way leads home stays itself until it's gone. */
+    shown: CarScreen = state.screen,
 ) {
     val gutter = LocalCarDimens.current.gutter
     // Give rotary / D-pad head units a starting point: focus lands on the first focusable of each
@@ -226,7 +228,7 @@ internal fun ContentArea(
         }
     }
     AnimatedContent(
-        targetState = state.screen,
+        targetState = shown,
         transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
         modifier = modifier.fillMaxHeight().onFocusChanged { contentFocused = it.hasFocus }
             .focusRequester(focusEntry).rotaryArea(),

@@ -76,10 +76,11 @@ internal fun Cockpit(
             val home = state.screen == CarScreen.Dashboard
             CompositionLocalProvider(LocalLook provides look, LocalFinish provides look.finish, LocalWritten provides written, LocalBehind provides behind, LocalOpening provides opening, LocalUnit provides plan.unit) {
                 PlateBehind(plan, look, behind, sharp = home)
-                AnimatedContent(home, Modifier.fillMaxSize(), transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }, label = "cockpit") { atHome ->
-                    if (atHome) FromTheLeft { Home(plan, state, actions, navMap, page, opening) }
+                // One page for everything but the home screen, which keeps what it shows while it fades out.
+                AnimatedContent(state.screen, Modifier.fillMaxSize(), transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }, contentKey = { it == CarScreen.Dashboard }, label = "cockpit") { screen ->
+                    if (screen == CarScreen.Dashboard) FromTheLeft { Home(plan, state, actions, navMap, page, opening) }
                     // The page's own backdrop stays until a map on it is drawn.
-                    else CompositionLocalProvider(LocalMapCurtain provides { PlateBehind(plan, look, behind, sharp = false) }) { Beside(plan, state, actions, appContent, navMap, DpSize(w, h)) }
+                    else CompositionLocalProvider(LocalMapCurtain provides { PlateBehind(plan, look, behind, sharp = false) }) { Beside(plan, state, screen, actions, appContent, navMap, DpSize(w, h)) }
                 }
             }
             overlay(Modifier.align(Alignment.BottomCenter))
@@ -95,11 +96,11 @@ internal fun Cockpit(
  */
 @Composable
 private fun Beside(
-    plan: Plan, state: CarUiState, actions: CarActions, appContent: @Composable (CarAppEntry, Modifier) -> Unit, navMap: @Composable (CarAppEntry, Modifier) -> Unit, area: DpSize,
+    plan: Plan, state: CarUiState, screen: CarScreen, actions: CarActions, appContent: @Composable (CarAppEntry, Modifier) -> Unit, navMap: @Composable (CarAppEntry, Modifier) -> Unit, area: DpSize,
 ) {
     if (state.barHideable) {
         Box(Modifier.fillMaxSize()) {
-            ContentArea(state, actions, appContent, navMap, Modifier.fillMaxSize())
+            ContentArea(state, actions, appContent, navMap, Modifier.fillMaxSize(), shown = screen)
             val side = when { plan.railAcross -> Alignment.BottomCenter; plan.mirrored -> AbsoluteAlignment.CenterRight; else -> AbsoluteAlignment.CenterLeft }
             HiddenBar(state, actions, area, barButtonDefaultX(plan.railAcross, plan.mirrored), side) { Rail(plan, state, actions, beside = true, placed = false) }
         }
@@ -117,7 +118,7 @@ private fun Beside(
     FromTheLeft {
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalLayoutDirection provides written, LocalWholeMap provides map) {
-                ContentArea(state, actions, appContent, navMap, Modifier.fillMaxSize(), apart = map.apart, fills = { it.drawsItsMap })
+                ContentArea(state, actions, appContent, navMap, Modifier.fillMaxSize(), apart = map.apart, fills = { it.drawsItsMap }, shown = screen)
             }
             if (map.shown) Hud(plan, hud, state, actions, map)
             Rail(plan, state, actions, beside = true, map = map.takeIf { it.shown })

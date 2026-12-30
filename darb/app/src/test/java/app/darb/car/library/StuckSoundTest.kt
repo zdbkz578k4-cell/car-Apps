@@ -21,6 +21,14 @@ class StuckSoundTest {
         assertEquals(emptyList<Long>(), StuckSound().waits(0, 600_000, at = { it / 4 }))
     }
 
+    @Test fun `time in which the phone itself stood still isn't the player's`() {
+        val sound = StuckSound()
+        assertEquals(emptyList<Long>(), sound.waits(0, 2_000))
+        // Asked half a minute late, then as usual: it had no turn in between to show that it plays.
+        assertEquals(false, sound.at(32_000, 727, 89_000))
+        assertEquals(listOf(36_000L), sound.waits(34_000, 38_000))
+    }
+
     @Test fun `after playing well a new trouble is mended as soon as the first`() {
         val sound = StuckSound()
         assertEquals(listOf(10_000L), sound.waits(0, 12_000))

@@ -8,6 +8,7 @@ import android.view.SurfaceView
 import androidx.car.app.model.Alert
 import androidx.car.app.model.AlertCallback
 import androidx.car.app.model.CarIcon
+import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.PlaceListMapTemplate
 import androidx.car.app.model.Template
 import androidx.car.app.navigation.model.MapTemplate
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,6 +62,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
 import net.prototux.aare.R
@@ -101,6 +105,10 @@ fun CarAppScreen(conn: CarAppConnection, runtime: CarRuntime, modifier: Modifier
             else Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer))
         }
         when {
+            // Darb: in a card, whose touch opens the app, only who says it and what: all of it, without buttons that can't be pressed there.
+            compact && conn.status == CarAppConnection.Status.FAILED -> CardNotice(conn.info.icon, conn.error ?: stringResource(R.string.common_something_went_wrong))
+            compact && template == null -> CardNotice(conn.info.icon, null)
+            compact && template is MessageTemplate && !template.isLoading -> CardNotice(conn.info.icon, template.message.toString())
             conn.status == CarAppConnection.Status.FAILED -> AppMessage(conn, conn.error ?: stringResource(R.string.common_something_went_wrong), retry = { conn.connect() })
             template == null -> AppMessage(conn, null, retry = null)
             // A new screen (new template id) starts fresh; refreshes keep scroll position and input.
@@ -187,6 +195,21 @@ private fun AppMessage(conn: CarAppConnection, message: String?, retry: (() -> U
                         .carClickable(MaterialTheme.shapes.extraLarge, onClick = retry).padding(horizontal = 32.dp, vertical = 18.dp),
                 )
             }
+        }
+    }
+}
+
+/** Darb: what an app says instead of its map, as large as a card of the home screen lets it all be read; nothing yet: it's still starting. */
+@Composable
+internal fun CardNotice(icon: Bitmap?, words: String?) = OverMap {
+    val scheme = MaterialTheme.colorScheme
+    BoxWithConstraints(Modifier.fillMaxSize().background(scheme.surface.copy(alpha = if (words == null) 0f else .84f)), contentAlignment = Alignment.Center) {
+        val high = maxHeight
+        Column(Modifier.padding(horizontal = maxWidth * .07f, vertical = high * .05f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(high * .05f)) {
+            icon?.let { Image(it.asImageBitmap(), null, Modifier.size(high * .22f).clip(CircleShape)) }
+            if (words == null) CircularProgressIndicator(Modifier.size(high * .16f))
+            else Text(words, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium.copy(lineHeight = 1.4.em), color = scheme.onSurface, textAlign = TextAlign.Center,
+                autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = (high.value * .085f).coerceIn(14f, 26f).sp, stepSize = .5.sp))
         }
     }
 }
