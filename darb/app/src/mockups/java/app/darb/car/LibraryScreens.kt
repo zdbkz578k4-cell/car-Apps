@@ -175,6 +175,7 @@ class LibraryScreens {
             theme = CarThemes.byId(look)
             layout = if (look == "darb") CarLayout.ROAD else CarLayout.COCKPIT
             apps += CarAppEntry(LibraryNow.APP_ID, context.packageName, "درب", Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), CarAppKind.MEDIA)
+            apps += CarAppEntry("phone", context.packageName, "الهاتف", Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), CarAppKind.PHONE)
             activeMediaAppId = LibraryNow.APP_ID
             screen = CarScreen.App(LibraryNow.APP_ID)
         }
@@ -228,6 +229,7 @@ class LibraryScreens {
     private fun MediaItem.title() = mediaMetadata.title.toString()
 
     @Test fun quran() = shot("quran", CITY)
+    @Test fun quranLarge() = shot("quranLarge", CITY, width = 1280, height = 720)
     @Test fun quranDay() = shot("quranDay", TITANIUM, night = false)
     @Test fun quranRoads() = shot("quranRoads", "darb")
     @Test fun letters() = shot("letters", TITANIUM) { ui -> ui.open("كل القرّاء بالحروف") }
