@@ -56,8 +56,31 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # أجهزة GitHub تتشارك عناوينها، فيردّها مستودع Maven المركزي أحيانًا بـ«طلبات كثيرة» وينقطع البناء.
+      # لذلك تُسأل قبله نسخة جوجل منه، ومستودع إضافات Gradle.
+      - name: Ask Maven Central last
+        if: steps.ver.outputs.work == 'true'
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/central-last.gradle <<'END'
+          settingsEvaluated { settings ->
+              [settings.pluginManagement, settings.dependencyResolutionManagement].each {
+                  def stores = it.repositories
+                  def copy = stores.maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  stores.remove(copy)
+                  stores.addFirst(copy)
+                  def central = stores.getByName('MavenRepo')
+                  stores.remove(central)
+                  stores.addLast(central)
+              }
+          }
+          END
+
       - name: Tests
         if: steps.ver.outputs.work == 'true'
+        env:
+          # وإصدارات أندرويد التي تعمل عليها الاختبارات من النسخة نفسها.
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
         run: ./gradlew :aap:test :app:testDebugUnitTest
 
       - name: Build without signing
