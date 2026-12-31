@@ -1,0 +1,13 @@
+{
+  "versionCode": 300,
+  "versionName": "0.3.0",
+  "apkUrl": "https://github.com/zdbkz578k4-cell/car-Apps/releases/download/darb-v0.3.0/Darb-0.3.0.apk",
+  "sha256": "a265d02fe26d339465ad24601033d2451f450a7b7d60d5976834e1dcfad7a73a",
+  "size": 23195827,
+  "light": {
+    "apkUrl": "https://github.com/zdbkz578k4-cell/car-Apps/releases/download/darb-v0.3.0/Darb-0.3.0-light.apk",
+    "sha256": "760a752b3fdeac54d0b5bce0308aa06b2c874654fc58e19680f446c80ea760e6",
+    "size": 23195607
+  },
+  "notes": "• «درب» يحدّث نفسه من الآن: يخبرك بالنسخة الجديدة، وتثبّتها بلمسة من صفحته الأولى.\n• عدّاد «تيتانيوم» لا يغيب لحظةَ التبديل بين الليل والنهار."
+}
