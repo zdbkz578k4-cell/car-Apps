@@ -1,13 +1,13 @@
 {
-  "versionCode": 300,
-  "versionName": "0.3.0",
-  "apkUrl": "https://github.com/zdbkz578k4-cell/car-Apps/releases/download/darb-v0.3.0/Darb-0.3.0.apk",
-  "sha256": "a265d02fe26d339465ad24601033d2451f450a7b7d60d5976834e1dcfad7a73a",
-  "size": 23195827,
+  "versionCode": 301,
+  "versionName": "0.3.1",
+  "apkUrl": "https://github.com/zdbkz578k4-cell/car-Apps/releases/download/darb-v0.3.1/Duroob-0.3.1.apk",
+  "sha256": "084296aa196a30f94c683d9f4161ba4038a69471435fa7233b0b7f43bf385b1a",
+  "size": 23305939,
   "light": {
-    "apkUrl": "https://github.com/zdbkz578k4-cell/car-Apps/releases/download/darb-v0.3.0/Darb-0.3.0-light.apk",
-    "sha256": "760a752b3fdeac54d0b5bce0308aa06b2c874654fc58e19680f446c80ea760e6",
-    "size": 23195607
+    "apkUrl": "https://github.com/zdbkz578k4-cell/car-Apps/releases/download/darb-v0.3.1/Duroob-0.3.1-light.apk",
+    "sha256": "aa4bc78c64353a56940173645f333f0558a6c1f850a7716d11903348210fb46c",
+    "size": 23305719
   },
-  "notes": "• «درب» يحدّث نفسه من الآن: يخبرك بالنسخة الجديدة، وتثبّتها بلمسة من صفحته الأولى.\n• عدّاد «تيتانيوم» لا يغيب لحظةَ التبديل بين الليل والنهار."
+  "notes": "• اسم التطبيق صار «دروب».\n• أيقونة جديدة: زر تشغيل السيارة وعليه الاسم."
 }
