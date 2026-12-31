@@ -207,7 +207,10 @@ class DarbLibraryServiceTest {
         pump(30)
     }
 
-    private fun heard(surah: Int) = { abs((car?.tone ?: 0) - SoundServer.tone(surah)) <= 10 }
+    /** Heard in the car, and known to the screens: the sound has a thread of its own, and may be there before the word of it. */
+    private fun heard(surah: Int) = {
+        browser.isPlaying && browser.currentMediaItem?.mediaId?.substringAfterLast('/') == "$surah" && abs((car?.tone ?: 0) - SoundServer.tone(surah)) <= 10
+    }
 
     private fun current(): Int = browser.currentMediaItem!!.mediaId.substringAfterLast('/').toInt()
 
