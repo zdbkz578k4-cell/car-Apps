@@ -15,7 +15,7 @@ import org.junit.Test
 class PlanTest {
     private val screens = listOf(
         800 to 480, 914 to 549, 1024 to 600, 960 to 540, 1024 to 768, 1280 to 480, 1280 to 720, 1280 to 768, 1280 to 800, 1360 to 768, 1440 to 540,
-        1600 to 720, 1600 to 900, 1707 to 640, 1920 to 720, 1920 to 1080, 2560 to 960, 720 to 1280, 600 to 1024, 768 to 1024, 768 to 1152, 1080 to 1920,
+        1600 to 720, 1600 to 900, 1707 to 640, 1920 to 720, 1920 to 1080, 2560 to 960, 1440 to 480, 1536 to 598, 1920 to 640, 2331 to 774, 720 to 1280, 600 to 1024, 768 to 1024, 768 to 1152, 1080 to 1920,
     )
 
     private fun every(check: (name: String, plan: Plan) -> Unit) {

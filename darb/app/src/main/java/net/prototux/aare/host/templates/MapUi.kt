@@ -89,6 +89,7 @@ import net.prototux.aare.R
 import net.prototux.aare.ui.theme.LocalCarDimens
 import net.prototux.aare.ui.car.CarFocusVisibility
 import net.prototux.aare.ui.car.CarKnobCapture
+import net.prototux.aare.ui.car.LocalInSplitPane
 import net.prototux.aare.ui.car.carClickable
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -98,6 +99,8 @@ import kotlin.math.roundToInt
 /** Bounds (in root px) of the map and of everything floating over it. */
 internal class ObstructionRegistry {
     var map by mutableStateOf(Rect.Zero)
+    /** Darb: as much of [map] as the car leaves free: a whole map goes on beyond it, to the screen's edge. */
+    var page by mutableStateOf(Rect.Zero)
     val rects = mutableStateMapOf<Any, Rect>()
 }
 
@@ -114,10 +117,11 @@ internal val LocalCompactMap = staticCompositionLocalOf { false }
 /**
  * Darb: a map that fills the screen, with the screen's own parts lying over it (the rail, the small
  * gauge). The app's cards keep [room] free at its sides for them, and whatever of the app isn't a map
- * is laid out [apart], clear of them.
+ * is laid out [apart], clear of them. The map itself goes [beyond] the page to the edge of the car's
+ * screen, where a round corner may cut it: nothing else does, and the app is told so.
  */
 @Stable
-internal class WholeMap(val room: PaddingValues, val apart: Modifier) {
+internal class WholeMap(val room: PaddingValues, val apart: Modifier, val beyond: Modifier = Modifier) {
     /** Those parts, in root px: the app is told that they cover its map. */
     val covered = mutableStateMapOf<Any, Rect>()
     internal var maps by mutableIntStateOf(0)
@@ -127,6 +131,10 @@ internal class WholeMap(val room: PaddingValues, val apart: Modifier) {
 }
 
 internal val LocalWholeMap = staticCompositionLocalOf<WholeMap?> { null }
+
+/** Darb: the page's size, or that of a [WholeMap]: for the app's map, and for the touches on it. */
+@Composable
+internal fun Modifier.wholeMapSize(): Modifier = fillMaxSize().then(LocalWholeMap.current?.beyond?.takeIf { !LocalInSplitPane.current } ?: Modifier)
 
 /** Lies over [map]: the app is told that it's covered here, and a touch here doesn't reach it. */
 @Composable
@@ -218,9 +226,9 @@ internal fun MapScaffold(
         onDispose { if (panState.value) delegate?.let { d -> safeCall("onPanModeChanged") { d.sendPanModeChanged(false, host.done) } } }
     }
 
-    Box(modifier.fillMaxSize().onGloballyPositioned { registry.map = it.boundsInRoot() }) {
+    Box(modifier.fillMaxSize().onGloballyPositioned { registry.page = it.boundsInRoot() }) {
         // The app's map surface itself is behind this, drawn by CarAppScreen (it must outlive templates).
-        Box(Modifier.fillMaxSize().mapGestures(host, canPan = { canPan }) { onMapDrag() })
+        Box(Modifier.wholeMapSize().onGloballyPositioned { registry.map = it.boundsInRoot() }.mapGestures(host, canPan = { canPan }) { onMapDrag() })
         CompositionLocalProvider(
             LocalObstructions provides registry,
             LocalPanControl provides PanControl(panMode) { setPan(!panState.value) },
@@ -250,7 +258,7 @@ internal fun MapScaffold(
 private fun CompactMapScaffold(modifier: Modifier, overlay: (@Composable BoxWithConstraintsScope.() -> Unit)?) {
     val registry = remember { ObstructionRegistry() }
     val gutter = LocalCarDimens.current.gutter
-    Box(modifier.fillMaxSize().onGloballyPositioned { registry.map = it.boundsInRoot() }) {
+    Box(modifier.fillMaxSize().onGloballyPositioned { registry.map = it.boundsInRoot(); registry.page = registry.map }) {
         if (overlay != null) {
             CompositionLocalProvider(LocalObstructions provides registry, LocalInCard provides true) {
                 BoxWithConstraints(Modifier.fillMaxSize().padding(gutter)) { overlay() }
@@ -270,11 +278,12 @@ private fun ReportAreas(registry: ObstructionRegistry, panState: androidx.compos
     LaunchedEffect(registry, host, bottomInsetPx, covered) {
         var lastVisible: List<Int>? = null
         var lastStable: List<Int>? = null
-        snapshotFlow { Triple(registry.map, registry.rects.values + covered?.values.orEmpty(), panState.value) }
+        snapshotFlow { Triple(registry.map to registry.page, registry.rects.values + covered?.values.orEmpty(), panState.value) }
             .distinctUntilChanged()
-            .collect { (map, rects, pan) ->
-                if (map.width <= 0f || map.height <= 0f) return@collect
-                val whole = MapGeometry.unobstructed(map.toBox(), rects.map { it.toBox() })
+            .collect { (places, rects, pan) ->
+                val (map, page) = places
+                if (map.width <= 0f || map.height <= 0f || page.width <= 0f || page.height <= 0f) return@collect
+                val whole = MapGeometry.unobstructed(page.toBox(), rects.map { it.toBox() })
                 // never more than a quarter of the free height, so a small card keeps a usable area
                 val inset = bottomInsetPx.coerceIn(0f, maxOf(0f, whole.height / 4f))
                 val free = MapGeometry.Box(whole.left, whole.top, whole.right, whole.bottom - inset)

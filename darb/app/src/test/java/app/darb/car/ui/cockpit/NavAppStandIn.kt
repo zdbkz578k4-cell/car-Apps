@@ -13,6 +13,7 @@ import androidx.car.app.navigation.model.Step
 import androidx.car.app.navigation.model.TravelEstimate
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import java.util.TimeZone
@@ -36,6 +37,7 @@ private fun symbol() = Action.Builder().setIcon(CarIcon.APP_ICON).setOnClickList
 internal class NavHostStandIn(override val night: Boolean, private val icon: ImageBitmap? = null) : TemplateHost {
     var visible: Rect? = null
     var clicks = 0
+    var clicked: Offset? = null
     override val driving = true
     override val appLabel = "الخرائط"
     override fun contentLimit(type: Int) = 6
@@ -49,5 +51,5 @@ internal class NavHostStandIn(override val night: Boolean, private val icon: Ima
     override fun mapScroll(dx: Float, dy: Float) = Unit
     override fun mapFling(vx: Float, vy: Float) = Unit
     override fun mapScale(focusX: Float, focusY: Float, factor: Float) = Unit
-    override fun mapClick(x: Float, y: Float) { clicks++ }
+    override fun mapClick(x: Float, y: Float) { clicks++; clicked = Offset(x, y) }
 }

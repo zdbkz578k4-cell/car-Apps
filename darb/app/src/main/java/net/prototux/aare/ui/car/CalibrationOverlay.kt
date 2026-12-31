@@ -3,9 +3,11 @@ package net.prototux.aare.ui.car
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -13,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -43,7 +46,11 @@ private val Line = Color(0x99FFFFFF)
 @Composable
 fun CalibrationOverlay(modifier: Modifier = Modifier) {
     val state by CalibrationHub.state.collectAsState()
-    val s = state
+    CalibrationPicture(state, modifier)
+}
+
+@Composable
+internal fun CalibrationPicture(s: CalState, modifier: Modifier) {
     if (s !is CalState.Area && s !is CalState.Target && s !is CalState.Verify) return
     BoxWithConstraints(modifier.background(Color.Black)) {
         val density = LocalDensity.current
@@ -84,10 +91,11 @@ private fun Message(text: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Number(n: String, centre: Offset, radius: Float) {
+private fun BoxScope.Number(n: String, centre: Offset, radius: Float) {
     val d = LocalDensity.current
     Box(
-        Modifier.offset { IntOffset((centre.x - radius).roundToInt(), (centre.y - radius).roundToInt()) }
+        // Darb: from the left in every language, as the target it stands in is drawn.
+        Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset((centre.x - radius).roundToInt(), (centre.y - radius).roundToInt()) }
             .size(with(d) { (radius * 2).toDp() }),
         contentAlignment = Alignment.Center,
     ) {

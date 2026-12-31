@@ -33,11 +33,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import net.prototux.aare.R
@@ -119,6 +121,8 @@ private fun BarRevealButton(
     val buttonPx = with(density) { d.touchTarget.toPx() }
     val travelX = (with(density) { area.width.toPx() } - buttonPx - marginPx * 2).coerceAtLeast(0f)
     val travelY = (with(density) { area.height.toPx() } - buttonPx - marginPx * 2).coerceAtLeast(0f)
+    // Darb: its place counts from where the writing starts, a finger's way from the left.
+    val along = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     val scale by animateFloatAsState(if (dragged != null) 1.1f else 1f, tween(120), label = "bar button scale")
     val opacity = if (dragged != null) 0.9f else 0.6f
     val fill = MaterialTheme.colorScheme.primaryContainer
@@ -129,14 +133,14 @@ private fun BarRevealButton(
             .size(d.touchTarget)
             // Floats over the screen: a knob tilt reaches it by its centre, see rotaryArea.
             .rotaryArea(floating = true)
-            .pointerInput(travelX, travelY) {
+            .pointerInput(travelX, travelY, along) {
                 detectDragGesturesAfterLongPress(
                     onDragStart = { dragged = current },
                     onDrag = { change, drag ->
                         change.consume()
                         val from = dragged ?: current
                         dragged = Offset(
-                            if (travelX > 0f) ((from.x * travelX + drag.x) / travelX).coerceIn(0f, 1f) else from.x,
+                            if (travelX > 0f) ((from.x * travelX + along * drag.x) / travelX).coerceIn(0f, 1f) else from.x,
                             if (travelY > 0f) ((from.y * travelY + drag.y) / travelY).coerceIn(0f, 1f) else from.y,
                         )
                     },

@@ -11,8 +11,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.darb.car.ui.InFrame
 import app.darb.car.drive.LocalSpeedSource
 import app.darb.car.drive.LocalTripSource
 import app.darb.car.drive.ShownSpeed
@@ -35,8 +38,10 @@ import com.android.resources.LayoutDirection
 import com.android.resources.ScreenOrientation
 import java.util.Locale
 import java.util.TimeZone
+import net.prototux.aare.car.ProjectionLayout
 import net.prototux.aare.car.Weather
 import net.prototux.aare.host.templates.RenderTemplate
+import net.prototux.aare.host.templates.wholeMapSize
 import net.prototux.aare.notify.PhoneGuidance
 import net.prototux.aare.ui.car.CarAppEntry
 import net.prototux.aare.ui.car.CarAppKind
@@ -72,6 +77,21 @@ class CockpitMockups {
     @Test fun wideCityDay() = shot(1920, 720, "darb_city", night = false)
     @Test fun wideTitaniumNight() = shot(1920, 720, "darb_titanium", night = true)
     @Test fun ultraWideCityNight() = shot(1280, 480, "darb_city", night = true)
+    // As wide as the seventeen-inch screens of General Motors' cars, up to three times their height.
+    @Test fun gmCityNight() = shot(1536, 598, "darb_city", night = true)
+    @Test fun gmTitaniumDay() = shot(1536, 598, "darb_titanium", night = false)
+    @Test fun gmMapCityNight() = shot(1536, 598, "darb_city", night = true) { screen = CarScreen.App("maps") }
+    @Test fun gmLibraryCityDay() = shot(1536, 598, "darb_city", night = false) { screen = CarScreen.App(LibraryNow.APP_ID) }
+    @Test fun gmWidestCityDay() = shot(1920, 640, "darb_city", night = false)
+    @Test fun gmWidestTitaniumNight() = shot(1920, 640, "darb_titanium", night = true)
+    @Test fun gmWidestMapTitaniumDay() = shot(1920, 640, "darb_titanium", night = false) { screen = CarScreen.App("maps") }
+
+    // A screen whose right end is round and whose top slopes: the car asks to keep its buttons and cards off both.
+    private val round = listOf(0, 34, 88, 0)
+    @Test fun gmRoundCityNight() = shot(1536, 598, "darb_city", night = true, edges = round)
+    @Test fun gmRoundTitaniumDay() = shot(1536, 598, "darb_titanium", night = false, edges = round)
+    @Test fun gmRoundMapCityNight() = shot(1536, 598, "darb_city", night = true, edges = round) { screen = CarScreen.App("maps") }
+    @Test fun gmRoundLibraryTitaniumDay() = shot(1536, 598, "darb_titanium", night = false, edges = round) { screen = CarScreen.App(LibraryNow.APP_ID) }
     @Test fun uprightCityNight() = shot(720, 1280, "darb_city", night = true)
     @Test fun uprightTitaniumDay() = shot(720, 1280, "darb_titanium", night = false)
     @Test fun squareCityDay() = shot(1024, 768, "darb_city", night = false)
@@ -116,7 +136,7 @@ class CockpitMockups {
     @Test fun tripUprightEnglish() = shot(720, 1280, "darb_titanium", night = true, arabic = false, trip = Trip(126_400.0, 102 * 60_000L, 102 * 60_000L, 1))
 
     /** [trip]: that page of the gauge, with this on it. */
-    private fun shot(width: Int, height: Int, look: String, night: Boolean, speed: Int? = 96, arabic: Boolean = true, trip: Trip? = null, change: CarUiState.() -> Unit = {}) {
+    private fun shot(width: Int, height: Int, look: String, night: Boolean, speed: Int? = 96, arabic: Boolean = true, trip: Trip? = null, edges: List<Int> = listOf(0, 0, 0, 0), change: CarUiState.() -> Unit = {}) {
         paparazzi.unsafeUpdateConfig(deviceConfig = screen(width, height, arabic))
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Riyadh"))
         Locale.setDefault(if (arabic) Locale("ar", "SA") else Locale.UK)
@@ -128,9 +148,10 @@ class CockpitMockups {
                 LocalSpeedSource provides { speed?.let { ShownSpeed(it, miles = false) } }, LocalWallClock provides { if (night) EVENING else MORNING },
                 LocalPicturesNow provides true, LocalTripSource provides { trip }, LocalFirstPage provides if (trip != null) GaugePage.TRIP else GaugePage.SPEED,
             ) {
-                CarTheme(night = state.night, theme = state.theme) {
-                    CarShell(state, DarbMockups.NoActions, appContent = { app, m -> if (app.isNavigation) Route(night, m) else MapStandIn(night, m) }, navMap = { _, m -> MapStandIn(night, m) })
-                }
+                val (left, top, right, bottom) = with(LocalDensity.current) { edges.map { it.dp.roundToPx() } }
+                InFrame(with(LocalDensity.current) { ProjectionLayout(width.dp.roundToPx(), height.dp.roundToPx(), 0, 0, 0, 0, left, top, right, bottom) }) { place -> CarTheme(night = state.night, theme = state.theme) {
+                    CarShell(state, DarbMockups.NoActions, appContent = { app, m -> if (app.isNavigation) Route(night, m) else MapStandIn(night, m) }, navMap = { _, m -> MapStandIn(night, m) }, modifier = place)
+                } }
             }
         }
     }
@@ -138,7 +159,7 @@ class CockpitMockups {
     /** A navigation app under way on a made-up map. */
     @Composable
     private fun Route(night: Boolean, modifier: Modifier) = Box(modifier) {
-        MapStandIn(night, Modifier.fillMaxSize())
+        MapStandIn(night, Modifier.wholeMapSize())
         OverMap { RenderTemplate(remember { routeTemplate(if (night) EVENING else MORNING) }, remember { NavHostStandIn(night, icon("+", 0xFF5F6368.toInt()).asImageBitmap()) }, Modifier.fillMaxSize()) }
     }
 

@@ -19,7 +19,9 @@ import app.darb.car.library.Section
 import app.darb.car.library.signs.Photos
 import app.darb.car.prayer.Place
 import app.darb.car.ui.DrawnScreen
+import app.darb.car.ui.InFrame
 import app.darb.car.ui.LocalWallClock
+import net.prototux.aare.car.ProjectionLayout
 import net.prototux.aare.car.Weather
 import net.prototux.aare.ui.car.CarActions
 import net.prototux.aare.ui.car.CarAppEntry
@@ -64,9 +66,12 @@ internal fun cockpitState(look: String, night: Boolean = true): CarUiState = Car
     )
 }
 
-/** [state] on a car's screen of [w] by [h] dp, with [app] where an app would be and [map] where its map would. To be closed. */
+/** A screen of [w] by [h] whose car wants its sides kept free: a round right end, say. */
+internal fun frame(w: Int, h: Int, left: Int = 0, top: Int = 0, right: Int = 0, bottom: Int = 0) = ProjectionLayout(w, h, 0, 0, 0, 0, left, top, right, bottom)
+
+/** [state] on a car's screen of [w] by [h] dp, with [app] where an app would be and [map] where its map would; [frame]: what the car leaves of it. To be closed. */
 internal fun cockpit(
-    w: Int, h: Int, state: CarUiState, actions: CarActions = DrawnScreen.noActions, speed: () -> Int? = { 96 }, arabic: Boolean = true, trip: Trip? = null,
+    w: Int, h: Int, state: CarUiState, actions: CarActions = DrawnScreen.noActions, speed: () -> Int? = { 96 }, arabic: Boolean = true, trip: Trip? = null, frame: ProjectionLayout = frame(w, h),
     map: @Composable (CarAppEntry, Modifier) -> Unit = { _, m -> Box(m) },
     app: @Composable (CarAppEntry, Modifier) -> Unit = { _, m -> Box(m) },
 ): DrawnScreen<ComponentActivity> {
@@ -75,7 +80,7 @@ internal fun cockpit(
         it.activity.setContent {
             CompositionLocalProvider(LocalSpeedSource provides { speed()?.let { v -> ShownSpeed(v, miles = false) } }, LocalWallClock provides { EVENING }, LocalPicturesNow provides true,
                 LocalTripSource provides { trip }) {
-                CarTheme(night = state.night, theme = state.theme) { CarShell(state, actions, appContent = app, navMap = map) }
+                InFrame(frame) { CarTheme(night = state.night, theme = state.theme) { CarShell(state, actions, appContent = app, navMap = map, modifier = it) } }
             }
         }
     }

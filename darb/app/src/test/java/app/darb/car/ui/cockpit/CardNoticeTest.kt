@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 class CardNoticeTest {
     @Test fun `what a navigation app says is whole in the card, on every screen`() {
         val icon = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF20984A.toInt()) }
-        for ((w, h) in listOf(800 to 480, 1024 to 600, 1280 to 720, 1280 to 480, 1024 to 768, 1920 to 720, 720 to 1280)) for (arabic in listOf(true, false)) for (look in listOf(Look.CITY, Look.TITANIUM)) for (night in listOf(true, false)) {
+        for ((w, h) in listOf(800 to 480, 1024 to 600, 1280 to 720, 1280 to 480, 1024 to 768, 1920 to 720, 1536 to 598, 1920 to 640, 720 to 1280)) for (arabic in listOf(true, false)) for (look in listOf(Look.CITY, Look.TITANIUM)) for (night in listOf(true, false)) {
             // Its own message when it's open on the phone as well, then why it doesn't come up at all.
             for (id in listOf(null, R.string.carapp_error_no_answer, R.string.carapp_error_google_only)) {
                 var said = ""

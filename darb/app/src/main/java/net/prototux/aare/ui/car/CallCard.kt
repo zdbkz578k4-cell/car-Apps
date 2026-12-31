@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -116,7 +116,8 @@ private fun InCall(call: CarCall, state: CarUiState, actions: CarActions, modifi
         fun clamp(o: Offset) = Offset(o.x.coerceIn(-maxX, maxX), o.y.coerceIn(0f, maxY))
         Row(
             Modifier.align(Alignment.TopCenter)
-                .offset { clamp(offset).let { IntOffset(it.x.roundToInt(), it.y.roundToInt()) } }
+                // Darb: absolute, as a finger moves: mirrored in Arabic, it went the other way.
+                .absoluteOffset { clamp(offset).let { IntOffset(it.x.roundToInt(), it.y.roundToInt()) } }
                 .onSizeChanged { barSize = it }
                 // Floats over the screen: a knob tilt reaches it by its centre, see rotaryArea.
                 .rotaryArea(floating = true)

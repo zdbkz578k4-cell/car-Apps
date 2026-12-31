@@ -9,7 +9,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,6 +36,8 @@ import app.darb.car.library.signs.Covers
 import app.darb.car.library.signs.Finish
 import app.darb.car.library.signs.SignFace
 import app.darb.car.library.signs.SignPainter
+import app.darb.car.ui.Edges
+import app.darb.car.ui.toTheEdge
 import java.lang.ref.SoftReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -128,8 +129,8 @@ internal fun rememberArtOf(packageName: String, art: Bitmap?, side: Dp): Bitmap?
     return rememberCover(ours, side)?.asAndroidBitmap() ?: art
 }
 
-/** The plate where it lies on the screen, in pixels, so that a card can show softly what's behind it. */
-internal class Behind(val soft: ImageBitmap, val left: Float, val top: Float, val width: Float, val height: Float, val mirrored: Boolean) {
+/** The plate where it lies on the screen, in pixels, so that a card can show softly what's behind it; it covers the screen and its [edges]. */
+internal class Behind(val soft: ImageBitmap, val left: Float, val top: Float, val width: Float, val height: Float, val mirrored: Boolean, val edges: Edges = Edges()) {
     /** Draws [picture], the plate itself or its soft copy, seen from ([x], [y]) of the screen. */
     fun draw(scope: DrawScope, picture: ImageBitmap, x: Float = 0f, y: Float = 0f, alpha: Float = 1f) = with(scope) {
         withTransform({
@@ -142,12 +143,12 @@ internal class Behind(val soft: ImageBitmap, val left: Float, val top: Float, va
 
 internal val LocalBehind = staticCompositionLocalOf<Behind?> { null }
 
-/** Where the plate lies: its road ends at the gauge's middle, and it covers the whole of [plan]'s screen. */
+/** Where the plate lies: its road ends at the gauge's middle, and it covers the whole of [plan]'s screen and the [edges] around it. */
 @Composable
-internal fun rememberBehind(plan: Plan, look: Look): Behind {
+internal fun rememberBehind(plan: Plan, look: Look, edges: Edges): Behind {
     val context = LocalContext.current
     val unit = with(LocalDensity.current) { plan.unit.toPx() }
-    return remember(plan, look, unit) {
+    return remember(plan, look, unit, edges) {
         val tall = plan.height > plan.width
         val soft = Pictures.read(context, if (tall) look.plate.tallSoft else look.plate.wideSoft).asImageBitmap()
         val (left, right, up, down) = if (tall) Plate.TALL else Plate.WIDE
@@ -155,14 +156,18 @@ internal fun rememberBehind(plan: Plan, look: Look): Behind {
         // The driver on the right has the road's wide side on the left.
         val mirrored = g.x > plan.width / 2 + 1
         val (toLeft, toRight) = if (mirrored) right to left else left to right
-        val k = maxOf(g.r / 172, g.x / toLeft, (plan.width - g.x) / toRight, maxOf(g.y / up, (plan.height - g.y) / down)) * unit
-        Behind(soft, g.x * unit - toLeft * k, g.y * unit - up * k, (left + right) * k, (up + down) * k, mirrored)
+        fun covers(from: Float, edge: Int, plate: Float) = (from * unit + edge) / plate
+        val k = maxOf(g.r * unit / 172, maxOf(covers(g.x, edges.left, toLeft), covers(plan.width - g.x, edges.right, toRight)), maxOf(covers(g.y, edges.top, up), covers(plan.height - g.y, edges.bottom, down)))
+        Behind(soft, g.x * unit - toLeft * k, g.y * unit - up * k, (left + right) * k, (up + down) * k, mirrored, edges)
     }
 }
 
-/** The plate over the whole screen: softly at once, then sharp as soon as it's read; [sharp] false leaves it soft, under an app. */
+/**
+ * The plate over the whole screen: softly at once, then sharp as soon as it's read; [sharp] false leaves
+ * it soft, under an app. [modifier] gives it the screen with its edges (see [toTheEdge]).
+ */
 @Composable
-internal fun PlateBehind(plan: Plan, look: Look, behind: Behind, sharp: Boolean) {
+internal fun PlateBehind(plan: Plan, look: Look, behind: Behind, sharp: Boolean, modifier: Modifier) {
     val id = if (plan.height > plan.width) look.plate.tall else look.plate.wide
     // As many of its pixels as the screen can show: it's drawn at 1.25 to a unit.
     val drawn = if (plan.height > plan.width) Plate.TALL else Plate.WIDE
@@ -171,9 +176,11 @@ internal fun PlateBehind(plan: Plan, look: Look, behind: Behind, sharp: Boolean)
     val shown = remember(id) { Animatable(if (picture != null) 1f else 0f) }
     LaunchedEffect(picture != null, id) { if (picture != null && shown.value < 1f) shown.animateTo(1f, tween(450)) }
     val image = remember(picture) { picture?.asImageBitmap() }
-    Box(Modifier.fillMaxSize().drawBehind {
-        if (image == null || shown.value < 1f) behind.draw(this, behind.soft)
-        if (image != null) behind.draw(this, image, alpha = shown.value) else if (!sharp) drawRect(look.veil)
+    Box(modifier.drawBehind {
+        val x = -behind.edges.left.toFloat()
+        val y = -behind.edges.top.toFloat()
+        if (image == null || shown.value < 1f) behind.draw(this, behind.soft, x, y)
+        if (image != null) behind.draw(this, image, x, y, shown.value) else if (!sharp) drawRect(look.veil)
     })
 }
 

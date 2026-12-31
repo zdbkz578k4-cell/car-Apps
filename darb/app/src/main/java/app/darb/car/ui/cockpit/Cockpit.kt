@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
+import app.darb.car.ui.LocalEdges
+import app.darb.car.ui.toTheEdge
 import java.util.WeakHashMap
 import net.prototux.aare.host.LocalMapCurtain
 import net.prototux.aare.host.templates.LocalWholeMap
@@ -69,18 +71,19 @@ internal fun Cockpit(
         BoxWithConstraints(Modifier.fillMaxSize().then(modifier)) {
             val (w, h) = maxWidth to maxHeight
             val plan = remember(w, h, look.gauge.whole, state.controlScale, state.railOnRight) { Plan.of(w, h, look.gauge.whole, state.controlScale, state.railOnRight) }
-            val behind = rememberBehind(plan, look)
+            val edges = LocalEdges.current
+            val behind = rememberBehind(plan, look, edges)
             val opening = rememberOpening(state)
             val first = LocalFirstPage.current
             val page = remember { mutableStateOf(first) }
             val home = state.screen == CarScreen.Dashboard
             CompositionLocalProvider(LocalLook provides look, LocalFinish provides look.finish, LocalWritten provides written, LocalBehind provides behind, LocalOpening provides opening, LocalUnit provides plan.unit) {
-                PlateBehind(plan, look, behind, sharp = home)
+                PlateBehind(plan, look, behind, sharp = home, Modifier.fillMaxSize().toTheEdge(edges))
                 // One page for everything but the home screen, which keeps what it shows while it fades out.
                 AnimatedContent(state.screen, Modifier.fillMaxSize(), transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }, contentKey = { it == CarScreen.Dashboard }, label = "cockpit") { screen ->
                     if (screen == CarScreen.Dashboard) FromTheLeft { Home(plan, state, actions, navMap, page, opening) }
-                    // The page's own backdrop stays until a map on it is drawn.
-                    else CompositionLocalProvider(LocalMapCurtain provides { PlateBehind(plan, look, behind, sharp = false) }) { Beside(plan, state, screen, actions, appContent, navMap, DpSize(w, h)) }
+                    // The page's own backdrop stays until a map on it is drawn, which goes as far.
+                    else CompositionLocalProvider(LocalMapCurtain provides { PlateBehind(plan, look, behind, sharp = false, Modifier.fillMaxSize()) }) { Beside(plan, state, screen, actions, appContent, navMap, DpSize(w, h)) }
                 }
             }
             overlay(Modifier.align(Alignment.BottomCenter))
@@ -92,28 +95,34 @@ internal fun Cockpit(
 
 /**
  * An app or the list of them, with the rail at the driver's side, or hidden behind its button if the
- * driver set that. A navigation app's map fills the screen, with the rail and the small gauge ([Hud]) on it.
+ * driver set that. A navigation app's map fills the screen to its very edge, with the rail and the small gauge ([Hud]) on it.
  */
 @Composable
 private fun Beside(
     plan: Plan, state: CarUiState, screen: CarScreen, actions: CarActions, appContent: @Composable (CarAppEntry, Modifier) -> Unit, navMap: @Composable (CarAppEntry, Modifier) -> Unit, area: DpSize,
 ) {
+    val written = LocalWritten.current
+    val edges = LocalEdges.current
+    val beyond = remember(edges) { Modifier.toTheEdge(edges) }
     if (state.barHideable) {
-        Box(Modifier.fillMaxSize()) {
-            ContentArea(state, actions, appContent, navMap, Modifier.fillMaxSize(), shown = screen)
-            val side = when { plan.railAcross -> Alignment.BottomCenter; plan.mirrored -> AbsoluteAlignment.CenterRight; else -> AbsoluteAlignment.CenterLeft }
-            HiddenBar(state, actions, area, barButtonDefaultX(plan.railAcross, plan.mirrored), side) { Rail(plan, state, actions, beside = true, placed = false) }
+        val gutter = LocalCarDimens.current.gutter
+        val map = remember(edges, gutter, beyond) { if (edges.none) null else WholeMap(room = PaddingValues(gutter), apart = Modifier, beyond = beyond) }
+        FromTheLeft {
+            Box(Modifier.fillMaxSize()) {
+                CompositionLocalProvider(LocalLayoutDirection provides written, LocalWholeMap provides map) { ContentArea(state, actions, appContent, navMap, Modifier.fillMaxSize(), shown = screen) }
+                val side = when { plan.railAcross -> Alignment.BottomCenter; plan.mirrored -> AbsoluteAlignment.CenterRight; else -> AbsoluteAlignment.CenterLeft }
+                HiddenBar(state, actions, area, barButtonDefaultX(plan.railAcross, plan.mirrored), side) { Rail(plan, state, actions, beside = true, placed = false) }
+            }
         }
         return
     }
-    val written = LocalWritten.current
     val fromLeft = written == LayoutDirection.Ltr
     val buttons = LocalCarDimens.current.touchTarget
     val hud = remember(plan, fromLeft, buttons) { plan.hud(panelWidth(plan.unit * plan.app.width) / plan.unit, buttons / plan.unit, fromLeft) }
     val round = plan.unit * LocalLook.current.radius * if (plan.kind == Plan.Kind.SMALL) .7f else 1f
-    val map = remember(plan, hud, round) {
+    val map = remember(plan, hud, round, beyond) {
         fun around(at: Rect, bottom: Float) = PaddingValues.Absolute(plan.unit * at.left, plan.unit * at.top, plan.unit * (plan.width - at.right), plan.unit * (plan.height - bottom))
-        WholeMap(room = around(plan.app, plan.lowest(hud)), apart = Modifier.padding(around(plan.app, plan.app.bottom)).clip(RoundedCornerShape(round)))
+        WholeMap(room = around(plan.app, plan.lowest(hud)), apart = Modifier.padding(around(plan.app, plan.app.bottom)).clip(RoundedCornerShape(round)), beyond = beyond)
     }
     FromTheLeft {
         Box(Modifier.fillMaxSize()) {

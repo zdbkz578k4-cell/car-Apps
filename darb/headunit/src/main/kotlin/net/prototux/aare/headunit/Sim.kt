@@ -36,6 +36,10 @@ data class Sim(
     val unknownService: Boolean = false,
     val videoCodec: MediaCodecType = MediaCodecType.MEDIA_CODEC_VIDEO_H264_BP,
     val wifiProjection: WifiProjection? = null,
+    /** Darb: as much of the picture as this car's screen cuts off, across and down (width_margin, height_margin): a screen wider or taller than any picture there is. */
+    val margins: Pair<Int, Int> = 0 to 0,
+    /** Darb: what it wants kept free of the rest, from the left, top, right and bottom (content_insets): a round end, say. */
+    val insets: List<Int> = emptyList(),
 ) {
     enum class Fault(val arg: String) {
         CLOSE_AFTER_VERSION("close-after-version"),
@@ -96,7 +100,13 @@ data class Sim(
                 WifiProjection(ssid, bssid)
             }
 
+            fun sizes(key: String, count: Int): List<Int>? = o[key]?.let { v ->
+                v.split(',').map { it.trim().toIntOrNull() ?: -1 }.takeIf { it.size == count && it.all { px -> px >= 0 } } ?: throw IllegalArgumentException("--$key needs $count numbers of pixels, not \"$v\"")
+            }
+
             return Sim(
+                margins = sizes("margins", 2)?.let { (w, h) -> w to h } ?: d.margins,
+                insets = sizes("insets", 4) ?: d.insets,
                 make = o["make"] ?: d.make,
                 model = o["model"] ?: d.model,
                 year = o["year"] ?: d.year,

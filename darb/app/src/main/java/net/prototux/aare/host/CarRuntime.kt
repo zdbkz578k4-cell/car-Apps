@@ -828,17 +828,17 @@ class CarRuntime(
     /** The weather (every 30 minutes) and the next calendar event (every 5), for the rail and the dashboard. */
     private suspend fun watchDashboardInfo() {
         var lastWeather = 0L
+        var weatherFrom: Location? = null
         while (true) {
             val now = System.currentTimeMillis()
-            ui.place = DarbPrefs.of(context).placeOr(carLocation ?: DashboardInfo.phoneLocation(context))
+            val car = carLocation
+            val here = car ?: DashboardInfo.phoneLocation(context)
+            ui.place = DarbPrefs.of(context).placeOr(here)
             ui.prayerRules = DarbPrefs.of(context).rulesHere(context)
             // For the bar's clock or the dashboard's weather card.
             if (!weatherWanted() || now - lastWeather > DashboardInfo.WEATHER_KEPT_MS) { ui.weather = null; lastWeather = 0 }
-            if (weatherWanted() && now - lastWeather > 30 * 60_000) {
-                val where = carLocation ?: DashboardInfo.phoneLocation(context)
-                if (where != null) {
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DashboardInfo.weather(where, fahrenheitHere(context)) }?.let { ui.weather = it; lastWeather = now }
-                }
+            if (weatherWanted() && here != null && (now - lastWeather > 30 * 60_000 || DashboardInfo.elsewhere(weatherFrom, here))) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DashboardInfo.weather(here, fahrenheitHere(context)) }?.let { ui.weather = it; lastWeather = now; weatherFrom = here }
             }
             ui.nextEvents = if (calendarWanted())
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DashboardInfo.nextEvents(context, settings.calendarAgendaCount) } else emptyList()
@@ -847,11 +847,14 @@ class CarRuntime(
             ui.laterEvents = if (ui.nextEvents.isNotEmpty() || settings.calendarAgendaCount > 1 || !ui.dashboardUses(DashCard.CALENDAR)) emptyList()
                 else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DashboardInfo.nextEvents(context, 1, weekAhead = true) }
             // Every 5 minutes, or sooner when a layout starts (or stops) showing the weather or the calendar.
-            // Darb: every 15 seconds until the place is known for the first time, the next prayer waits for it.
+            // Darb: every 15 seconds until it's known where the phone is now, the next prayer waits for it.
             // And at once when other prayer rules are chosen on the phone.
             val uses = { Triple(weatherWanted(), calendarWanted(), DarbPrefs.rulesChosen) }
             val before = uses()
-            kotlinx.coroutines.withTimeoutOrNull(if (ui.place == null) 15_000L else 5 * 60_000L) {
+            val age = if (car != null) 0L else here?.let { (android.os.SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos) / 1_000_000 }
+            val wait = DashboardInfo.nextLook(age)
+            if (wait < 60_000) DashboardInfo.askPhone(context)
+            kotlinx.coroutines.withTimeoutOrNull(wait) {
                 androidx.compose.runtime.snapshotFlow(uses).first { it != before }
             }
         }

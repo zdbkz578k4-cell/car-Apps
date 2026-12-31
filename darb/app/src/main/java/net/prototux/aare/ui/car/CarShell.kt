@@ -96,6 +96,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
@@ -105,6 +106,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.darb.car.ui.LeftToRight
@@ -287,6 +289,8 @@ private fun SplitPane(
         // on any screen width, so the release is judged on the finger, not the clamped handle.
         var dragRatio by remember(totalWidth) { mutableStateOf<Float?>(null) }
         val handleRatio = dragRatio?.let { clampDragRatio(totalWidth, it) } ?: restRatio
+        // Darb: the first pane is where the writing starts, a finger's way counts from the left.
+        val along = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
         Row(Modifier.fillMaxSize()) {
             Box(
                 Modifier.weight(restRatio).fillMaxHeight().focusGroup()
@@ -311,12 +315,12 @@ private fun SplitPane(
                 .width(SPLIT_DIVIDER_WIDTH).fillMaxHeight()
                 // The knob path: each step moves to the next rest point, committed like a drag.
                 .carAdjustable(RoundedCornerShape(8.dp)) { step -> actions.commitSplitRatio(stepSplitRatio(restRatio, step)) }
-                .pointerInput(totalWidth) {
+                .pointerInput(totalWidth, along) {
                     detectDragGestures(
                         onDragStart = { dragRatio = restRatio },
                         onDrag = { _, drag ->
                             val usablePx = with(density) { (totalWidth - SPLIT_DIVIDER_WIDTH).toPx() }
-                            dragRatio = ((dragRatio ?: restRatio) + drag.x / usablePx).coerceIn(0f, 1f)
+                            dragRatio = ((dragRatio ?: restRatio) + along * drag.x / usablePx).coerceIn(0f, 1f)
                         },
                         onDragEnd = { dragRatio?.let(actions::commitSplitRatio); dragRatio = null },
                         onDragCancel = { dragRatio = null },

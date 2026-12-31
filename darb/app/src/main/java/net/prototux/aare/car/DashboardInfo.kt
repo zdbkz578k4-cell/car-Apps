@@ -7,14 +7,17 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationManager
+import android.os.CancellationSignal
 import android.provider.CalendarContract
 import android.util.Log
+import androidx.core.location.LocationManagerCompat
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The weather where the car is, for the rail; [high] and [low]: today's, if they're told. */
 data class Weather(val temperature: Int, val unit: String, val code: Int, val day: Boolean, val high: Int? = null, val low: Int? = null)
@@ -158,6 +161,35 @@ object DashboardInfo {
             .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
             .maxByOrNull { it.time }
     }
+
+    /**
+     * Darb: how long until the place is asked for again, given how old the one known now is: a fix from
+     * before a journey is of another town, with its own prayer times and weather, so a newer one is looked for soon.
+     */
+    internal fun nextLook(ageMs: Long?): Long = if (ageMs == null || ageMs > OLD_FIX_MS) 15_000L else 5 * 60_000L
+
+    /** Darb: asks the phone where it is now, as nothing else may be asking it; [phoneLocation] tells what it finds. */
+    @SuppressLint("MissingPermission")
+    fun askPhone(context: Context) {
+        if (asked.get() > 0 || context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+        val lm = context.getSystemService(LocationManager::class.java) ?: return
+        for (provider in listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
+            if (runCatching { lm.isProviderEnabled(provider) }.getOrDefault(false)) {
+                asked.incrementAndGet()
+                // It answers once, with nothing after half a minute; it may refuse on a phone that allows only the rough place.
+                runCatching { LocationManagerCompat.getCurrentLocation(lm, provider, null as CancellationSignal?, Runnable::run) { asked.decrementAndGet() } }
+                    .onFailure { asked.decrementAndGet() }
+            }
+        }
+    }
+
+    private val asked = AtomicInteger()
+
+    /** Darb: whether weather fetched [from] here is another place's by now. */
+    internal fun elsewhere(from: Location?, here: Location): Boolean = from != null && from.distanceTo(here) > OTHER_WEATHER_M
+
+    private const val OLD_FIX_MS = 10 * 60_000L
+    private const val OTHER_WEATHER_M = 30_000f
 
     /**
      * The next [limit] events, ordered by [selectAgenda]; empty without the calendar permission or

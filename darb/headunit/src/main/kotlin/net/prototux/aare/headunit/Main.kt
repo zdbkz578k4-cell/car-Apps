@@ -100,6 +100,8 @@ Testing a phone app (all off by default; channels: 1 video, 2 media, 3 guidance,
   --unknown-service      also list a generic notification service
   --video-codec C        h264 (default), h265 or vp9: the only codec the video sink offers (the offer
                          only: the window still decodes H.264 only)
+  --margins W,H          a screen of another shape: it shows W pixels less of the picture's width, H less of its height
+  --insets L,T,R,B       that much of the screen is to be kept free at each side (a round corner, a bar of the car's own)
   --wifi-projection SSID,BSSID   also list a Wi-Fi projection service with that BSSID; for phones that ask
                          for credentials, answer with the SSID and a fixed fake password
 

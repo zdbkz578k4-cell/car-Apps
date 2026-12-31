@@ -43,7 +43,7 @@ class RailTest {
             Triple(CarScreen.App("maps"), null, R.string.darb_sign_maps), Triple(CarScreen.App("calls"), null, R.string.darb_sign_phone),
             Triple(CarScreen.Launcher, null, R.string.darb_sign_apps), Triple(CarScreen.App("notifications"), null, R.string.darb_sign_apps),
         )
-        for ((w, h) in listOf(800 to 480, 1024 to 600, 1280 to 720, 1280 to 480, 1024 to 768, 1920 to 720, 720 to 1280)) for (arabic in listOf(true, false)) for (right in listOf(false, true)) {
+        for ((w, h) in listOf(800 to 480, 1024 to 600, 1280 to 720, 1280 to 480, 1024 to 768, 1920 to 720, 1536 to 598, 1920 to 640, 720 to 1280)) for (arabic in listOf(true, false)) for (right in listOf(false, true)) {
             val state = cockpitState(if (right) Look.TITANIUM else Look.CITY).apply { railOnRight = right }
             cockpit(w, h, state, arabic = arabic).use { screen ->
                 var spots: List<Rect>? = null

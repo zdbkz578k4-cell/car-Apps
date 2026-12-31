@@ -36,6 +36,14 @@ class SimTest {
         assertThrows(IllegalArgumentException::class.java) { Sim.parse(mapOf("fault" to "true")) }
         assertThrows(IllegalArgumentException::class.java) { Sim.parse(mapOf("fault" to "auth-fail:0")) }
         assertThrows(IllegalArgumentException::class.java) { Sim.parse(mapOf("fault" to "auth-fail:x")) }
+    }
+
+    @Test
+    fun aScreenOfAnotherShape() {
+        val s = Sim.parse(mapOf("margins" to "0,222", "insets" to "0, 34, 88, 0"))
+        assertEquals(0 to 222, s.margins)
+        assertEquals(listOf(0, 34, 88, 0), s.insets)
+        for (wrong in listOf("1", "1,2,3", "a,b", "-1,2")) assertThrows(IllegalArgumentException::class.java) { Sim.parse(mapOf("margins" to wrong)) }
         assertThrows(IllegalArgumentException::class.java) { Sim.parse(mapOf("fault" to "close-mid-tls:1")) }
     }
 

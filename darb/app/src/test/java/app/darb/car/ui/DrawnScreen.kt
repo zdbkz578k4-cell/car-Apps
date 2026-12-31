@@ -65,6 +65,19 @@ internal class DrawnScreen<A : ComponentActivity>(private val screen: ActivityCo
         settle()
     }
 
+    /** Puts a finger down at [from] and moves it [by], once it has lain there if it's [held] first. */
+    fun drag(from: Offset, by: Offset, held: Boolean = false) {
+        val view = root(activity.window.decorView) as View
+        val down = SystemClock.uptimeMillis()
+        fun touch(what: Int, at: Offset) = MotionEvent.obtain(down, SystemClock.uptimeMillis(), what, at.x, at.y, 0).run { view.dispatchTouchEvent(this); recycle() }
+        touch(MotionEvent.ACTION_DOWN, from)
+        // A finger that lies still is timed by the clock on the wall.
+        if (held) repeat(14) { Thread.sleep(50); shadowOf(Looper.getMainLooper()).idle() }
+        for (step in 1..10) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)); touch(MotionEvent.ACTION_MOVE, from + by * (step / 10f)) }
+        touch(MotionEvent.ACTION_UP, from + by)
+        settle()
+    }
+
     fun settle() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
 
     override fun close() {

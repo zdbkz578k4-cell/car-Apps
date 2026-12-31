@@ -99,7 +99,7 @@ class CockpitTouchTest {
     }
 
     @Test fun `it can be hit and read`() {
-        for ((w, h) in listOf(800 to 480, 1024 to 600, 1280 to 720, 1920 to 720, 720 to 1280)) for ((look, arabic) in listOf(Look.CITY to true, Look.TITANIUM to true, Look.CITY to false)) {
+        for ((w, h) in listOf(800 to 480, 1024 to 600, 1280 to 720, 1920 to 720, 1536 to 598, 1920 to 640, 720 to 1280)) for ((look, arabic) in listOf(Look.CITY to true, Look.TITANIUM to true, Look.CITY to false)) {
             val name = "$w x $h $look${if (arabic) "" else " in English"}"
             cockpit(w, h, cockpitState(look), arabic = arabic).use { screen ->
                 val nodes = screen.nodes()

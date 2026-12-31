@@ -76,6 +76,7 @@ import net.prototux.aare.host.templates.CarIconView
 import net.prototux.aare.host.templates.LocalCompactMap
 import net.prototux.aare.host.templates.LocalTemplateHost
 import net.prototux.aare.host.templates.LocalWholeMap
+import net.prototux.aare.host.templates.wholeMapSize
 import net.prototux.aare.host.templates.RenderTemplate
 import net.prototux.aare.host.templates.TemplateHost
 import net.prototux.aare.ui.car.LocalCardOutline
@@ -101,8 +102,8 @@ fun CarAppScreen(conn: CarAppConnection, runtime: CarRuntime, modifier: Modifier
         // Only an app with a SurfaceCallback draws on it; otherwise (PlaceListMapTemplate expects
         // the host to draw the map, which AARE can't) a plain background instead of a black hole.
         if (usesMap(template)) {
-            if (conn.wantsSurface) host.MapSurface(Modifier.fillMaxSize())
-            else Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer))
+            if (conn.wantsSurface) host.MapSurface(Modifier.wholeMapSize())
+            else Box(Modifier.wholeMapSize().background(MaterialTheme.colorScheme.surfaceContainer))
         }
         when {
             // Darb: in a card, whose touch opens the app, only who says it and what: all of it, without buttons that can't be pressed there.

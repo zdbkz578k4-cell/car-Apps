@@ -644,7 +644,8 @@ class HeadUnit(
                 .setAvailableType(sim.videoCodec)
                 .addVideoConfigs(VideoConfiguration.newBuilder().setCodecResolution(res)
                     .setFrameRate(if (config.fps60) VideoFrameRateType.VIDEO_FPS_60 else VideoFrameRateType.VIDEO_FPS_30)
-                    .setDensity(config.dpi).setWidthMargin(0).setHeightMargin(0)
+                    .setDensity(config.dpi).setWidthMargin(sim.margins.first).setHeightMargin(sim.margins.second)
+                    .apply { if (sim.insets.isNotEmpty()) setUiConfig(UiConfig.newBuilder().setContentInsets(sim.insets.let { (l, t, r, b) -> Insets.newBuilder().setLeft(l).setTop(t).setRight(r).setBottom(b) })) }
                     // A config with no codec reads as H.264: only another codec is spelled out.
                     .apply { if (sim.videoCodec != MediaCodecType.MEDIA_CODEC_VIDEO_H264_BP) setVideoCodecType(sim.videoCodec) })))
             .apply {
@@ -664,7 +665,7 @@ class HeadUnit(
                 .apply {
                     // A real rotary/D-pad-only unit declares no touch panel (--no-touch).
                     if (!config.noTouch) addTouchscreen(
-                        InputSourceService.TouchScreen.newBuilder().setWidth(config.width).setHeight(config.height))
+                        InputSourceService.TouchScreen.newBuilder().setWidth(config.width - sim.margins.first).setHeight(config.height - sim.margins.second))
                 }))
             .addChannels(Service.newBuilder().setId(chSensors).setSensorSourceService(SensorSourceService.newBuilder().apply {
                 for (t in listOf(SensorType.SENSOR_DRIVING_STATUS_DATA, SensorType.SENSOR_NIGHT_MODE, SensorType.SENSOR_LOCATION,
