@@ -120,7 +120,7 @@
 
     <!-- about: the About page -->
     <string name="about_section_what_title">What Darb is</string>
-    <string name="about_text">Darb is a car interface that runs on your phone: road signs for a home screen, with the Quran, podcasts, literature and radio built in. It is built on AARE, an open-source reimplementation of the phone side of Android Auto that talks to the car, draws its screen, and runs navigation, media and messaging apps. AARE\'s authors, and everyone thanked below, made that possible.</string>
+    <string name="about_text">Darb is a car interface that runs on your phone: your speed in the middle of the screen with the map, the player and the prayer times around it, and the Quran, podcasts, literature and radio built in. It is built on AARE, an open-source reimplementation of the phone side of Android Auto that talks to the car, draws its screen, and runs navigation, media and messaging apps. AARE\'s authors, and everyone thanked below, made that possible.</string>
     <string name="about_section_links_title">Project</string>
     <string name="about_link_repository">AARE</string>
     <string name="about_link_issues">AARE\'s issues</string>
