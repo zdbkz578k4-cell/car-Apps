@@ -115,7 +115,7 @@ class LibraryScreens {
         shadowOf(RuntimeEnvironment.getApplication()).setComponentNameAndServiceForBindService(component,
             service.get().onBind(Intent(MediaLibraryService.SERVICE_INTERFACE).setComponent(component)))
         hub = DefaultMediaHub(context, scope)
-        app = MediaApp(context.packageName, component, "درب", null)
+        app = MediaApp(context.packageName, component, "دروب", null)
         CarPlayerAudio.mediaFormat = PcmFormat(48_000, 2)
         CarPlayerAudio.listener = {}
     }
@@ -174,7 +174,7 @@ class LibraryScreens {
             this.night = night
             theme = CarThemes.byId(look)
             layout = if (look == "darb") CarLayout.ROAD else CarLayout.COCKPIT
-            apps += CarAppEntry(LibraryNow.APP_ID, context.packageName, "درب", Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), CarAppKind.MEDIA)
+            apps += CarAppEntry(LibraryNow.APP_ID, context.packageName, "دروب", Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), CarAppKind.MEDIA)
             apps += CarAppEntry("phone", context.packageName, "الهاتف", Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), CarAppKind.PHONE)
             activeMediaAppId = LibraryNow.APP_ID
             screen = CarScreen.App(LibraryNow.APP_ID)

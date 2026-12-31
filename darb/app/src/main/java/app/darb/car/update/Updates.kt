@@ -353,7 +353,7 @@ internal class Updates(
         connectTimeout = 15_000
         readTimeout = 20_000
         useCaches = false
-        setRequestProperty("User-Agent", "Darb")
+        setRequestProperty("User-Agent", "Duroob")
     }
 
     /** Ends an update for a reason its owner is told. */

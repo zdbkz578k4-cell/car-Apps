@@ -177,7 +177,7 @@ abstract class Film {
             layout = CarLayout.COCKPIT
             place = Place(24.71, 46.68)
             weather = Weather(19, "°", if (night) 0 else 1, day = !night, high = 24, low = 13)
-            apps += listOf(app("maps", "الخرائط", CarAppKind.NAVIGATION), app(LibraryNow.APP_ID, "درب", CarAppKind.MEDIA), app("calls", "الهاتف", CarAppKind.PHONE), app("notifications", "الإشعارات", CarAppKind.NOTIFICATIONS))
+            apps += listOf(app("maps", "الخرائط", CarAppKind.NAVIGATION), app(LibraryNow.APP_ID, "دروب", CarAppKind.MEDIA), app("calls", "الهاتف", CarAppKind.PHONE), app("notifications", "الإشعارات", CarAppKind.NOTIFICATIONS))
             activeNavAppId = "maps"
             activeMediaAppId = LibraryNow.APP_ID
             nowPlaying = playing("سورة الكهف", "ماهر المعيقلي", 432_000, 1_900_000)
@@ -423,7 +423,7 @@ abstract class Film {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         private val quiet = Quiet(1_900)
         private val component = ComponentName(context, DarbLibraryService::class.java)
-        private val app = MediaApp(context.packageName, component, "درب", null)
+        private val app = MediaApp(context.packageName, component, "دروب", null)
 
         init {
             Web.open = { url -> if ("mzstatic" in url.host) Cover(url) else throw IOException("no web here") }

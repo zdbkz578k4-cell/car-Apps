@@ -1,6 +1,6 @@
 name: darb-release
 
-# على main: إن رُفع رقم إصدار «درب»، يختبره ويبنيه موقّعًا وينشره تحديثًا هوائيًا.
+# على main: إن رُفع رقم إصدار «دروب»، يختبره ويبنيه موقّعًا وينشره تحديثًا هوائيًا.
 # وعلى فروع العمل: يختبره ويبنيه فقط، بلا توقيع ولا نشر.
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      # يُسحب المستودع كله: قوائم «درب» منسوخة من مجلد «أدب».
+      # يُسحب المستودع كله: قوائم «دروب» منسوخة من مجلد «أدب».
       - uses: actions/checkout@v4
 
       - name: Read version
@@ -105,7 +105,7 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$AARE_KEYSTORE"
           for kind in "" -light; do
             ./gradlew --no-configuration-cache :app:assembleRelease ${kind:+-Pdarb.light}
-            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Darb-$NAME$kind.apk"
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Duroob-$NAME$kind.apk"
           done
 
       - name: Verify signature and version
@@ -116,7 +116,7 @@ jobs:
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           for kind in "" -light; do
-            apk="$RUNNER_TEMP/Darb-$NAME$kind.apk"
+            apk="$RUNNER_TEMP/Duroob-$NAME$kind.apk"
             digest=$("$bt/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)
             echo "cert: $digest"
             test "$digest" = "7aeeb51a5dbe9cd680891c3d594f23aeb3f3abba5b8f18d77f45a8232b431e85"
@@ -131,14 +131,14 @@ jobs:
           CODE: ${{ steps.ver.outputs.code }}
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          whole="Darb-$NAME.apk"; light="Darb-$NAME-light.apk"
+          whole="Duroob-$NAME.apk"; light="Duroob-$NAME-light.apk"
           notes=$(cat release-notes.txt)
           text=$(printf '%s\n\n%s\n%s\n' "$notes" "**الملف المعتاد:** \`$whole\`" "**إن رفضه الهاتف:** \`$light\`، بلا رسائل الهاتف ولا عرض شاشته.")
           # إن انقطع نشر سابق قبل أن يكتمل، فهذا يكمله.
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$RUNNER_TEMP/$whole" "$RUNNER_TEMP/$light" --clobber
           else
-            gh release create "$TAG" "$RUNNER_TEMP/$whole" "$RUNNER_TEMP/$light" --title "درب $NAME" --notes "$text" --target "$GITHUB_SHA"
+            gh release create "$TAG" "$RUNNER_TEMP/$whole" "$RUNNER_TEMP/$light" --title "دروب $NAME" --notes "$text" --target "$GITHUB_SHA"
           fi
           file() {
             jq -n --arg u "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$1" --arg s "$(sha256sum "$RUNNER_TEMP/$1" | cut -d' ' -f1)" \

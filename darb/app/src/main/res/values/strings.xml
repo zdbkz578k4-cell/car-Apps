@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Darb</string>
-    <string name="mirror_touch_description">Lets you use the phone screen from the car: Darb replays the touches made on the car screen on the phone, and checks which app is in front so the phone screen stays paused while driving unless it shows a navigation app. Darb reads nothing else.</string>
+    <string name="app_name">Duroob</string>
+    <string name="mirror_touch_description">Lets you use the phone screen from the car: Duroob replays the touches made on the car screen on the phone, and checks which app is in front so the phone screen stays paused while driving unless it shows a navigation app. Duroob reads nothing else.</string>
     <string name="mirror_locked_placeholder">The phone screen is paused while the phone is locked. Unlock the phone to show it.</string>
-    <string name="mirror_driving_no_accessibility">The phone screen is paused while driving. To show navigation apps while driving, turn on Darb in the phone\'s accessibility settings: it tells Darb which app is open.</string>
+    <string name="mirror_driving_no_accessibility">The phone screen is paused while driving. To show navigation apps while driving, turn on Duroob in the phone\'s accessibility settings: it tells Duroob which app is open.</string>
     <string name="mirror_driving_nav_only">The phone screen is paused while driving. It shows navigation apps only.</string>
-    <string name="mirror_need_screen_capture">The phone screen needs Android\'s screen-capture permission. On the phone, open Darb\'s Car audio settings, tap Screen-capture permission and choose Entire screen.</string>
-    <string name="mirror_capture_failed">Android refused to share the phone screen. On the phone, tap Screen-capture permission again in Darb\'s Car audio settings and choose Entire screen.</string>
-    <string name="mirror_need_accessibility">To use the phone from the car, turn on Darb in the phone\'s accessibility settings.</string>
+    <string name="mirror_need_screen_capture">The phone screen needs Android\'s screen-capture permission. On the phone, open Duroob\'s Car audio settings, tap Screen-capture permission and choose Entire screen.</string>
+    <string name="mirror_capture_failed">Android refused to share the phone screen. On the phone, tap Screen-capture permission again in Duroob\'s Car audio settings and choose Entire screen.</string>
+    <string name="mirror_need_accessibility">To use the phone from the car, turn on Duroob in the phone\'s accessibility settings.</string>
 
     <!-- common: shared across screens -->
     <string name="common_back">Back</string>
@@ -39,7 +39,7 @@
     <string name="setup_page_car_data_title">Car data</string>
     <string name="setup_page_car_data_subtitle">Live speed, gear and sensors from the car</string>
     <string name="setup_page_about_title">About</string>
-    <string name="setup_page_about_subtitle">What Darb is, AARE which it is built on, and the licences</string>
+    <string name="setup_page_about_subtitle">What Duroob is, AARE which it is built on, and the licences</string>
 
     <!-- car_data: the read-only car sensor viewer -->
     <string name="car_data_not_connected">Connect to a car to see its data.</string>
@@ -96,7 +96,7 @@
     <string name="car_data_show_in_car_title">Show on the car screen</string>
     <string name="car_data_show_in_car_subtitle">Add a diagnostics app in the car for this live data</string>
     <string name="obd_adapter_title">Read an OBD2 adapter</string>
-    <string name="obd_adapter_subtitle">An ELM327 adapter paired over Bluetooth, read while the car is connected: engine data the car doesn\'t send to Darb. Read only: Darb never writes to the car.</string>
+    <string name="obd_adapter_subtitle">An ELM327 adapter paired over Bluetooth, read while the car is connected: engine data the car doesn\'t send to Duroob. Read only: Duroob never writes to the car.</string>
     <string name="obd_adapter_pick">Adapter</string>
     <string name="obd_adapter_auto">Automatic: a paired device named like an adapter (OBD, ELM327, V-LINK…)</string>
     <string name="obd_simulated_title">Pretend OBD2 adapter (debug)</string>
@@ -119,8 +119,8 @@
     <string name="obd_ethanol">Ethanol</string>
 
     <!-- about: the About page -->
-    <string name="about_section_what_title">What Darb is</string>
-    <string name="about_text">Darb is a car interface that runs on your phone: your speed in the middle of the screen with the map, the player and the prayer times around it, and the Quran, podcasts, literature and radio built in. It is built on AARE, an open-source reimplementation of the phone side of Android Auto that talks to the car, draws its screen, and runs navigation, media and messaging apps. AARE\'s authors, and everyone thanked below, made that possible.</string>
+    <string name="about_section_what_title">What Duroob is</string>
+    <string name="about_text">Duroob is a car interface that runs on your phone: your speed in the middle of the screen with the map, the player and the prayer times around it, and the Quran, podcasts, literature and radio built in. It is built on AARE, an open-source reimplementation of the phone side of Android Auto that talks to the car, draws its screen, and runs navigation, media and messaging apps. AARE\'s authors, and everyone thanked below, made that possible.</string>
     <string name="about_section_links_title">Project</string>
     <string name="about_link_repository">AARE</string>
     <string name="about_link_issues">AARE\'s issues</string>
@@ -143,7 +143,7 @@
     <string name="vehicles_import">Import file…</string>
     <string name="vehicles_template">Write template</string>
     <string name="vehicles_builtin_fixes_title">Built-in car fixes</string>
-    <string name="vehicles_builtin_fixes_subtitle">Fixes Darb ships for specific head units: no wireless where it fails, video size, navigation voice, electric cars, screen pixel shape, the Exit label, Wi-Fi that changes name each time. Off: every car works as before. A vehicles.json rule can turn them on for one car (builtInFixes).</string>
+    <string name="vehicles_builtin_fixes_subtitle">Fixes Duroob ships for specific head units: no wireless where it fails, video size, navigation voice, electric cars, screen pixel shape, the Exit label, Wi-Fi that changes name each time. Off: every car works as before. A vehicles.json rule can turn them on for one car (builtInFixes).</string>
 
     <!-- quirks: per-car Automatic/On/Off overrides for vehicles.json quirks, for the head unit last connected -->
     <string name="quirks_section_title">Car quirks</string>
@@ -161,15 +161,15 @@
     <string name="quirks_single_channel_capture_title">Single-channel navigation voice</string>
     <string name="quirks_single_channel_capture_subtitle">On: send navigation voice on the music channel and leave the guidance channel unused. Off: use the guidance channel normally.</string>
     <string name="quirks_wifi_media_silence_title">Wi-Fi music start silence</string>
-    <string name="quirks_wifi_media_silence_subtitle">On: send vehicles.json\'s silent messages (or Darb\'s default) before a music stream starts over Wi-Fi. Off: send none.</string>
+    <string name="quirks_wifi_media_silence_subtitle">On: send vehicles.json\'s silent messages (or Duroob\'s default) before a music stream starts over Wi-Fi. Off: send none.</string>
     <string name="quirks_wifi_guidance_silence_title">Wi-Fi guidance start silence</string>
-    <string name="quirks_wifi_guidance_silence_subtitle">On: send vehicles.json\'s silent messages (or Darb\'s default) before a navigation-voice stream starts over Wi-Fi. Off: send none.</string>
+    <string name="quirks_wifi_guidance_silence_subtitle">On: send vehicles.json\'s silent messages (or Duroob\'s default) before a navigation-voice stream starts over Wi-Fi. Off: send none.</string>
     <string name="quirks_media_on_gain_transient_title">Music during navigation prompts</string>
     <string name="quirks_media_on_gain_transient_subtitle">On: music keeps playing when the car answers a navigation prompt\'s request with GAIN_TRANSIENT. Off: only navigation voice plays then. A GAIN_TRANSIENT answering the music\'s own request, or sent by the car on its own, always lets music play.</string>
     <string name="quirks_pause_on_guidance_only_title">Pause music on guidance-only</string>
     <string name="quirks_pause_on_guidance_only_subtitle">On: an unsolicited guidance-only grant from the car pauses the phone\'s music, which plays again on the car\'s next gain. Off: music keeps playing.</string>
     <string name="quirks_ask_again_when_refused_title">Ask again when the car refuses the music</string>
-    <string name="quirks_ask_again_when_refused_subtitle">On: when the car answers the music\'s request with a plain loss (some cars do right after voice typing), Darb asks again 2 s later, at most 3 times. Off: the loss ends the asking, and the music waits for the car.</string>
+    <string name="quirks_ask_again_when_refused_subtitle">On: when the car answers the music\'s request with a plain loss (some cars do right after voice typing), Duroob asks again 2 s later, at most 3 times. Off: the loss ends the asking, and the music waits for the car.</string>
     <string name="quirks_wireless_title">Wireless with this car</string>
     <string name="quirks_wireless_subtitle">Automatic: connect wirelessly unless the built-in car fixes or your vehicles.json say this head unit can\'t. Allow: connect wirelessly even then. Block: never connect wirelessly to this car; other cars and the Wireless switch are not affected.</string>
     <string name="quirks_wireless_allow">Allow</string>
@@ -183,14 +183,14 @@
     <string name="ble_knob_scanning">Looking for knobs…</string>
     <string name="ble_knob_picked">Knob: %1$s (%2$s)</string>
     <string name="ble_knob_connected">Connected</string>
-    <string name="ble_knob_not_connected">Not connected: Darb connects to it while projecting</string>
+    <string name="ble_knob_not_connected">Not connected: Duroob connects to it while projecting</string>
     <string name="ble_knob_forget">Forget knob</string>
     <string name="ble_knob_buttons_hint">Once you have pressed them, its buttons are listed under Advanced → Car buttons, where each one can be given an action.</string>
     <string name="ble_knob_none_found">No knob found. Is it on and close by?</string>
     <string name="ble_knob_scan_failed">Couldn\'t look for knobs: check the Bluetooth permission, and that Bluetooth (and on Android 11 and earlier, location) is on.</string>
     <string name="ble_knob_pairing">Pairing…</string>
     <string name="ble_knob_pair_failed">Couldn\'t pair with the knob. Try again, and accept Android\'s pairing request.</string>
-    <string name="ble_knob_not_bonded">Not paired: Darb only takes the buttons of a paired knob.</string>
+    <string name="ble_knob_not_bonded">Not paired: Duroob only takes the buttons of a paired knob.</string>
     <string name="ble_knob_pair">Pair</string>
     <string name="quirks_force_electric_title">Force electric</string>
     <string name="quirks_force_electric_subtitle">On: tell apps the car is electric even if it reports no fuel type or an unknown one. Off: use what the car reports.</string>
@@ -201,7 +201,7 @@
     <string name="quirks_video_headers_once_title">Video headers only once</string>
     <string name="quirks_video_headers_once_subtitle">Try On when the car plays the sound but shows no picture. On: the video\'s SPS/PPS goes out only at the start. Off: before every key frame, as usual. Some head units can\'t decode that.</string>
     <string name="quirks_ask_projection_title">Ask to be shown at connection</string>
-    <string name="quirks_ask_projection_subtitle">Try it when the screen stays black after connecting with the car busy (its reverse camera up) until you go to the car\'s screen and back. Darb asks the car again every 5 s to show the projection, for as long as chosen. Off: it asks once, as usual.</string>
+    <string name="quirks_ask_projection_subtitle">Try it when the screen stays black after connecting with the car busy (its reverse camera up) until you go to the car\'s screen and back. Duroob asks the car again every 5 s to show the projection, for as long as chosen. Off: it asks once, as usual.</string>
     <string name="quirks_seconds">%1$d s</string>
     <string name="quirks_start_video_on_focus_title">Start video on focus</string>
     <string name="quirks_start_video_on_focus_subtitle">Try On when the car acks every frame but keeps its own screen. On: the video starts only once the car hands over its screen. Off: as soon as the car is ready for it, as usual. Some Mazda Connect units need On.</string>
@@ -221,30 +221,30 @@
     <string name="setup_check_permissions_subtitle">Microphone, location, Bluetooth, nearby Wi-Fi, notifications, calls, contacts and calendar</string>
     <string name="setup_check_notification_access_title">Notification access</string>
     <string name="setup_check_notification_access_subtitle">Messages, directions from Google Maps and Waze, now playing</string>
-    <string name="setup_check_audio_subtitle">To hear the phone\'s other apps in the car. Darb\'s own library doesn\'t need it</string>
+    <string name="setup_check_audio_subtitle">To hear the phone\'s other apps in the car. Duroob\'s own library doesn\'t need it</string>
     <string name="setup_action_set_up">Set up</string>
     <string name="setup_old_android_title">Running on an older Android</string>
-    <string name="setup_old_android_message">Darb also runs on Android 7, but Android 8 is the better-supported baseline. On Android 7, connection notifications can\'t be put in their own channel, so they can\'t be muted separately from Darb\'s other notices in system settings. Everything else works the same, or falls back to an older method automatically.</string>
+    <string name="setup_old_android_message">Duroob also runs on Android 7, but Android 8 is the better-supported baseline. On Android 7, connection notifications can\'t be put in their own channel, so they can\'t be muted separately from Duroob\'s other notices in system settings. Everything else works the same, or falls back to an older method automatically.</string>
     <string name="setup_old_android_dont_show_again">Don\'t show again</string>
-    <string name="shizuku_setup_title">Grant Darb\'s permissions with Shizuku</string>
+    <string name="shizuku_setup_title">Grant Duroob\'s permissions with Shizuku</string>
     <string name="shizuku_setup_subtitle">One tap grants what is still missing, without each permission\'s own dialog: microphone, location, contacts, call log, calendar, phone calls, nearby devices (Bluetooth, Wi-Fi), local network, notifications and notification access</string>
     <string name="shizuku_setup_working">Granting…</string>
     <string name="shizuku_setup_result_title">Granted with Shizuku</string>
     <string name="shizuku_setup_nothing_to_grant">Everything was already granted.</string>
     <string name="shizuku_setup_not_granted">Not granted: %1$s</string>
     <string name="shizuku_setup_notification_access">Notification access</string>
-    <string name="shizuku_setup_helper_failed">Shizuku\'s helper didn\'t start. Check that Shizuku is running and allows Darb.</string>
+    <string name="shizuku_setup_helper_failed">Shizuku\'s helper didn\'t start. Check that Shizuku is running and allows Duroob.</string>
     <string name="aa_section_title">Google\'s Android Auto</string>
-    <string name="aa_state_enabled">Installed and enabled: when a car connects, Android may give it to Android Auto instead of Darb, or ask which app to use.</string>
+    <string name="aa_state_enabled">Installed and enabled: when a car connects, Android may give it to Android Auto instead of Duroob, or ask which app to use.</string>
     <string name="aa_state_disabled">Disabled: Android Auto doesn\'t take the car. Its data is kept.</string>
     <string name="aa_action_disable">Stop Android Auto taking the car</string>
     <string name="aa_action_enable">Enable Android Auto again</string>
     <string name="aa_working">Working…</string>
-    <string name="aa_needs_shizuku">Through Shizuku (running and allowed for Darb), or by hand in Android Auto\'s app info.</string>
+    <string name="aa_needs_shizuku">Through Shizuku (running and allowed for Duroob), or by hand in Android Auto\'s app info.</string>
     <string name="aa_app_info">Android Auto\'s app info</string>
     <string name="aa_failed">Didn\'t work: %1$s</string>
     <string name="aa_confirm_title">Disable Android Auto?</string>
-    <string name="aa_confirm_text">Darb disables Google\'s Android Auto for this user through Shizuku (pm disable-user). It stops running, disappears from the app list and no longer answers when a car connects, so the car always comes to Darb.\n\nNothing is uninstalled and its data stays. Cars, apps or features that need Google\'s Android Auto won\'t work until you enable it again with the button here.</string>
+    <string name="aa_confirm_text">Duroob disables Google\'s Android Auto for this user through Shizuku (pm disable-user). It stops running, disappears from the app list and no longer answers when a car connects, so the car always comes to Duroob.\n\nNothing is uninstalled and its data stays. Cars, apps or features that need Google\'s Android Auto won\'t work until you enable it again with the button here.</string>
     <string name="aa_confirm_action">Disable</string>
     <string name="setup_section_connecting">Connecting</string>
     <string name="setup_toggle_wireless_title">Wireless</string>
@@ -256,12 +256,12 @@
     <string name="setup_hint_wireless_compat">Built-in head units and aftermarket wireless adapters (plugged into the car\'s USB) expect the phone to answer in different orders. Auto uses the standard order, or the adapter order for a car that last connected with it. Choose Adapter if your wireless adapter won\'t connect; Built-in goes back to the standard order for every car.</string>
 
     <string name="setup_section_companion">One-tap wireless</string>
-    <string name="setup_companion_hint">Associate a car you already connected to wirelessly: Android then starts Darb when that car\'s Bluetooth connects, even with the phone in a pocket. Android asks you to confirm once per car.</string>
+    <string name="setup_companion_hint">Associate a car you already connected to wirelessly: Android then starts Duroob when that car\'s Bluetooth connects, even with the phone in a pocket. Android asks you to confirm once per car.</string>
     <string name="setup_companion_empty">Connect to a car wirelessly once, then come back here to associate it.</string>
     <string name="setup_companion_failed">Android didn\'t associate the car: %1$s</string>
     <string name="setup_action_associate">Associate</string>
     <string name="setup_toggle_companion_shizuku_title">Approve the car\'s Wi-Fi with Shizuku</string>
-    <string name="setup_toggle_companion_shizuku_subtitle">For associated cars, Shizuku answers Android\'s \"connect to device\" question, so it isn\'t asked again. The car\'s network stays Darb\'s own, never the phone\'s internet connection. Needs Shizuku running and Darb allowed in it.</string>
+    <string name="setup_toggle_companion_shizuku_subtitle">For associated cars, Shizuku answers Android\'s \"connect to device\" question, so it isn\'t asked again. The car\'s network stays Duroob\'s own, never the phone\'s internet connection. Needs Shizuku running and Duroob allowed in it.</string>
     <string name="setup_toggle_resume_music_title">Resume music</string>
     <string name="setup_toggle_resume_music_subtitle">Start the last music app playing when the car connects</string>
     <string name="setup_toggle_pause_while_recording_title">Pause while an app records</string>
@@ -273,7 +273,7 @@
     <string name="setup_toggle_calls_to_car_title">Move calls to the car</string>
     <string name="setup_toggle_calls_to_car_subtitle">While connected to a car, a call is moved to the car\'s hands-free link as soon as it\'s available, also when you get in already on a call. Not used while calls are on the phone\'s speaker. Takes effect from the next connection.</string>
     <string name="setup_toggle_auto_pair_title">Pair the car\'s Bluetooth automatically</string>
-    <string name="setup_toggle_auto_pair_subtitle">For calls: when a car the phone isn\'t paired with asks to pair over Android Auto, pair with that car through Shizuku instead of Android\'s dialog, if the code matches the one the car sent. Never any other device. Needs Shizuku running and Darb allowed in it.</string>
+    <string name="setup_toggle_auto_pair_subtitle">For calls: when a car the phone isn\'t paired with asks to pair over Android Auto, pair with that car through Shizuku instead of Android\'s dialog, if the code matches the one the car sent. Never any other device. Needs Shizuku running and Duroob allowed in it.</string>
     <string name="setup_bt_address_label">Phone Bluetooth address (optional)</string>
     <string name="setup_bt_address_hint">Some head units show a black screen until they know which phone is connected. Find it in Settings &gt; About phone &gt; Status. Leave empty if your car already works.</string>
     <string name="setup_section_updates">Updates</string>
@@ -282,13 +282,13 @@
     <string name="update_check_now">Check now</string>
     <string name="update_checking">Checking…</string>
     <string name="update_check_latest">You have the latest version (%1$s).</string>
-    <string name="update_check_available">Darb %1$s is available: see the home screen.</string>
+    <string name="update_check_available">Duroob %1$s is available: see the home screen.</string>
     <string name="update_check_failed">Couldn\'t reach GitHub. Try again later.</string>
     <string name="update_available_title">Update available — %1$s</string>
     <string name="update_available_subtitle">You have %1$s. Tap to view the release.</string>
     <string name="setup_section_location">Location</string>
     <string name="setup_toggle_location_for_car_apps_title">Location for car apps</string>
-    <string name="setup_toggle_location_for_car_apps_subtitle">When Darb starts by itself, lets car apps like Vela see the position. Uses Shizuku or root.</string>
+    <string name="setup_toggle_location_for_car_apps_subtitle">When Duroob starts by itself, lets car apps like Vela see the position. Uses Shizuku or root.</string>
     <string name="setup_toggle_car_gps_title">Use the car\'s GPS</string>
     <string name="setup_toggle_car_gps_subtitle">While connected, apps on the phone and car apps see the car\'s position instead of the phone\'s own, so navigation apps don\'t mix the two. Off: car apps use the phone\'s position</string>
     <string name="setup_toggle_location_on_title">Location on when connected</string>
@@ -296,11 +296,11 @@
     <string name="setup_toggle_location_off_title">Location off when disconnected</string>
     <string name="setup_toggle_location_off_subtitle">Turns the phone\'s location off once the car is no longer connected. With Shizuku or root.</string>
     <string name="setup_toggle_location_off_always_title">Also when it was on before</string>
-    <string name="setup_toggle_location_off_always_subtitle">Turns the location off even if it was already on when the car connected. Otherwise only a location Darb turned on goes off.</string>
-    <string name="setup_check_mock_location_title">Allow Darb to set the location</string>
-    <string name="setup_check_mock_location_subtitle">Developer options &gt; Select mock location app &gt; Darb</string>
+    <string name="setup_toggle_location_off_always_subtitle">Turns the location off even if it was already on when the car connected. Otherwise only a location Duroob turned on goes off.</string>
+    <string name="setup_check_mock_location_title">Allow Duroob to set the location</string>
+    <string name="setup_check_mock_location_subtitle">Developer options &gt; Select mock location app &gt; Duroob</string>
     <string name="setup_check_background_location_title">Navigation with the phone locked</string>
-    <string name="setup_check_background_location_subtitle">Optional. When Darb starts by itself (the car\'s Bluetooth), navigation apps keep the position with the phone locked. Permissions &gt; Location &gt; Allow all the time</string>
+    <string name="setup_check_background_location_subtitle">Optional. When Duroob starts by itself (the car\'s Bluetooth), navigation apps keep the position with the phone locked. Permissions &gt; Location &gt; Allow all the time</string>
     <string name="setup_section_video">Video</string>
     <string name="setup_toggle_software_h264_title">Software H.264 encoder</string>
     <string name="setup_toggle_software_h264_subtitle">For cars that show the video as a slideshow. Uses the default encoder if this phone has no software one. Takes effect on the next connection.</string>
@@ -311,13 +311,13 @@
     <string name="setup_toggle_force_h264_title">Force H.264 video</string>
     <string name="setup_toggle_constant_bitrate_title">Constant bitrate video</string>
     <string name="setup_toggle_constant_bitrate_subtitle">Keeps every frame about the same size. Turn on if the car drops the connection when the whole picture changes, as with the phone screen or a video. Busy pictures get a little softer. Takes effect from the next connection.</string>
-    <string name="setup_toggle_force_h264_subtitle">By default Darb uses the best codec the car and phone share (H.265…). Turn on if the car\'s picture is glitchy.</string>
+    <string name="setup_toggle_force_h264_subtitle">By default Duroob uses the best codec the car and phone share (H.265…). Turn on if the car\'s picture is glitchy.</string>
     <string name="setup_section_your_cars">Your cars</string>
     <string name="setup_cars_empty">Cars appear here after the first connection.</string>
     <string name="setup_car_last_connected">Last connected %1$s</string>
     <string name="setup_action_forget">Forget</string>
     <string name="setup_forget_car_title">Forget %1$s?</string>
-    <string name="setup_forget_car_body">What Darb remembers about its head unit is deleted too. The car shows up here again the next time it connects.</string>
+    <string name="setup_forget_car_body">What Duroob remembers about its head unit is deleted too. The car shows up here again the next time it connects.</string>
     <string name="setup_forget_trusted_body">The car will ask for Trust again the next time it connects.</string>
     <string name="setup_section_trusted_head_units">Trusted head units</string>
     <string name="setup_trusted_head_units_hint">A paired wireless car is trusted on its first connection; a new USB or developer head unit only after you tap Trust (in its notification or on the home screen). Only trust a head unit you are connected to right now. If a head unit shows a different certificate later, you are asked again: only trust it if its software was updated.</string>
@@ -497,7 +497,7 @@
     <string name="dash_layout_map_elsewhere">The map is in another card</string>
     <string name="dash_layout_automatic_hint">Automatic layout. Any change makes it your own.</string>
     <string name="dash_layout_too_small">That doesn\'t fit: a card would get too small</string>
-    <string name="dash_layout_phone_empty">Connect to a car once so Darb remembers its screen size.</string>
+    <string name="dash_layout_phone_empty">Connect to a car once so Duroob remembers its screen size.</string>
     <string name="dash_layout_hu_size">%1$d × %2$d dp</string>
     <string name="dash_layout_edit">Edit</string>
     <string name="dash_layout_rename">Rename</string>
@@ -564,9 +564,9 @@
     <string name="setup_app_kind_media">Music, podcasts, radio</string>
     <string name="setup_app_group_messaging">Messaging</string>
     <string name="setup_app_kind_messaging">Messages from its notifications</string>
-    <string name="setup_app_group_aare">Darb</string>
-    <string name="setup_app_builtin_subtitle">Built into Darb. Hidden, it only leaves the app grid: calls and the bell still work.</string>
-    <string name="setup_section_unsupported_apps">Android Auto apps Darb can\'t show</string>
+    <string name="setup_app_group_aare">Duroob</string>
+    <string name="setup_app_builtin_subtitle">Built into Duroob. Hidden, it only leaves the app grid: calls and the bell still work.</string>
+    <string name="setup_section_unsupported_apps">Android Auto apps Duroob can\'t show</string>
     <string name="setup_hint_allowlist">Apps built with recent versions of Google\'s car library only accept hosts in their allow-list; see the README.</string>
     <string name="setup_app_entry_phone">Phone</string>
     <string name="setup_app_entry_settings">Settings</string>
@@ -582,7 +582,7 @@
     <string name="setup_rail_spacing_reset">Standard</string>
     <string name="setup_section_connection_log">Connection log</string>
     <string name="setup_section_car_buttons">Car buttons</string>
-    <string name="setup_car_buttons_hint">Keys Darb has seen from this car. Choose what each one does; a key left at \"Default\" keeps its normal behaviour.</string>
+    <string name="setup_car_buttons_hint">Keys Duroob has seen from this car. Choose what each one does; a key left at \"Default\" keeps its normal behaviour.</string>
     <string name="setup_car_buttons_empty">No buttons seen yet. Connect to a car and press one.</string>
     <string name="setup_car_button_default">Default</string>
     <string name="setup_car_action_home">Home</string>
@@ -621,7 +621,7 @@
     <string name="setup_log_save">Save</string>
     <string name="setup_section_developer_log">Developer log</string>
     <string name="setup_toggle_dev_log_title">Developer mode</string>
-    <string name="setup_toggle_dev_log_subtitle">Write everything Darb logs to text files in %1$s (up to 50 MB). Turning it off deletes them: save them first.</string>
+    <string name="setup_toggle_dev_log_subtitle">Write everything Duroob logs to text files in %1$s (up to 50 MB). Turning it off deletes them: save them first.</string>
     <string name="setup_toggle_dev_log_privacy_title">Hide personal data</string>
     <string name="setup_toggle_dev_log_privacy_subtitle">Mask the addresses, network and device names and other personal data it recognises. Read the file before you share it.</string>
     <string name="setup_dev_log_save">Save developer log</string>
@@ -629,7 +629,7 @@
     <string name="setup_toggle_verbose_log_title">Verbose protocol log</string>
     <string name="setup_toggle_verbose_log_subtitle">Record the full head-unit protocol trace in this log, to attach to a bug report. Logs a lot; leave it off otherwise.</string>
     <string name="setup_section_backup">Settings backup</string>
-    <string name="setup_backup_hint">Save your settings to a file, or load one back. Trusted head units, certificates, phone-specific state and the options that open Darb to the network or lift a safety check (head unit server, passenger mode, root audio…) are left out: set those by hand on each phone.</string>
+    <string name="setup_backup_hint">Save your settings to a file, or load one back. Trusted head units, certificates, phone-specific state and the options that open Duroob to the network or lift a safety check (head unit server, passenger mode, root audio…) are left out: set those by hand on each phone.</string>
     <string name="setup_backup_export">Export…</string>
     <string name="setup_backup_import">Import…</string>
     <string name="setup_backup_import_confirm_title">Replace your settings?</string>
@@ -638,9 +638,9 @@
     <string name="setup_backup_import_done">Settings imported.</string>
     <string name="setup_backup_import_done_skipped">Settings imported. Left out as unknown, blocked or invalid: %1$d</string>
     <string name="setup_backup_import_blocked">Not imported, for safety (switch these on by hand on this phone): %1$s</string>
-    <string name="setup_backup_import_failed">This file can\'t be imported: it isn\'t an Darb settings file, or it\'s too large.</string>
+    <string name="setup_backup_import_failed">This file can\'t be imported: it isn\'t a Duroob settings file, or it\'s too large.</string>
     <string name="setup_backup_export_failed">Couldn\'t save the settings file.</string>
-    <string name="setup_about_text">Darb %1$s, built on AARE · GPL-3.0-or-later · Not affiliated with Google. Android Auto is a trademark of Google LLC.</string>
+    <string name="setup_about_text">Duroob %1$s, built on AARE · GPL-3.0-or-later · Not affiliated with Google. Android Auto is a trademark of Google LLC.</string>
     <string name="setup_choice_style">Style</string>
     <string name="setup_choice_theme">Theme</string>
     <string name="setup_choice_layout">Layout</string>
@@ -673,16 +673,16 @@
 
     <!-- cert: certificate management -->
     <string name="cert_section_title">Phone certificates</string>
-    <string name="cert_hint">Most cars only accept a phone with the certificate of the Android Auto app itself, which Darb cannot include. Press Download certificate once, and the phone gets it from an open repository (github.com/iscle/android-auto-certificates). It has an end date, and Darb warns two weeks before it. You can also import a certificate you have the right to use: a PEM certificate with its PKCS#8 key, or a PKCS#12 file.</string>
+    <string name="cert_hint">Most cars only accept a phone with the certificate of the Android Auto app itself, which Duroob cannot include. Press Download certificate once, and the phone gets it from an open repository (github.com/iscle/android-auto-certificates). It has an end date, and Duroob warns two weeks before it. You can also import a certificate you have the right to use: a PEM certificate with its PKCS#8 key, or a PKCS#12 file.</string>
     <string name="cert_entry_subtitle">%1$s · until %2$s</string>
     <string name="cert_action_remove">Remove</string>
     <string name="cert_action_import">Import certificate…</string>
     <string name="cert_action_download">Download certificate</string>
     <string name="cert_auto_update_title">Update the downloaded certificate automatically</string>
-    <string name="cert_auto_update_subtitle">Once a day, never while connected, Darb asks the same repository for a newer certificate and uses it. Either way, Darb warns two weeks before Google\'s certificate expires.</string>
+    <string name="cert_auto_update_subtitle">Once a day, never while connected, Duroob asks the same repository for a newer certificate and uses it. Either way, Duroob warns two weeks before Google\'s certificate expires.</string>
     <string name="cert_expiring_banner_title">Google\'s certificate expires on %1$s</string>
     <string name="cert_expired_banner_title">Google\'s certificate expired on %1$s</string>
-    <string name="cert_expiry_banner_subtitle">Cars that only accept it will refuse Darb. Tap to download a newer one.</string>
+    <string name="cert_expiry_banner_subtitle">Cars that only accept it will refuse Duroob. Tap to download a newer one.</string>
     <string name="cert_action_downloading">Downloading…</string>
     <string name="cert_download_unavailable">The certificate repository is gone (deleted or taken down): %1$s. Extract the certificate from the Android Auto app instead (see the README).</string>
     <string name="cert_download_network">Couldn\'t download the certificate: %1$s. Check the connection and try again.</string>
@@ -719,7 +719,7 @@
     <string name="msg_section_while_driving">While driving</string>
     <string name="msg_toggle_dnd_title">Do Not Disturb</string>
     <string name="msg_toggle_dnd_subtitle">Silence the phone while connected; calls and priority conversations still come through</string>
-    <string name="msg_check_dnd_access_title">Allow Darb to turn on Do Not Disturb</string>
+    <string name="msg_check_dnd_access_title">Allow Duroob to turn on Do Not Disturb</string>
     <string name="msg_check_dnd_access_subtitle">Android asks once</string>
     <string name="msg_toggle_autoreply_title">Auto-reply</string>
     <string name="msg_toggle_autoreply_subtitle">Answer people who write, once per conversation per drive (not groups)</string>
@@ -730,12 +730,12 @@
     <!-- audio: car audio settings -->
     <string name="root_title">Root</string>
     <string name="root_toggle_title">Use root</string>
-    <string name="root_found">Root found on this phone. Turn on to let Darb use it, for car audio and phone apps on the car screen: your root manager asks you to confirm.</string>
+    <string name="root_found">Root found on this phone. Turn on to let Duroob use it, for car audio and phone apps on the car screen: your root manager asks you to confirm.</string>
     <string name="root_not_found">No root found. If this phone is rooted, turn on to try: your root manager asks you to confirm.</string>
     <string name="root_asking">Asking your root manager…</string>
     <string name="root_allowed">Allowed: car audio, phone apps on the car screen and the other features that need root use it.</string>
     <string name="root_no_answer">No answer from your root manager. Try again, and answer its prompt.</string>
-    <string name="root_refused">Refused. Allow Darb in your root manager, then try again.</string>
+    <string name="root_refused">Refused. Allow Duroob in your root manager, then try again.</string>
     <string name="audio_status_title">Status</string>
     <string name="audio_status_title_expected">Status · expected next drive</string>
     <string name="audio_status_working">Audio working</string>
@@ -749,7 +749,7 @@
     <string name="audio_status_active">Active method: %1$s</string>
     <string name="audio_status_none">none</string>
     <string name="audio_status_forced">(forced)</string>
-    <string name="audio_how_title">How Darb captures the sound</string>
+    <string name="audio_how_title">How Duroob captures the sound</string>
     <string name="audio_force_warning">Keep Automatic unless audio doesn\'t work. A forced method never falls back: if it fails, there\'s no sound.</string>
     <string name="audio_force_automatic">Automatic: the best that works</string>
     <string name="audio_tried_title">Tried in this order</string>
@@ -763,10 +763,10 @@
     <string name="audio_about_capture_title">Screen capture</string>
     <string name="audio_about_capture">Works on any phone once you allow it. Music and other media; navigation voice goes through Navigation voice below. Some apps opt out, and the phone keeps playing unless Silence the phone is on.</string>
     <string name="audio_playback_details_title">Screen-capture audio</string>
-    <string name="audio_playback_details">Android lets Darb copy what the phone\'s media apps play and send it to the car. No root or Shizuku needed.\n\n• Navigation voice: apps that speak with the phone\'s voice engine (CoMaps, Organic Maps, OsmAnd…) reach the car through Navigation voice below, on the car\'s navigation channel, which lowers the music around them. Turn it on there and choose Darb as the phone\'s voice engine. Apps that play their own recorded voice aren\'t covered.\n\n• Some apps don\'t allow their sound to be copied, and stay on the phone.\n\n• The copy doesn\'t stop the phone playing: Silence the phone turns its media volume down while the car plays.\n\n• Android calls this screen sharing. Darb only takes the sound. With Keep notifications on, choose \"A single app\" and any app, so notifications aren\'t muted.</string>
-    <string name="audio_playback_details_adb">Asked again after every restart or update? Android can give the consent by itself: run this once from a computer with adb (USB debugging on), and Darb takes it back without asking. Optional, and nothing else needs it.</string>
+    <string name="audio_playback_details">Android lets Duroob copy what the phone\'s media apps play and send it to the car. No root or Shizuku needed.\n\n• Navigation voice: apps that speak with the phone\'s voice engine (CoMaps, Organic Maps, OsmAnd…) reach the car through Navigation voice below, on the car\'s navigation channel, which lowers the music around them. Turn it on there and choose Duroob as the phone\'s voice engine. Apps that play their own recorded voice aren\'t covered.\n\n• Some apps don\'t allow their sound to be copied, and stay on the phone.\n\n• The copy doesn\'t stop the phone playing: Silence the phone turns its media volume down while the car plays.\n\n• Android calls this screen sharing. Duroob only takes the sound. With Keep notifications on, choose \"A single app\" and any app, so notifications aren\'t muted.</string>
+    <string name="audio_playback_details_adb">Asked again after every restart or update? Android can give the consent by itself: run this once from a computer with adb (USB debugging on), and Duroob takes it back without asking. Optional, and nothing else needs it.</string>
     <string name="audio_consent_tip_title">Tip: skip the consent after a restart</string>
-    <string name="audio_consent_tip">Android asks for screen capture again after every restart or update. Run this once from a computer with adb (USB debugging on) and Darb gets it back by itself. Optional.</string>
+    <string name="audio_consent_tip">Android asks for screen capture again after every restart or update. Run this once from a computer with adb (USB debugging on) and Duroob gets it back by itself. Optional.</string>
     <string name="audio_consent_tip_copy">Copy</string>
     <string name="audio_consent_tip_copied">Command copied</string>
     <string name="audio_toggle_mute_phone_title">Silence the phone while the car plays</string>
@@ -774,15 +774,15 @@
     <string name="audio_toggle_keep_notifications_title">Keep notifications while capturing audio</string>
     <string name="audio_toggle_keep_notifications_on">When Android asks, choose \"A single app\" and pick any app: the sound is the same, and notifications stay on. Choose \"Entire screen\" only for the phone screen in the car.</string>
     <string name="audio_toggle_keep_notifications_off">Asks for the entire screen, which the phone screen in the car needs. Android mutes notifications for as long as the screen is shared.</string>
-    <string name="audio_capture_pick_any_app">Choose \"A single app\", then any app at all: Darb only takes the sound, so it doesn\'t matter which.</string>
+    <string name="audio_capture_pick_any_app">Choose \"A single app\", then any app at all: Duroob only takes the sound, so it doesn\'t matter which.</string>
     <string name="audio_keep_notifications_next_time">Applies the next time you give screen capture: allow screen capture again below.</string>
-    <string name="tts_engine_label">Darb car voice</string>
+    <string name="tts_engine_label">Duroob car voice</string>
     <string name="voice_section_title">Navigation voice</string>
     <string name="voice_toggle_title">Navigation voice in the car</string>
     <string name="voice_toggle_subtitle">Prompts from apps that speak with the phone\'s voice engine (CoMaps, Organic Maps, OsmAnd…) go to the car\'s navigation channel, which lowers the music around them. No screen capture needed.</string>
-    <string name="voice_default_title">Darb is the phone\'s voice engine</string>
-    <string name="voice_default_ready">Ready. Darb speaks with the engine below; with no car connected, prompts play on the phone as usual.</string>
-    <string name="voice_default_not_ready">Tap, then choose \"Darb car voice\" as the preferred engine. Darb still speaks with your usual engine.</string>
+    <string name="voice_default_title">Duroob is the phone\'s voice engine</string>
+    <string name="voice_default_ready">Ready. Duroob speaks with the engine below; with no car connected, prompts play on the phone as usual.</string>
+    <string name="voice_default_not_ready">Tap, then choose \"Duroob car voice\" as the preferred engine. Duroob still speaks with your usual engine.</string>
     <string name="voice_speaks_with">Speaks with: %1$s</string>
     <string name="voice_no_engine">No other voice engine installed: install one (Speech Recognition and Synthesis from Google, Samsung text-to-speech…).</string>
     <string name="audio_sound_title">Sound</string>
@@ -796,17 +796,17 @@
     <string name="audio_state_not_tried">Not tried</string>
     <string name="audio_why_failed">Failed in this drive: %1$s</string>
     <string name="audio_why_failed_unknown">Failed in this drive.</string>
-    <string name="audio_why_refused">Refused by this phone at the last drive (%1$s): %2$s. Darb tries it again first.</string>
+    <string name="audio_why_refused">Refused by this phone at the last drive (%1$s): %2$s. Duroob tries it again first.</string>
     <string name="audio_why_unknown">no reason given</string>
     <string name="audio_why_backup">Ready, as a backup.</string>
     <string name="audio_why_not_tried">Not tried: another method is forced.</string>
-    <string name="audio_why_not_system_app">Darb isn\'t installed as a system app.</string>
+    <string name="audio_why_not_system_app">Duroob isn\'t installed as a system app.</string>
     <string name="audio_why_android_too_old">Needs a newer Android version.</string>
     <string name="audio_why_not_rooted">This phone isn\'t rooted.</string>
     <string name="audio_why_root_not_allowed">Root found, not allowed yet.</string>
     <string name="audio_why_shizuku_not_installed">Shizuku isn\'t installed.</string>
     <string name="audio_why_shizuku_not_running">Shizuku is installed but not running: start it (wireless debugging, once per reboot).</string>
-    <string name="audio_why_shizuku_not_allowed">Shizuku is running: allow Darb in it.</string>
+    <string name="audio_why_shizuku_not_allowed">Shizuku is running: allow Duroob in it.</string>
     <string name="audio_why_no_consent">Not authorized yet.</string>
     <string name="audio_tag_root">Needs root</string>
     <string name="audio_tag_shizuku">Needs Shizuku</string>
@@ -818,13 +818,13 @@
     <string name="audio_action_open_shizuku">Open Shizuku</string>
     <string name="audio_action_allow_shizuku">Allow</string>
     <string name="audio_action_allow_capture">Allow screen capture</string>
-    <string name="audio_notice_allow_capture">To hear your apps here, open Darb on the phone and allow it</string>
+    <string name="audio_notice_allow_capture">To hear your apps here, open Duroob on the phone and allow it</string>
     <string name="audio_settings_title">Car audio</string>
     <string name="audio_page_subtitle">How the phone\'s sound reaches the car</string>
     <string name="audio_toggle_enable_title">Phone audio in the car</string>
     <string name="audio_toggle_enable_subtitle">Music, podcasts, the assistant and, depending on the method, navigation voice</string>
     <string name="audio_toggle_full_volume_title">Full volume to the car</string>
-    <string name="audio_toggle_full_volume_subtitle">Sends the sound at full volume, as Android Auto does, and the car sets the level. Turn the car\'s volume down before the first drive with it: it plays much louder than before. Off: the phone\'s media volume applies. Audio policy capture (Darb as a system app, Shizuku or root), Android 12 and later. Takes effect at the next connection.</string>
+    <string name="audio_toggle_full_volume_subtitle">Sends the sound at full volume, as Android Auto does, and the car sets the level. Turn the car\'s volume down before the first drive with it: it plays much louder than before. Off: the phone\'s media volume applies. Audio policy capture (Duroob as a system app, Shizuku or root), Android 12 and later. Takes effect at the next connection.</string>
     <string name="audio_using_method">Using: %1$s</string>
     <string name="audio_no_method">No method is set up yet: choose one below.</string>
     <string name="audio_section_methods">Methods, best first</string>
@@ -834,35 +834,35 @@
     <string name="audio_method_shizuku">Output recording</string>
     <string name="audio_method_root_policy">Audio routing (root)</string>
     <string name="audio_method_playback_capture">Screen capture</string>
-    <string name="audio_policy_not_ready">Like Android Auto: music and navigation voice apart, phone speaker off. Needs a rooted phone: install Darb as a system app with the Magisk module (see the README).</string>
+    <string name="audio_policy_not_ready">Like Android Auto: music and navigation voice apart, phone speaker off. Needs a rooted phone: install Duroob as a system app with the Magisk module (see the README).</string>
     <string name="audio_shizuku_ready">Ready. Everything the phone plays goes to the car, navigation voice included; the phone stays quiet.</string>
     <string name="audio_shizuku_needs_android12">Needs Android 12 or newer.</string>
-    <string name="audio_shizuku_tap_allow">Shizuku is running: tap to allow Darb.</string>
+    <string name="audio_shizuku_tap_allow">Shizuku is running: tap to allow Duroob.</string>
     <string name="audio_shizuku_install_hint">No root needed. Install Shizuku, start it (wireless debugging, once per reboot), then come back here.</string>
     <string name="audio_root_ready">Ready, through root. Everything the phone plays goes to the car, navigation voice included; the phone stays quiet.</string>
     <string name="audio_shizuku_or_root_hint">On a rooted phone (KernelSU, Magisk, APatch…), tap to allow root. Otherwise install Shizuku and start it (wireless debugging, once per reboot).</string>
     <string name="audio_playback_ready">Ready. Media only: no navigation voice, some apps opt out, and the phone keeps playing too.</string>
     <string name="audio_playback_not_ready">Works everywhere, with limits: media only, no navigation voice. Android asks to capture the screen: choose Entire screen (also used by the phone screen).</string>
-    <string name="audio_notice_setup_hint">To hear your apps here, set up car audio in Darb on the phone</string>
+    <string name="audio_notice_setup_hint">To hear your apps here, set up car audio in Duroob on the phone</string>
     <string name="audio_section_car_mic">Car microphone</string>
     <string name="audio_toggle_car_mic_title">Car microphone for phone apps</string>
     <string name="audio_toggle_car_mic_subtitle">While connected to a car with a microphone, voice typing, voice recorders and voice messages on the phone hear the car instead of the phone. Calls keep their own microphone. Needs root or Shizuku.</string>
     <string name="audio_car_mic_ready">Ready: turning it on or off applies at once, even while connected.</string>
     <string name="audio_car_mic_needs_android10">Needs Android 10 or newer.</string>
-    <string name="audio_car_mic_needs_shizuku">Needs root allowed for Darb (Advanced), or Shizuku running and allowed for Darb.</string>
+    <string name="audio_car_mic_needs_shizuku">Needs root allowed for Duroob (Advanced), or Shizuku running and allowed for Duroob.</string>
 
     <!-- phone: phone screen feature -->
     <string name="phone_section_title">Phone screen</string>
     <string name="phone_toggle_enable_title">Phone screen in the car</string>
-    <string name="phone_toggle_enable_subtitle">The phone\'s own screen, for apps Darb can\'t host (Google Maps, Waze). Paused while the phone is locked, and while driving unless a navigation app is guiding. Not offered on the head unit server unless enabled there</string>
+    <string name="phone_toggle_enable_subtitle">The phone\'s own screen, for apps Duroob can\'t host (Google Maps, Waze). Paused while the phone is locked, and while driving unless a navigation app is guiding. Not offered on the head unit server unless enabled there</string>
     <string name="phone_check_touch_title">Touch on the phone screen</string>
-    <string name="phone_check_touch_subtitle">Turn on Darb in Accessibility. Sideloaded apps may first need "Allow restricted settings" in Darb\'s app info</string>
+    <string name="phone_check_touch_subtitle">Turn on Duroob in Accessibility. Sideloaded apps may first need "Allow restricted settings" in Duroob\'s app info</string>
     <string name="phone_hint_touch_capture">The picture uses the screen-capture permission (Car audio page, choose Entire screen).</string>
-    <string name="phone_app_row_subtitle">The phone\'s own screen, for apps Darb can\'t host</string>
+    <string name="phone_app_row_subtitle">The phone\'s own screen, for apps Duroob can\'t host</string>
 
     <!-- standalone: launching ordinary phone apps on the car screen (root/Shizuku, parked only) -->
     <string name="standalone_section_title">Apps on the car screen (advanced)</string>
-    <string name="standalone_section_warning">These are not Android Auto apps: Darb shows their normal phone screen, by default only while parked, and needs root or Shizuku. Use at your own risk.</string>
+    <string name="standalone_section_warning">These are not Android Auto apps: Duroob shows their normal phone screen, by default only while parked, and needs root or Shizuku. Use at your own risk.</string>
     <string name="standalone_toggle_title">Launch phone apps on the car screen</string>
     <string name="standalone_toggle_subtitle">Pick the apps below, and for each what it may do while driving.</string>
     <string name="standalone_keep_awake_title">No-sleep mode for standalone apps</string>
@@ -914,14 +914,14 @@
     <string name="video_zoom_in">Zoom in</string>
     <string name="videos_app_label">Videos</string>
     <string name="videos_app_row_subtitle">The phone\'s videos on the car screen, for when you\'re parked; the sound goes to the car</string>
-    <string name="videos_check_permission_title">Allow Darb to see your videos</string>
+    <string name="videos_check_permission_title">Allow Duroob to see your videos</string>
     <string name="videos_check_permission_subtitle">To list the phone\'s videos in the car</string>
     <string name="videos_recent">Recent</string>
     <string name="videos_unnamed_folder">Videos</string>
     <string name="videos_parked_only">Choose a video when you\'re parked. A playing video keeps its sound while driving.</string>
     <string name="videos_load_failed">Can\'t load this list: %1$s</string>
     <string name="videos_none">No videos here</string>
-    <string name="videos_no_permission">Allow Darb to see your videos on the phone (Apps settings)</string>
+    <string name="videos_no_permission">Allow Duroob to see your videos on the phone (Apps settings)</string>
     <string name="videos_jellyfin">Jellyfin</string>
     <string name="videos_jellyfin_empty">Nothing to play here</string>
     <string name="live_tv">Live TV</string>
@@ -954,7 +954,7 @@
     <string name="jellyfin_http_lan_subtitle">Off by default. Lets http:// addresses on your home network work (192.168.…, 10.…, name.local). Not encrypted: anyone on that network can read your password and videos. Other addresses always need https://.</string>
     <string name="jellyfin_error_http_outside_home">Plain http:// only works on your home network: use https://</string>
     <string name="jellyfin_error_http_lan_off">Plain http:// is off: turn on \"Allow plain http on my home network\"</string>
-    <string name="jellyfin_hint">Your Jellyfin server\'s libraries appear in the car\'s Videos app. The password isn\'t kept: Darb keeps the sign-in Jellyfin gives it.</string>
+    <string name="jellyfin_hint">Your Jellyfin server\'s libraries appear in the car\'s Videos app. The password isn\'t kept: Duroob keeps the sign-in Jellyfin gives it.</string>
     <plurals name="videos_count">
         <item quantity="one">%d video</item>
         <item quantity="other">%d videos</item>
@@ -989,12 +989,12 @@
     <string name="notif_action_navigate">Navigate</string>
     <string name="notif_action_open">Open</string>
     <string name="notif_cert_updated_title">Certificate updated</string>
-    <string name="notif_cert_updated_message">Darb downloaded a newer Android Auto certificate, valid until %1$s.</string>
+    <string name="notif_cert_updated_message">Duroob downloaded a newer Android Auto certificate, valid until %1$s.</string>
     <string name="notif_cert_expiring_title">Certificate expiring soon</string>
-    <string name="notif_cert_expiring_text">%1$s expires on %2$s. Cars that only accept Google\'s certificate will refuse Darb after that: download a newer one.</string>
+    <string name="notif_cert_expiring_text">%1$s expires on %2$s. Cars that only accept Google\'s certificate will refuse Duroob after that: download a newer one.</string>
     <string name="notif_cert_expired_title">Certificate expired</string>
-    <string name="notif_cert_expired_text">%1$s expired on %2$s. Cars that only accept Google\'s certificate refuse Darb now: download a newer one.</string>
-    <string name="notif_cert_download_title">Head unit rejected Darb\'s certificate</string>
+    <string name="notif_cert_expired_text">%1$s expired on %2$s. Cars that only accept Google\'s certificate refuse Duroob now: download a newer one.</string>
+    <string name="notif_cert_download_title">Head unit rejected Duroob\'s certificate</string>
     <string name="notif_cert_download_message">This head unit only accepts Google\'s certificate. Download the one from the latest Android Auto app, then reconnect.</string>
     <string name="notif_cert_download_progress">Downloading Android Auto\'s certificate…</string>
     <string name="notif_cert_download_ready_title">Certificate ready</string>
@@ -1003,7 +1003,7 @@
     <string name="notif_cert_download_failed">Couldn\'t download the certificate: %1$s</string>
     <string name="notif_status_connecting_wirelessly">Connecting wirelessly…</string>
     <string name="notif_status_not_connected">Not connected</string>
-    <string name="wireless_error_vpn_blocks_car_wifi">the phone\'s VPN doesn\'t let Darb use the car\'s Wi-Fi: add Darb to the VPN app\'s excluded apps, or turn the VPN off</string>
+    <string name="wireless_error_vpn_blocks_car_wifi">the phone\'s VPN doesn\'t let Duroob use the car\'s Wi-Fi: add Duroob to the VPN app\'s excluded apps, or turn the VPN off</string>
     <string name="notif_status_reconnecting">Connection to the car lost, reconnecting (%1$d/%2$d)…</string>
     <string name="notif_keeping_consent_suffix">%1$s · keeping the screen-capture consent for car audio (Stop releases it)</string>
     <string name="notif_cert_changed_title">Head unit certificate changed</string>
@@ -1011,17 +1011,17 @@
     <string name="notif_trust_warning">Only trust a head unit you are connected to right now</string>
     <string name="notif_untrusted_message">SHA-256 %1$s... %2$s, then reconnect.</string>
     <string name="notif_trust_reconnect_suffix">%1$s, then reconnect.</string>
-    <string name="notif_cert_changed_message">head unit certificate changed: tap Trust in the notification or in Darb only if its software was updated, then reconnect</string>
-    <string name="notif_cert_untrusted_message">head unit certificate not trusted yet: tap Trust in the notification or in Darb, then reconnect</string>
+    <string name="notif_cert_changed_message">head unit certificate changed: tap Trust in the notification or in Duroob only if its software was updated, then reconnect</string>
+    <string name="notif_cert_untrusted_message">head unit certificate not trusted yet: tap Trust in the notification or in Duroob, then reconnect</string>
     <string name="notif_cert_dates_title">Check the car\'s date and time</string>
-    <string name="notif_cert_not_yet_valid_message">the head unit says Darb\'s certificate isn\'t valid yet: its clock is probably behind. Set the car\'s date and time, then reconnect</string>
-    <string name="notif_cert_expired_message">the head unit says Darb\'s certificate has expired: if it hasn\'t, the car\'s clock is ahead. Set the car\'s date and time, or get a newer certificate under Advanced, then reconnect</string>
+    <string name="notif_cert_not_yet_valid_message">the head unit says Duroob\'s certificate isn\'t valid yet: its clock is probably behind. Set the car\'s date and time, then reconnect</string>
+    <string name="notif_cert_expired_message">the head unit says Duroob\'s certificate has expired: if it hasn\'t, the car\'s clock is ahead. Set the car\'s date and time, or get a newer certificate under Advanced, then reconnect</string>
     <string name="notif_car_nearby_title">Car nearby</string>
     <string name="notif_car_nearby_text">Tap to connect wirelessly</string>
     <string name="notif_status_connecting_to">Connecting to %1$s</string>
     <string name="notif_status_connected_to">Connected to %1$s</string>
     <string name="notif_status_projecting_to">Projecting to %1$s</string>
-    <string name="notif_status_car_not_showing">%1$s hasn\'t shown Darb: switch to the car\'s own screen and back</string>
+    <string name="notif_status_car_not_showing">%1$s hasn\'t shown Duroob: switch to the car\'s own screen and back</string>
     <string name="notif_status_cant_start_video">Can\'t start video: %1$s</string>
     <string name="notif_not_calling_title">Not calling</string>
     <string name="notif_not_calling_text">%1$s asked to dial a code with * or #, not a phone number</string>
@@ -1037,9 +1037,9 @@
     <string name="notif_navigation_no_app_text">No navigation app in the car</string>
     <string name="notif_navigation_not_opened_text">The navigation app didn\'t open the destination</string>
     <string name="notif_assistant_title">Assistant</string>
-    <string name="notif_assistant_choose_text">Choose a voice assistant in Darb\'s settings on the phone</string>
-    <string name="notif_assistant_open_aare_once">Open Darb once on the phone, then ask for %1$s again</string>
-    <string name="notif_assistant_cant_open">%1$s can\'t be opened. Choose another assistant in Darb\'s settings</string>
+    <string name="notif_assistant_choose_text">Choose a voice assistant in Duroob\'s settings on the phone</string>
+    <string name="notif_assistant_open_aare_once">Open Duroob once on the phone, then ask for %1$s again</string>
+    <string name="notif_assistant_cant_open">Can\'t open %1$s. Choose another assistant in Duroob\'s settings</string>
     <string name="notif_parked_only_title">Not available while driving</string>
     <string name="notif_parked_only_text">Park to use this</string>
     <string name="notif_empty">No notifications</string>
@@ -1122,14 +1122,14 @@
     <string name="media_error_skip_limit">Skip limit reached</string>
     <string name="media_error_setup">Finish setting up %1$s on your phone</string>
     <string name="media_error_end_of_playlist">End of the playlist</string>
-    <string name="media_error_permission">%1$s does not allow Darb to browse it</string>
+    <string name="media_error_permission">%1$s does not allow Duroob to browse it</string>
     <string name="media_error_io">Network or storage problem</string>
     <string name="media_error_not_supported">Not supported by %1$s</string>
     <string name="media_error_disconnected">%1$s disconnected</string>
     <string name="media_error_code">%1$s reported an error (%2$d)</string>
 
     <!-- msg: messaging screen (notifications-based conversations) -->
-    <string name="msg_no_access">Give Darb notification access on the phone to see messages here</string>
+    <string name="msg_no_access">Give Duroob notification access on the phone to see messages here</string>
     <string name="msg_listener_not_ready">Nothing to see here yet</string>
     <string name="msg_reply_sent">Reply sent</string>
     <string name="msg_reply_rejected">%1$s didn\'t accept the reply</string>
@@ -1165,7 +1165,7 @@
     <string name="phone_tab_recents">Recents</string>
     <string name="phone_tab_contacts">Contacts</string>
     <string name="phone_tab_keypad">Keypad</string>
-    <string name="phone_permissions_placeholder">Allow calls, call history and contacts in Darb on the phone (Finish setting up).</string>
+    <string name="phone_permissions_placeholder">Allow calls, call history and contacts in Duroob on the phone (Finish setting up).</string>
     <string name="phone_notice_calling_title">Calling</string>
     <string name="phone_no_recent_calls">No recent calls</string>
     <string name="phone_no_contacts">No contacts with a phone number</string>
@@ -1211,7 +1211,7 @@
     <string name="carapp_error_api_level">%1$s needs car API level %2$d; this host supports %3$d</string>
     <string name="carapp_error_stopped">%1$s stopped</string>
     <string name="carapp_error_stopped_repeatedly">%1$s crashed three times in a row and is no longer restarted</string>
-    <string name="carapp_error_google_only">%1$s only accepts Google\'s Android Auto. It needs to allow Darb (see the app list on the phone).</string>
+    <string name="carapp_error_google_only">%1$s only accepts Google\'s Android Auto. It needs to allow Duroob (see the app list on the phone).</string>
     <string name="carapp_error_cant_start">%1$s couldn\'t start: %2$s</string>
 
     <!-- home: smart-home actions and tiles (phone page, car card and app) -->
@@ -1219,7 +1219,7 @@
     <string name="home_page_title">Home actions</string>
     <string name="home_page_subtitle">Smart-home buttons and values in the car, over MQTT or HTTP</string>
     <string name="home_toggle_title">Show home actions in the car</string>
-    <string name="home_toggle_subtitle">A Home app and dashboard card. Darb connects to your servers only while the car screen is on.</string>
+    <string name="home_toggle_subtitle">A Home app and dashboard card. Duroob connects to your servers only while the car screen is on.</string>
     <string name="home_intro">Actions are buttons that publish an MQTT message or send an HTTP request (open the garage, switch the lights on). Tiles show a value from an MQTT topic or an HTTP reply. Home Assistant works through its REST API, a webhook or MQTT.</string>
     <string name="home_section_connections">Connections</string>
     <string name="home_broker_title">MQTT broker</string>
@@ -1320,7 +1320,7 @@
     <string name="home_preset_http_webhook_subtitle">Sends a POST to an address</string>
     <string name="home_preset_http_json">HTTP JSON value</string>
     <string name="home_preset_http_json_subtitle">A tile with one value from a JSON reply, polled</string>
-    <string name="home_car_empty">Set up home actions on the phone: Darb > Home actions.</string>
+    <string name="home_car_empty">Set up home actions on the phone: Duroob > Home actions.</string>
     <string name="home_confirm_question">%1$s now?</string>
     <string name="home_confirm_run">Run</string>
     <string name="home_action_done">Done</string>
@@ -1346,7 +1346,7 @@
     <string name="calibration_start">Start calibration</string>
     <string name="calibration_reset">Reset to the car\'s values</string>
     <string name="calibration_forget">Forget</string>
-    <string name="calibration_area_help">Step 1 of 3. On the car screen, a yellow L marks each corner of the area Darb draws in. Move each edge until its L sits right at the edge of the screen, fully visible.</string>
+    <string name="calibration_area_help">Step 1 of 3. On the car screen, a yellow L marks each corner of the area Duroob draws in. Move each edge until its L sits right at the edge of the screen, fully visible.</string>
     <string name="calibration_area_value">%1$s: %2$d px</string>
     <string name="calibration_edge_left">Left</string>
     <string name="calibration_edge_top">Top</string>
@@ -1374,7 +1374,7 @@
     <!-- Now-playing visualizer -->
     <string name="visualizer_section">Visualizer</string>
     <string name="visualizer_toggle_title">Spectrum visualizer</string>
-    <string name="visualizer_toggle_subtitle">Bars of the music\'s frequencies behind the title on the car\'s now-playing screen, from the sound Darb sends to the car. Needs phone audio in the car.</string>
+    <string name="visualizer_toggle_subtitle">Bars of the music\'s frequencies behind the title on the car\'s now-playing screen, from the sound Duroob sends to the car. Needs phone audio in the car.</string>
     <string name="visualizer_full_screen">Full-screen visualizer</string>
     <string name="visualizer_full_screen_subtitle">A button on the album art shows it on the whole car screen, in stereo. Any tap, a knob press or Back closes it. While the car is moving, Passenger mode must be on too.</string>
     <string name="visualizer_colors_title">Visualizer colors</string>

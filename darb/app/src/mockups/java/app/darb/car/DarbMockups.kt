@@ -123,7 +123,7 @@ class DarbMockups {
         unseen = 2
         apps += listOf(
             app("maps", "الخرائط", CarAppKind.NAVIGATION, 0xFF34A853.toInt()),
-            CarAppEntry(LibraryNow.APP_ID, "app.darb.car", "درب", icon("د", 0xFF0A4F9E.toInt()), CarAppKind.MEDIA),
+            CarAppEntry(LibraryNow.APP_ID, "app.darb.car", "دروب", icon("د", 0xFF0A4F9E.toInt()), CarAppKind.MEDIA),
             app("music", "تطبيق صوت", CarAppKind.MEDIA, 0xFFE8453C.toInt()),
             app("messages", "الرسائل", CarAppKind.MESSAGING, 0xFF1A73E8.toInt()),
             app("phone", "الهاتف", CarAppKind.PHONE, 0xFF0F9D58.toInt()),

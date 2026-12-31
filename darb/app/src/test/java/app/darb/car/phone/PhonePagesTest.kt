@@ -1,8 +1,14 @@
 package app.darb.car.phone
 
 import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import app.darb.car.ui.DrawnScreen
 import app.darb.car.ui.layout
 import app.darb.car.ui.words
@@ -10,6 +16,8 @@ import app.darb.car.update.Updates
 import net.prototux.aare.R
 import net.prototux.aare.permissions.Capability
 import net.prototux.aare.ui.MainActivity
+import net.prototux.aare.ui.theme.CarThemes
+import net.prototux.aare.ui.theme.PhoneTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,6 +42,24 @@ class PhonePagesTest {
     @Test fun `no word is cut in two in Arabic`() = assertEquals(emptyList<String>(), cutWords("ar-ldrtl"))
 
     @Test fun `nor in English`() = assertEquals(emptyList<String>(), cutWords("en-ldltr"))
+
+    @Test fun `the name at the top is written whole on every phone, in every look`() {
+        val cut = mutableListOf<String>()
+        for (language in listOf("ar-ldrtl", "en-ldltr")) for (wide in listOf(320, 360, 412, 600)) {
+            RuntimeEnvironment.setQualifiers("$language-w${wide}dp-h700dp-mdpi")
+            DrawnScreen(Robolectric.buildActivity(ComponentActivity::class.java).setup(), wide, 700).use { screen ->
+                val written = listOf(R.string.app_name, R.string.setup_tagline).map(screen.activity::getString)
+                for (look in listOf("darb_city", "darb_titanium", "darb")) {
+                    screen.activity.setContent { PhoneTheme(dark = true) { Column(Modifier.padding(16.dp)) { PhoneHeader(CarThemes.byId(look), night = true) } } }
+                    screen.settle()
+                    val texts = screen.nodes().mapNotNull { it.layout }.filter { it.layoutInput.text.text in written }
+                    assertEquals("$look has the name and the line under it", written, texts.map { it.layoutInput.text.text })
+                    cut += texts.filter { it.didOverflowHeight || cut(it).isNotEmpty() }.map { "$look, $language, $wide: ${it.layoutInput.text.text}" }
+                }
+            }
+        }
+        assertEquals(emptyList<String>(), cut)
+    }
 
     @Test fun `the first page is where it was left when another closes`() {
         RuntimeEnvironment.setQualifiers("ar-ldrtl-w360dp-h640dp-mdpi")

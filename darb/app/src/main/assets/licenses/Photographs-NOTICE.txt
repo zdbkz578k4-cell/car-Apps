@@ -1,8 +1,8 @@
-The photographs on the covers of Darb's library
+The photographs on the covers of Duroob's library
 ================================================
 
 The pictures res/drawable-nodpi/darb_photo_*.webp are real photographs from Unsplash
-(https://unsplash.com), cut and graded in colour for Darb's two looks (design/photos.py).
+(https://unsplash.com), cut and graded in colour for Duroob's two looks (design/photos.py).
 They are used under the Unsplash License, https://unsplash.com/license:
 
     "Unsplash grants you an irrevocable, nonexclusive, worldwide copyright license to
@@ -61,5 +61,5 @@ page at Unsplash; the names could not be looked up when this list was made.
       darb_photo_titan_quran3
 
 darb_photo_city_radio0 and darb_photo_titan_radio0 (with their _wide cuts) are not photographs:
-they are Darb's own drawings of a receiver's scale (design/tuner.py), under the project's licence,
+they are Duroob's own drawings of a receiver's scale (design/tuner.py), under the project's licence,
 as are all the other pictures of the two looks (design/plates.sh).

@@ -10,7 +10,7 @@ import java.net.URL
 /** Reads the library's lists from the web, and only when they've changed since. */
 internal object Web {
     /** What this app calls itself to the sites it reads: nothing about the phone or who has it. */
-    const val NAME = "Darb/0.1 (Android)"
+    const val NAME = "Duroob/0.1 (Android)"
     private const val TAG = "DarbWeb"
     private const val CONNECT_MS = 15_000
     private const val READ_MS = 20_000

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">درب</string>
-    <string name="mirror_touch_description">يتيح لك استخدام شاشة الهاتف من السيارة: يعيد «درب» توجيه اللمسات التي تتم على شاشة السيارة إلى الهاتف، ويتحقق من التطبيق الظاهر في المقدمة حتى تبقى شاشة الهاتف متوقفة مؤقتًا أثناء القيادة إلا إذا كانت تعرض تطبيق تنقّل. لا يقرأ «درب» أي شيء آخر.</string>
+    <string name="app_name">دروب</string>
+    <string name="mirror_touch_description">يتيح لك استخدام شاشة الهاتف من السيارة: يعيد «دروب» توجيه اللمسات التي تتم على شاشة السيارة إلى الهاتف، ويتحقق من التطبيق الظاهر في المقدمة حتى تبقى شاشة الهاتف متوقفة مؤقتًا أثناء القيادة إلا إذا كانت تعرض تطبيق تنقّل. لا يقرأ «دروب» أي شيء آخر.</string>
     <string name="mirror_locked_placeholder">تتوقف شاشة الهاتف مؤقتًا أثناء قفل الهاتف. افتح قفل الهاتف لعرضها.</string>
-    <string name="mirror_driving_no_accessibility">تتوقف شاشة الهاتف مؤقتًا أثناء القيادة. لعرض تطبيقات التنقّل أثناء القيادة، فعِّل «درب» في إعدادات إمكانية الوصول في الهاتف: فهذا يُعلم «درب» بالتطبيق المفتوح حاليًا.</string>
+    <string name="mirror_driving_no_accessibility">تتوقف شاشة الهاتف مؤقتًا أثناء القيادة. لعرض تطبيقات التنقّل أثناء القيادة، فعِّل «دروب» في إعدادات إمكانية الوصول في الهاتف: فهذا يُعلم «دروب» بالتطبيق المفتوح حاليًا.</string>
     <string name="mirror_driving_nav_only">تتوقف شاشة الهاتف مؤقتًا أثناء القيادة. وتعرض تطبيقات التنقّل فقط.</string>
-    <string name="mirror_need_screen_capture">تحتاج شاشة الهاتف إلى إذن Android لتسجيل الشاشة. على الهاتف، افتح إعدادات صوت السيارة في «درب»، ثم اضغط على إذن تسجيل الشاشة واختر الشاشة بالكامل.</string>
-    <string name="mirror_capture_failed">رفض Android مشاركة شاشة الهاتف. على الهاتف، اضغط مرة أخرى على إذن تسجيل الشاشة في إعدادات صوت السيارة في «درب» واختر الشاشة بالكامل.</string>
-    <string name="mirror_need_accessibility">لاستخدام الهاتف من السيارة، فعِّل «درب» في إعدادات إمكانية الوصول في الهاتف.</string>
+    <string name="mirror_need_screen_capture">تحتاج شاشة الهاتف إلى إذن Android لتسجيل الشاشة. على الهاتف، افتح إعدادات صوت السيارة في «دروب»، ثم اضغط على إذن تسجيل الشاشة واختر الشاشة بالكامل.</string>
+    <string name="mirror_capture_failed">رفض Android مشاركة شاشة الهاتف. على الهاتف، اضغط مرة أخرى على إذن تسجيل الشاشة في إعدادات صوت السيارة في «دروب» واختر الشاشة بالكامل.</string>
+    <string name="mirror_need_accessibility">لاستخدام الهاتف من السيارة، فعِّل «دروب» في إعدادات إمكانية الوصول في الهاتف.</string>
 
     <string name="common_back">رجوع</string>
     <string name="common_up">أعلى</string>
@@ -44,10 +44,10 @@
     <string name="setup_check_permissions_subtitle">الميكروفون، الموقع، Bluetooth، شبكات Wi-Fi القريبة، الإشعارات، المكالمات، جهات الاتصال والتقويم</string>
     <string name="setup_check_notification_access_title">الوصول إلى الإشعارات</string>
     <string name="setup_check_notification_access_subtitle">الرسائل، الاتجاهات من Google Maps و Waze، التشغيل الحالي</string>
-    <string name="setup_check_audio_subtitle">لسماع تطبيقات الهاتف الأخرى في السيارة. مكتبة «درب» لا تحتاج إليه</string>
+    <string name="setup_check_audio_subtitle">لسماع تطبيقات الهاتف الأخرى في السيارة. مكتبة «دروب» لا تحتاج إليه</string>
     <string name="setup_action_set_up">إعداد</string>
     <string name="setup_old_android_title">التشغيل على إصدار أقدم من Android</string>
-    <string name="setup_old_android_message">يعمل «درب» أيضًا على Android 7، لكن Android 8 هو الأساس الأفضل دعمًا. على Android 7، لا يمكن وضع إشعارات الاتصال في قناة خاصة بها، ولذلك لا يمكن كتمها بشكل منفصل عن إشعارات «درب» الأخرى في إعدادات النظام. كل شيء آخر يعمل بنفس الطريقة، أو يعود تلقائيًا إلى طريقة أقدم.</string>
+    <string name="setup_old_android_message">يعمل «دروب» أيضًا على Android 7، لكن Android 8 هو الأساس الأفضل دعمًا. على Android 7، لا يمكن وضع إشعارات الاتصال في قناة خاصة بها، ولذلك لا يمكن كتمها بشكل منفصل عن إشعارات «دروب» الأخرى في إعدادات النظام. كل شيء آخر يعمل بنفس الطريقة، أو يعود تلقائيًا إلى طريقة أقدم.</string>
     <string name="setup_old_android_dont_show_again">عدم الإظهار مرة أخرى</string>
     <string name="setup_section_connecting">الاتصال</string>
     <string name="setup_toggle_wireless_title">الاتصال اللاسلكي</string>
@@ -66,10 +66,10 @@
     <string name="setup_section_location">الموقع</string>
     <string name="setup_toggle_car_gps_title">استخدام نظام GPS في السيارة</string>
     <string name="setup_toggle_car_gps_subtitle">أثناء الاتصال، ترى التطبيقات على الهاتف موضع السيارة بدلًا من موضع الهاتف نفسه، لتجنّب الخلط بين الموضعين في تطبيقات التنقّل</string>
-    <string name="setup_check_mock_location_title">السماح لـ«درب» بتحديد الموقع</string>
-    <string name="setup_check_mock_location_subtitle">خيارات المطوّرين &gt; اختيار تطبيق الموقع التجريبي &gt; «درب»</string>
+    <string name="setup_check_mock_location_title">السماح لـ«دروب» بتحديد الموقع</string>
+    <string name="setup_check_mock_location_subtitle">خيارات المطوّرين &gt; اختيار تطبيق الموقع التجريبي &gt; «دروب»</string>
     <string name="setup_check_background_location_title">التنقل مع قفل الهاتف</string>
-    <string name="setup_check_background_location_subtitle">اختياري. عندما يبدأ «درب» تشغيله بنفسه (بلوتوث السيارة)، تحافظ تطبيقات التنقل على الموقع مع قفل الهاتف. الأذونات &gt; الموقع &gt; السماح طوال الوقت</string>
+    <string name="setup_check_background_location_subtitle">اختياري. عندما يبدأ «دروب» تشغيله بنفسه (بلوتوث السيارة)، تحافظ تطبيقات التنقل على الموقع مع قفل الهاتف. الأذونات &gt; الموقع &gt; السماح طوال الوقت</string>
     <string name="setup_section_video">الفيديو</string>
     <string name="setup_toggle_60fps_title">تفضيل 60 إطارًا/ثانية</string>
     <string name="setup_toggle_60fps_subtitle">أكثر سلاسة عندما تدعمه السيارة</string>
@@ -186,9 +186,9 @@
     <string name="setup_app_kind_media">الموسيقى، البودكاست، الراديو</string>
     <string name="setup_app_group_messaging">المراسلة</string>
     <string name="setup_app_kind_messaging">رسائل من إشعاراته</string>
-    <string name="setup_app_group_aare">درب</string>
-    <string name="setup_app_builtin_subtitle">مدمج في «درب». عند إخفائه يختفي من شبكة التطبيقات فقط: تبقى المكالمات والجرس تعمل.</string>
-    <string name="setup_section_unsupported_apps">تطبيقات Android Auto التي لا يمكن لـ«درب» عرضها</string>
+    <string name="setup_app_group_aare">دروب</string>
+    <string name="setup_app_builtin_subtitle">مدمج في «دروب». عند إخفائه يختفي من شبكة التطبيقات فقط: تبقى المكالمات والجرس تعمل.</string>
+    <string name="setup_section_unsupported_apps">تطبيقات Android Auto التي لا يمكن لـ«دروب» عرضها</string>
     <string name="setup_hint_allowlist">التطبيقات المبنية بإصدارات حديثة من مكتبة السيارات الخاصة بـ Google لا تقبل إلا المضيفين في قائمتها المسموحة؛ راجع ملف README.</string>
     <string name="setup_app_entry_phone">الهاتف</string>
     <string name="setup_app_entry_settings">الإعدادات</string>
@@ -201,7 +201,7 @@
     <string name="setup_toggle_compact_rail_subtitle">شريط أضيق، بأيقونات أصغر ومسافات أقل</string>
     <string name="setup_section_connection_log">سجل الاتصال</string>
     <string name="setup_section_car_buttons">أزرار السيارة</string>
-    <string name="setup_car_buttons_hint">المفاتيح التي رصدها «درب» من هذه السيارة. اختر ما يفعله كل منها؛ المفتاح المتروك على «افتراضي» يحتفظ بسلوكه المعتاد.</string>
+    <string name="setup_car_buttons_hint">المفاتيح التي رصدها «دروب» من هذه السيارة. اختر ما يفعله كل منها؛ المفتاح المتروك على «افتراضي» يحتفظ بسلوكه المعتاد.</string>
     <string name="setup_car_buttons_empty">لم يُرصد أي زر بعد. اتصل بسيارة واضغط على أحد الأزرار.</string>
     <string name="setup_car_button_default">افتراضي</string>
     <string name="setup_car_action_home">الرئيسية</string>
@@ -236,7 +236,7 @@
     <string name="setup_car_key_radio">الراديو</string>
     <string name="setup_car_key_tel">الهاتف</string>
     <string name="setup_car_key_button">زر %d</string>
-    <string name="setup_about_text">درب %1$s، مبني على AARE · GPL-3.0-or-later · غير مرتبط بشركة Google. وAndroid Auto علامة تجارية لشركة Google LLC.</string>
+    <string name="setup_about_text">دروب %1$s، مبني على AARE · GPL-3.0-or-later · غير مرتبط بشركة Google. وAndroid Auto علامة تجارية لشركة Google LLC.</string>
     <string name="setup_choice_style">النمط</string>
     <string name="setup_choice_theme">السمة</string>
     <string name="setup_choice_layout">التخطيط</string>
@@ -262,16 +262,16 @@
     <string name="setup_switch_audio_next_connection">صوت الهاتف في السيارة (الاتصال التالي)</string>
 
     <string name="cert_section_title">شهادات الهاتف</string>
-    <string name="cert_hint">أكثر السيارات لا تقبل من الهاتف إلا شهادة تطبيق Android Auto نفسه، ولا يمكن أن يأتي بها «درب» معه. اضغط «تنزيل الشهادة» مرة واحدة، فينزّلها هاتفك من مستودع مفتوح على الإنترنت (github.com/iscle/android-auto-certificates). ولها تاريخ انتهاء ينبّهك «درب» قبله بأسبوعين. ويمكنك أيضًا استيراد شهادة لديك الحق في استخدامها: شهادة PEM مع مفتاح PKCS#8، أو ملف PKCS#12.</string>
+    <string name="cert_hint">أكثر السيارات لا تقبل من الهاتف إلا شهادة تطبيق Android Auto نفسه، ولا يمكن أن يأتي بها «دروب» معه. اضغط «تنزيل الشهادة» مرة واحدة، فينزّلها هاتفك من مستودع مفتوح على الإنترنت (github.com/iscle/android-auto-certificates). ولها تاريخ انتهاء ينبّهك «دروب» قبله بأسبوعين. ويمكنك أيضًا استيراد شهادة لديك الحق في استخدامها: شهادة PEM مع مفتاح PKCS#8، أو ملف PKCS#12.</string>
     <string name="cert_entry_subtitle">%1$s · حتى %2$s</string>
     <string name="cert_action_remove">إزالة</string>
     <string name="cert_action_import">استيراد شهادة…</string>
     <string name="cert_action_download">تنزيل الشهادة</string>
     <string name="cert_auto_update_title">تحديث الشهادة المنزَّلة تلقائيًا</string>
-    <string name="cert_auto_update_subtitle">مرة واحدة يوميًا، وليس أبدًا أثناء الاتصال، يطلب «درب» من المستودع نفسه شهادة أحدث ويستخدمها. وفي كل الحالات، يحذّر «درب» قبل أسبوعين من انتهاء صلاحية شهادة Google.</string>
+    <string name="cert_auto_update_subtitle">مرة واحدة يوميًا، وليس أبدًا أثناء الاتصال، يطلب «دروب» من المستودع نفسه شهادة أحدث ويستخدمها. وفي كل الحالات، يحذّر «دروب» قبل أسبوعين من انتهاء صلاحية شهادة Google.</string>
     <string name="cert_expiring_banner_title">شهادة Google تنتهي في %1$s</string>
     <string name="cert_expired_banner_title">شهادة Google انتهت في %1$s</string>
-    <string name="cert_expiry_banner_subtitle">السيارات التي تقبلها فقط سترفض «درب». اضغط لتنزيل شهادة أحدث.</string>
+    <string name="cert_expiry_banner_subtitle">السيارات التي تقبلها فقط سترفض «دروب». اضغط لتنزيل شهادة أحدث.</string>
     <string name="cert_action_downloading">جارٍ التنزيل…</string>
     <string name="cert_download_unavailable">مستودع الشهادات لم يعد موجودًا (حُذف أو أُزيل): %1$s. استخرج الشهادة من تطبيق Android Auto بدلًا من ذلك (راجع ملف README).</string>
     <string name="cert_download_network">تعذّر تنزيل الشهادة: %1$s. تحقّق من الاتصال وأعد المحاولة.</string>
@@ -304,7 +304,7 @@
     <string name="msg_section_while_driving">أثناء القيادة</string>
     <string name="msg_toggle_dnd_title">عدم الإزعاج</string>
     <string name="msg_toggle_dnd_subtitle">إسكات الهاتف أثناء الاتصال؛ تبقى المكالمات والمحادثات ذات الأولوية تصل</string>
-    <string name="msg_check_dnd_access_title">السماح لـ«درب» بتفعيل عدم الإزعاج</string>
+    <string name="msg_check_dnd_access_title">السماح لـ«دروب» بتفعيل عدم الإزعاج</string>
     <string name="msg_check_dnd_access_subtitle">يطلب نظام Android ذلك مرة واحدة</string>
     <string name="msg_toggle_autoreply_title">الرد التلقائي</string>
     <string name="msg_toggle_autoreply_subtitle">الرد على من يكتب، مرة واحدة لكل محادثة في كل رحلة (دون المجموعات)</string>
@@ -323,28 +323,28 @@
     <string name="audio_method_shizuku">Shizuku أو root</string>
     <string name="audio_method_root_policy">root، مع فصل الموسيقى عن التنقّل</string>
     <string name="audio_method_playback_capture">إذن تسجيل الشاشة</string>
-    <string name="audio_policy_not_ready">كما في Android Auto: الموسيقى وصوت التنقّل منفصلان، ومكبر صوت الهاتف موقوف. يتطلب هاتفًا بصلاحيات root: ثبّت «درب» كتطبيق نظام باستخدام وحدة Magisk (راجع ملف README).</string>
+    <string name="audio_policy_not_ready">كما في Android Auto: الموسيقى وصوت التنقّل منفصلان، ومكبر صوت الهاتف موقوف. يتطلب هاتفًا بصلاحيات root: ثبّت «دروب» كتطبيق نظام باستخدام وحدة Magisk (راجع ملف README).</string>
     <string name="audio_shizuku_ready">جاهز. كل ما يشغّله الهاتف يصل إلى السيارة، بما فيه صوت التنقّل؛ ويبقى الهاتف صامتًا.</string>
     <string name="audio_shizuku_needs_android12">يتطلب Android 12 أو إصدارًا أحدث.</string>
-    <string name="audio_shizuku_tap_allow">Shizuku قيد التشغيل: اضغط للسماح لـ«درب».</string>
+    <string name="audio_shizuku_tap_allow">Shizuku قيد التشغيل: اضغط للسماح لـ«دروب».</string>
     <string name="audio_shizuku_install_hint">لا حاجة إلى root. ثبّت Shizuku، وشغّله (تصحيح الأخطاء اللاسلكي، مرة واحدة بعد كل إعادة تشغيل)، ثم عد إلى هنا.</string>
     <string name="audio_playback_ready">جاهز. الوسائط فقط: بلا صوت تنقّل، وبعض التطبيقات تستثني نفسها، ويستمر الهاتف في التشغيل أيضًا.</string>
     <string name="audio_playback_not_ready">يعمل في كل مكان، مع قيود: الوسائط فقط، بلا صوت تنقّل. يطلب نظام Android تسجيل الشاشة: اختر الشاشة بالكامل (تُستخدم أيضًا لشاشة الهاتف).</string>
-    <string name="audio_notice_setup_hint">لسماع تطبيقات الهاتف هنا، أعدّ صوت السيارة من «درب» على الهاتف</string>
+    <string name="audio_notice_setup_hint">لسماع تطبيقات الهاتف هنا، أعدّ صوت السيارة من «دروب» على الهاتف</string>
     <string name="audio_section_car_mic">ميكروفون السيارة</string>
     <string name="audio_toggle_car_mic_title">ميكروفون السيارة لتطبيقات الهاتف</string>
     <string name="audio_toggle_car_mic_subtitle">أثناء الاتصال بسيارة فيها ميكروفون، يسمع الإملاء الصوتي ومسجّلات الصوت والرسائل الصوتية على الهاتف ميكروفون السيارة بدلًا من الهاتف. تحتفظ المكالمات بميكروفونها. يتطلب Shizuku.</string>
     <string name="audio_car_mic_ready">جاهز: التشغيل أو الإيقاف يسري فورًا، حتى أثناء الاتصال.</string>
     <string name="audio_car_mic_needs_android10">يتطلب Android 10 أو إصدارًا أحدث.</string>
-    <string name="audio_car_mic_needs_shizuku">يتطلب Shizuku قيد التشغيل ومسموحًا لـ«درب» (راجع طريقة Shizuku أعلاه).</string>
+    <string name="audio_car_mic_needs_shizuku">يتطلب Shizuku قيد التشغيل ومسموحًا لـ«دروب» (راجع طريقة Shizuku أعلاه).</string>
 
     <string name="phone_section_title">شاشة الهاتف</string>
     <string name="phone_toggle_enable_title">شاشة الهاتف في السيارة</string>
-    <string name="phone_toggle_enable_subtitle">شاشة الهاتف نفسها، للتطبيقات التي لا يمكن لـ«درب» استضافتها (Google Maps، Waze). تتوقف مؤقتًا أثناء قفل الهاتف، وأثناء القيادة إلا إذا كان تطبيق تنقّل يرشدك. لا تُعرض على خادم وحدة التحكم إلا إذا فُعِّلت هناك</string>
+    <string name="phone_toggle_enable_subtitle">شاشة الهاتف نفسها، للتطبيقات التي لا يمكن لـ«دروب» استضافتها (Google Maps، Waze). تتوقف مؤقتًا أثناء قفل الهاتف، وأثناء القيادة إلا إذا كان تطبيق تنقّل يرشدك. لا تُعرض على خادم وحدة التحكم إلا إذا فُعِّلت هناك</string>
     <string name="phone_check_touch_title">اللمس على شاشة الهاتف</string>
-    <string name="phone_check_touch_subtitle">فعِّل «درب» في إمكانية الوصول. قد تحتاج التطبيقات المثبَّتة يدويًا أولًا إلى "السماح بالإعدادات المقيَّدة" في معلومات تطبيق «درب»</string>
+    <string name="phone_check_touch_subtitle">فعِّل «دروب» في إمكانية الوصول. قد تحتاج التطبيقات المثبَّتة يدويًا أولًا إلى "السماح بالإعدادات المقيَّدة" في معلومات تطبيق «دروب»</string>
     <string name="phone_hint_touch_capture">تستخدم الصورة إذن تسجيل الشاشة (صفحة صوت السيارة، اختر الشاشة بالكامل).</string>
-    <string name="phone_app_row_subtitle">شاشة الهاتف نفسها، للتطبيقات التي لا يمكن لـ«درب» استضافتها</string>
+    <string name="phone_app_row_subtitle">شاشة الهاتف نفسها، للتطبيقات التي لا يمكن لـ«دروب» استضافتها</string>
 
     <string name="assistant_settings_title">المساعد الصوتي</string>
     <string name="assistant_page_subtitle">ما يفتحه زر الصوت</string>
@@ -364,12 +364,12 @@
     <string name="notif_action_navigate">تنقّل</string>
     <string name="notif_action_open">فتح</string>
     <string name="notif_cert_updated_title">تم تحديث الشهادة</string>
-    <string name="notif_cert_updated_message">نزّل «درب» شهادة Android Auto أحدث، صالحة حتى %1$s.</string>
+    <string name="notif_cert_updated_message">نزّل «دروب» شهادة Android Auto أحدث، صالحة حتى %1$s.</string>
     <string name="notif_cert_expiring_title">الشهادة تنتهي قريبًا</string>
-    <string name="notif_cert_expiring_text">%1$s تنتهي في %2$s. السيارات التي تقبل فقط شهادة Google سترفض «درب» بعد ذلك: نزّل شهادة أحدث.</string>
+    <string name="notif_cert_expiring_text">%1$s تنتهي في %2$s. السيارات التي تقبل فقط شهادة Google سترفض «دروب» بعد ذلك: نزّل شهادة أحدث.</string>
     <string name="notif_cert_expired_title">انتهت صلاحية الشهادة</string>
-    <string name="notif_cert_expired_text">%1$s انتهت صلاحيتها في %2$s. السيارات التي تقبل فقط شهادة Google ترفض «درب» الآن: نزّل شهادة أحدث.</string>
-    <string name="notif_cert_download_title">رفضت السيارة شهادة «درب»</string>
+    <string name="notif_cert_expired_text">%1$s انتهت صلاحيتها في %2$s. السيارات التي تقبل فقط شهادة Google ترفض «دروب» الآن: نزّل شهادة أحدث.</string>
+    <string name="notif_cert_download_title">رفضت السيارة شهادة «دروب»</string>
     <string name="notif_cert_download_message">لا تقبل هذه السيارة إلا شهادة Google. نزّل الشهادة من أحدث تطبيق Android Auto، ثم أعد وصل الهاتف.</string>
     <string name="notif_cert_download_progress">جارٍ تنزيل شهادة Android Auto…</string>
     <string name="notif_cert_download_ready_title">الشهادة جاهزة</string>
@@ -385,11 +385,11 @@
     <string name="notif_trust_warning">لا تثق إلا بسيارة هاتفك موصول بها الآن</string>
     <string name="notif_untrusted_message">%2$s، ثم أعد وصل الهاتف. رمزها: %1$s</string>
     <string name="notif_trust_reconnect_suffix">%1$s، ثم أعد وصل الهاتف.</string>
-    <string name="notif_cert_changed_message">تغيّرت شهادة هذه السيارة: اضغط «وثوق» في الإشعار أو في «درب» إن كان نظام شاشتها قد حُدّث، ثم أعد وصل الهاتف</string>
-    <string name="notif_cert_untrusted_message">هذه السيارة جديدة على «درب»: اضغط «وثوق» في الإشعار أو في «درب»، ثم أعد وصل الهاتف</string>
+    <string name="notif_cert_changed_message">تغيّرت شهادة هذه السيارة: اضغط «وثوق» في الإشعار أو في «دروب» إن كان نظام شاشتها قد حُدّث، ثم أعد وصل الهاتف</string>
+    <string name="notif_cert_untrusted_message">هذه السيارة جديدة على «دروب»: اضغط «وثوق» في الإشعار أو في «دروب»، ثم أعد وصل الهاتف</string>
     <string name="notif_cert_dates_title">تحقق من تاريخ ووقت السيارة</string>
-    <string name="notif_cert_not_yet_valid_message">تقول السيارة إن شهادة «درب» لم يبدأ تاريخها بعد: ساعتها متأخرة على الأرجح. اضبط تاريخ السيارة ووقتها، ثم أعد وصل الهاتف</string>
-    <string name="notif_cert_expired_message">تقول السيارة إن شهادة «درب» انتهت: إن لم تكن قد انتهت فساعة السيارة متقدمة. اضبط تاريخ السيارة ووقتها، أو نزّل شهادة أحدث من صفحة «متقدم»، ثم أعد وصل الهاتف</string>
+    <string name="notif_cert_not_yet_valid_message">تقول السيارة إن شهادة «دروب» لم يبدأ تاريخها بعد: ساعتها متأخرة على الأرجح. اضبط تاريخ السيارة ووقتها، ثم أعد وصل الهاتف</string>
+    <string name="notif_cert_expired_message">تقول السيارة إن شهادة «دروب» انتهت: إن لم تكن قد انتهت فساعة السيارة متقدمة. اضبط تاريخ السيارة ووقتها، أو نزّل شهادة أحدث من صفحة «متقدم»، ثم أعد وصل الهاتف</string>
     <string name="notif_car_nearby_title">سيارة قريبة</string>
     <string name="notif_car_nearby_text">اضغط للاتصال لاسلكيًا</string>
     <string name="notif_status_connecting_to">جارٍ الاتصال بـ %1$s</string>
@@ -409,8 +409,8 @@
     <string name="notif_navigation_title">التنقّل</string>
     <string name="notif_navigation_no_app_text">لا يوجد تطبيق تنقّل في السيارة</string>
     <string name="notif_assistant_title">المساعد</string>
-    <string name="notif_assistant_choose_text">اختر مساعدًا صوتيًا في إعدادات «درب» على الهاتف</string>
-    <string name="notif_assistant_cant_open">تعذّر فتح %1$s. اختر مساعدًا آخر في إعدادات «درب»</string>
+    <string name="notif_assistant_choose_text">اختر مساعدًا صوتيًا في إعدادات «دروب» على الهاتف</string>
+    <string name="notif_assistant_cant_open">تعذّر فتح %1$s. اختر مساعدًا آخر في إعدادات «دروب»</string>
     <string name="notif_parked_only_title">غير متاح أثناء القيادة</string>
     <string name="notif_parked_only_text">أوقف السيارة لاستخدام هذا</string>
     <string name="notif_empty">لا إشعارات</string>
@@ -454,7 +454,7 @@
     <string name="media_action_play">تشغيل</string>
     <string name="media_queue_empty">قائمة الانتظار فارغة</string>
 
-    <string name="msg_no_access">امنح «درب» إذن الوصول إلى الإشعارات على الهاتف لرؤية الرسائل هنا</string>
+    <string name="msg_no_access">امنح «دروب» إذن الوصول إلى الإشعارات على الهاتف لرؤية الرسائل هنا</string>
     <string name="msg_listener_not_ready">لا شيء لعرضه هنا حتى الآن</string>
     <string name="msg_reply_sent">تم إرسال الرد</string>
     <string name="msg_reply_rejected">لم يقبل %1$s الرد</string>
@@ -473,7 +473,7 @@
     <string name="phone_tab_recents">الأخيرة</string>
     <string name="phone_tab_contacts">جهات الاتصال</string>
     <string name="phone_tab_keypad">لوحة الاتصال</string>
-    <string name="phone_permissions_placeholder">اسمح بالمكالمات وسجل المكالمات وجهات الاتصال في «درب» على الهاتف (إنهاء الإعداد).</string>
+    <string name="phone_permissions_placeholder">اسمح بالمكالمات وسجل المكالمات وجهات الاتصال في «دروب» على الهاتف (إنهاء الإعداد).</string>
     <string name="phone_notice_calling_title">جارٍ الاتصال</string>
     <string name="phone_no_recent_calls">لا مكالمات أخيرة</string>
     <string name="phone_no_contacts">لا جهات اتصال لها رقم هاتف</string>
@@ -504,7 +504,7 @@
 
     <!-- standalone: launching ordinary phone apps on the car screen (root/Shizuku, parked only) -->
     <string name="standalone_section_title">تطبيقات على شاشة السيارة (متقدم)</string>
-    <string name="standalone_section_warning">هذه ليست تطبيقات Android Auto: يعرض «درب» شاشة الهاتف العادية، افتراضيًا فقط أثناء التوقف، ويحتاج إلى root أو Shizuku. استخدمها على مسؤوليتك الخاصة.</string>
+    <string name="standalone_section_warning">هذه ليست تطبيقات Android Auto: يعرض «دروب» شاشة الهاتف العادية، افتراضيًا فقط أثناء التوقف، ويحتاج إلى root أو Shizuku. استخدمها على مسؤوليتك الخاصة.</string>
     <string name="standalone_toggle_title">تشغيل تطبيقات الهاتف على شاشة السيارة</string>
     <string name="standalone_toggle_subtitle">اختر التطبيقات أدناه، ولكل منها ما يُسمح له به أثناء القيادة.</string>
     <string name="standalone_keep_awake_title">وضع منع السكون للتطبيقات المستقلة</string>
@@ -542,7 +542,7 @@
     <string name="setup_page_car_data_title">بيانات السيارة</string>
     <string name="setup_page_car_data_subtitle">السرعة والترس والحساسات المباشرة من السيارة</string>
     <string name="setup_page_about_title">حول</string>
-    <string name="setup_page_about_subtitle">ما هو «درب»، ومشروع AARE الذي بُني عليه، والرخص</string>
+    <string name="setup_page_about_subtitle">ما هو «دروب»، ومشروع AARE الذي بُني عليه، والرخص</string>
 
     <!-- car_data: the read-only car sensor viewer -->
     <string name="car_data_not_connected">اتصل بسيارة لرؤية بياناتها.</string>
@@ -600,8 +600,8 @@
     <string name="car_data_show_in_car_subtitle">أضف تطبيق تشخيص في السيارة لرؤية هذه البيانات المباشرة</string>
 
     <!-- about: صفحة حول -->
-    <string name="about_section_what_title">ما هو «درب»</string>
-    <string name="about_text">«درب» واجهة للسيارة تعمل من هاتفك: عدّاد السرعة في وسط الشاشة، وحوله الخريطة والمشغّل ومواقيت الصلاة، ومعها القرآن والبودكاست والأدب والراديو. وهو مبني على مشروع AARE مفتوح المصدر، الذي يتولى جانب الهاتف من Android Auto: يتصل بالسيارة، ويرسم شاشتها، ويشغّل تطبيقات التنقّل والوسائط والرسائل. الفضل في ذلك لأصحاب AARE ولكل من شُكر أدناه.</string>
+    <string name="about_section_what_title">ما هو «دروب»</string>
+    <string name="about_text">«دروب» واجهة للسيارة تعمل من هاتفك: عدّاد السرعة في وسط الشاشة، وحوله الخريطة والمشغّل ومواقيت الصلاة، ومعها القرآن والبودكاست والأدب والراديو. وهو مبني على مشروع AARE مفتوح المصدر، الذي يتولى جانب الهاتف من Android Auto: يتصل بالسيارة، ويرسم شاشتها، ويشغّل تطبيقات التنقّل والوسائط والرسائل. الفضل في ذلك لأصحاب AARE ولكل من شُكر أدناه.</string>
     <string name="about_section_links_title">المشروع</string>
     <string name="about_link_repository">مشروع AARE</string>
     <string name="about_link_issues">بلاغات AARE</string>
@@ -617,7 +617,7 @@
     <string name="about_oss_protocol_title">تعريفات البروتوكول</string>
 
     <string name="obd_adapter_title">قراءة محوّل OBD2</string>
-    <string name="obd_adapter_subtitle">محوّل ELM327 مقترن عبر البلوتوث، يُقرأ أثناء اتصال السيارة: بيانات المحرك التي لا ترسلها السيارة إلى «درب». قراءة فقط: لا يكتب «درب» أي شيء في السيارة أبدًا.</string>
+    <string name="obd_adapter_subtitle">محوّل ELM327 مقترن عبر البلوتوث، يُقرأ أثناء اتصال السيارة: بيانات المحرك التي لا ترسلها السيارة إلى «دروب». قراءة فقط: لا يكتب «دروب» أي شيء في السيارة أبدًا.</string>
     <string name="obd_simulated_title">محوّل OBD2 محاكى (تصحيح)</string>
     <string name="obd_simulated_subtitle">سيارة محاكاة بدلًا من محوّل حقيقي لتجربة هذه الصفحة</string>
     <string name="obd_section">محوّل OBD2</string>
@@ -642,7 +642,7 @@
     <string name="vehicles_import">استيراد ملف…</string>
     <string name="vehicles_template">كتابة نموذج</string>
     <string name="vehicles_builtin_fixes_title">إصلاحات السيارات المدمجة</string>
-    <string name="vehicles_builtin_fixes_subtitle">إصلاحات يوفرها «درب» لوحدات تحكم محددة: بدون اتصال لاسلكي حيث يفشل، حجم الفيديو، صوت الملاحة، السيارات الكهربائية، شكل بكسلات الشاشة، اسم زر الخروج، شبكة Wi-Fi يتغيّر اسمها في كل مرة. عند الإيقاف: تعمل كل سيارة كما كانت من قبل. يمكن لقاعدة في vehicles.json تفعيلها لسيارة واحدة (builtInFixes).</string>
+    <string name="vehicles_builtin_fixes_subtitle">إصلاحات يوفرها «دروب» لوحدات تحكم محددة: بدون اتصال لاسلكي حيث يفشل، حجم الفيديو، صوت الملاحة، السيارات الكهربائية، شكل بكسلات الشاشة، اسم زر الخروج، شبكة Wi-Fi يتغيّر اسمها في كل مرة. عند الإيقاف: تعمل كل سيارة كما كانت من قبل. يمكن لقاعدة في vehicles.json تفعيلها لسيارة واحدة (builtInFixes).</string>
     <string name="quirks_section_title">خصوصيات السيارة</string>
     <string name="quirks_subtitle">هذه، هي قائمة الخصوصيات.</string>
     <string name="quirks_hint">تجاوز خصوصيات vehicles.json لسيارة واحدة: الوحدة الرأسية المتصلة آخرًا. تلقائي يحافظ على ما تقوله إصلاحات السيارات المدمجة وملف vehicles.json لهذه السيارة. السيارات الأخرى لا تتأثر.</string>
@@ -658,9 +658,9 @@
     <string name="quirks_single_channel_capture_title">صوت ملاحة بقناة واحدة</string>
     <string name="quirks_single_channel_capture_subtitle">مفعّل: إرسال صوت الملاحة على قناة الموسيقى وترك قناة التوجيه دون استخدام. معطّل: استخدام قناة التوجيه بشكل عادي.</string>
     <string name="quirks_wifi_media_silence_title">صمت بدء الموسيقى عبر Wi-Fi</string>
-    <string name="quirks_wifi_media_silence_subtitle">مفعّل: إرسال رسائل الصمت من vehicles.json (أو الافتراضية من «درب») قبل بدء بث الموسيقى عبر Wi-Fi. معطّل: عدم إرسال أي شيء.</string>
+    <string name="quirks_wifi_media_silence_subtitle">مفعّل: إرسال رسائل الصمت من vehicles.json (أو الافتراضية من «دروب») قبل بدء بث الموسيقى عبر Wi-Fi. معطّل: عدم إرسال أي شيء.</string>
     <string name="quirks_wifi_guidance_silence_title">صمت بدء التوجيه عبر Wi-Fi</string>
-    <string name="quirks_wifi_guidance_silence_subtitle">مفعّل: إرسال رسائل الصمت من vehicles.json (أو الافتراضية من «درب») قبل بدء بث صوت الملاحة عبر Wi-Fi. معطّل: عدم إرسال أي شيء.</string>
+    <string name="quirks_wifi_guidance_silence_subtitle">مفعّل: إرسال رسائل الصمت من vehicles.json (أو الافتراضية من «دروب») قبل بدء بث صوت الملاحة عبر Wi-Fi. معطّل: عدم إرسال أي شيء.</string>
     <string name="quirks_media_on_gain_transient_title">الموسيقى أثناء توجيهات الملاحة</string>
     <string name="quirks_media_on_gain_transient_subtitle">مفعّل: تستمر الموسيقى عند رد السيارة على طلب توجيه الملاحة بـ GAIN_TRANSIENT. معطّل: يُشغَّل صوت الملاحة فقط في هذه الحالة. أي GAIN_TRANSIENT يردّ على طلب الموسيقى نفسها، أو ترسله السيارة من تلقاء نفسها، يسمح دائمًا بتشغيل الموسيقى.</string>
     <string name="quirks_pause_on_guidance_only_title">إيقاف الموسيقى عند التوجيه فقط</string>
@@ -677,14 +677,14 @@
     <string name="ble_knob_scanning">جارٍ البحث عن مقابض…</string>
     <string name="ble_knob_picked">المقبض: %1$s (%2$s)</string>
     <string name="ble_knob_connected">متصل</string>
-    <string name="ble_knob_not_connected">غير متصل: يتصل به «درب» أثناء العرض</string>
+    <string name="ble_knob_not_connected">غير متصل: يتصل به «دروب» أثناء العرض</string>
     <string name="ble_knob_forget">نسيان المقبض</string>
     <string name="ble_knob_buttons_hint">بعد الضغط عليها مرة، تظهر أزراره في متقدم ← أزرار السيارة، حيث يمكن اختيار إجراء لكل منها.</string>
     <string name="ble_knob_none_found">لم يُعثر على مقبض. هل هو قيد التشغيل وقريب؟</string>
     <string name="ble_knob_scan_failed">تعذّر البحث عن مقابض: تحقّق من إذن البلوتوث، ومن تشغيل البلوتوث (والموقع في Android 11 والإصدارات الأقدم).</string>
     <string name="ble_knob_pairing">جارٍ الإقران…</string>
     <string name="ble_knob_pair_failed">تعذّر الإقران مع المقبض. حاول مجددًا، واقبل طلب الإقران من Android.</string>
-    <string name="ble_knob_not_bonded">غير مقترن: لا يقبل «درب» إلا أزرار مقبض مقترن.</string>
+    <string name="ble_knob_not_bonded">غير مقترن: لا يقبل «دروب» إلا أزرار مقبض مقترن.</string>
     <string name="ble_knob_pair">إقران</string>
     <string name="quirks_force_electric_title">إجبار الكهربائية</string>
     <string name="quirks_force_electric_subtitle">مفعّل: إخبار التطبيقات بأن السيارة كهربائية حتى لو لم تبلّغ عن نوع وقود أو بلّغت عن نوع غير معروف. معطّل: استخدام ما تبلّغ به السيارة.</string>
@@ -697,7 +697,7 @@
     <string name="setup_toggle_force_h264_title">فرض ترميز H.264 للفيديو</string>
     <string name="setup_toggle_constant_bitrate_title">فيديو بمعدل بت ثابت</string>
     <string name="setup_toggle_constant_bitrate_subtitle">يحافظ على حجم كل إطار تقريبًا نفسه. فعّله إذا كانت السيارة تقطع الاتصال عند تغيّر الصورة بالكامل، كما يحدث مع شاشة الهاتف أو الفيديو. الصور المزدحمة تصبح أكثر نعومة قليلاً. يصبح ساري المفعول من الاتصال التالي.</string>
-    <string name="setup_toggle_force_h264_subtitle">بشكل افتراضي، يستخدم «درب» أفضل ترميز مشترك بين السيارة والهاتف (H.265…). فعّل هذا الخيار إذا كانت صورة السيارة بها تشويش.</string>
+    <string name="setup_toggle_force_h264_subtitle">بشكل افتراضي، يستخدم «دروب» أفضل ترميز مشترك بين السيارة والهاتف (H.265…). فعّل هذا الخيار إذا كانت صورة السيارة بها تشويش.</string>
     <string name="common_ok">OK</string>
     <string name="common_try_again">إعادة المحاولة</string>
     <string name="common_something_went_wrong">حدث خطأ ما</string>
@@ -707,14 +707,14 @@
     <string name="update_check_now">تحقّق الآن</string>
     <string name="update_checking">جارٍ التحقّق…</string>
     <string name="update_check_latest">لديك أحدث إصدار (%1$s).</string>
-    <string name="update_check_available">درب %1$s متاح: انظر الشاشة الرئيسية.</string>
+    <string name="update_check_available">دروب %1$s متاح: انظر الشاشة الرئيسية.</string>
     <string name="update_check_failed">تعذّر الوصول إلى GitHub. حاول لاحقًا.</string>
     <string name="update_available_title">يتوفر تحديث — %1$s</string>
     <string name="update_available_subtitle">لديك %1$s. اضغط لعرض الإصدار.</string>
     <string name="setup_log_save">حفظ</string>
     <string name="setup_section_developer_log">سجل المطوّر</string>
     <string name="setup_toggle_dev_log_title">وضع المطوّر</string>
-    <string name="setup_toggle_dev_log_subtitle">يكتب كل ما يسجّله «درب» في ملفات نصية داخل %1$s (حتى 50 MB). إيقاف هذا الوضع يحذفها: احفظها أولًا.</string>
+    <string name="setup_toggle_dev_log_subtitle">يكتب كل ما يسجّله «دروب» في ملفات نصية داخل %1$s (حتى 50 MB). إيقاف هذا الوضع يحذفها: احفظها أولًا.</string>
     <string name="setup_toggle_dev_log_privacy_title">إخفاء البيانات الشخصية</string>
     <string name="setup_toggle_dev_log_privacy_subtitle">يخفي العناوين وأسماء الشبكات والأجهزة وغيرها من البيانات الشخصية التي يتعرّف عليها. اقرأ الملف قبل مشاركته.</string>
     <string name="setup_dev_log_save">حفظ سجل المطوّر</string>
@@ -722,7 +722,7 @@
     <string name="setup_toggle_verbose_log_title">سجل مفصّل للبروتوكول</string>
     <string name="setup_toggle_verbose_log_subtitle">يسجّل التتبع الكامل لبروتوكول وحدة التحكم في هذا السجل، لإرفاقه بتقرير عن خلل. يسجّل كمية كبيرة من البيانات؛ اتركه معطّلاً في غير هذه الحالة.</string>
     <string name="setup_section_backup">نسخ احتياطي للإعدادات</string>
-    <string name="setup_backup_hint">احفظ إعداداتك في ملف، أو حمّل ملفًا محفوظًا. لا تُضمَّن وحدات التحكم الموثوقة والشهادات والحالة الخاصة بالهاتف، ولا الخيارات التي تفتح «درب» على الشبكة أو تتخطى فحص أمان (خادم وحدة التحكم، وضع الراكب، صوت root…): اضبطها يدويًا على كل هاتف.</string>
+    <string name="setup_backup_hint">احفظ إعداداتك في ملف، أو حمّل ملفًا محفوظًا. لا تُضمَّن وحدات التحكم الموثوقة والشهادات والحالة الخاصة بالهاتف، ولا الخيارات التي تفتح «دروب» على الشبكة أو تتخطى فحص أمان (خادم وحدة التحكم، وضع الراكب، صوت root…): اضبطها يدويًا على كل هاتف.</string>
     <string name="setup_backup_export">تصدير…</string>
     <string name="setup_backup_import">استيراد…</string>
     <string name="setup_backup_import_confirm_title">استبدال إعداداتك؟</string>
@@ -731,7 +731,7 @@
     <string name="setup_backup_import_done">تم استيراد الإعدادات.</string>
     <string name="setup_backup_import_done_skipped">تم استيراد الإعدادات. المُستبعَد (غير معروف أو محظور أو غير صالح): %1$d</string>
     <string name="setup_backup_import_blocked">لم يتم استيرادها، للسلامة (فعّل هذه بنفسك على هذا الهاتف): %1$s</string>
-    <string name="setup_backup_import_failed">لا يمكن استيراد هذا الملف: ليس ملف إعدادات «درب»، أو حجمه كبير جدًا.</string>
+    <string name="setup_backup_import_failed">لا يمكن استيراد هذا الملف: ليس ملف إعدادات «دروب»، أو حجمه كبير جدًا.</string>
     <string name="setup_backup_export_failed">تعذّر حفظ ملف الإعدادات.</string>
     <string name="setup_nothing_to_open">لا يوجد تطبيق على هذا الهاتف يمكنه فتح هذا</string>
     <string name="setup_wallpaper_failed">تعذّر استخدام هذه الصورة كخلفية</string>
@@ -759,7 +759,7 @@
     <string name="media_error_skip_limit">تم الوصول إلى حد التخطي</string>
     <string name="media_error_setup">أكمل إعداد %1$s على هاتفك</string>
     <string name="media_error_end_of_playlist">نهاية قائمة التشغيل</string>
-    <string name="media_error_permission">لا يسمح %1$s لـ«درب» بتصفحه</string>
+    <string name="media_error_permission">لا يسمح %1$s لـ«دروب» بتصفحه</string>
     <string name="media_error_io">مشكلة في الشبكة أو في التخزين</string>
     <string name="media_error_not_supported">غير مدعوم من %1$s</string>
     <string name="media_error_disconnected">انقطع الاتصال بـ %1$s</string>
@@ -774,7 +774,7 @@
     <string name="carapp_error_no_answer">%1$s لم يُجب. قد يقبل فقط Android Auto من Google (راجع قائمة التطبيقات على الهاتف).</string>
     <string name="carapp_error_api_level">%1$s يحتاج إلى مستوى واجهة برمجة تطبيقات للسيارة %2$d؛ يدعم هذا المضيف %3$d</string>
     <string name="carapp_error_stopped">%1$s توقف</string>
-    <string name="carapp_error_google_only">%1$s يقبل فقط Android Auto من Google. يجب أن يسمح لـ«درب» (راجع قائمة التطبيقات على الهاتف).</string>
+    <string name="carapp_error_google_only">%1$s يقبل فقط Android Auto من Google. يجب أن يسمح لـ«دروب» (راجع قائمة التطبيقات على الهاتف).</string>
     <string name="carapp_error_cant_start">تعذّر بدء %1$s: %2$s</string>
     <string name="dash_card_home">المنزل</string>
 
@@ -783,7 +783,7 @@
     <string name="home_page_title">إجراءات المنزل</string>
     <string name="home_page_subtitle">أزرار وقيم المنزل الذكي في السيارة، عبر MQTT أو HTTP</string>
     <string name="home_toggle_title">إظهار إجراءات المنزل في السيارة</string>
-    <string name="home_toggle_subtitle">تطبيق المنزل وبطاقة في لوحة المعلومات. يتصل «درب» بخوادمك فقط بينما شاشة السيارة قيد التشغيل.</string>
+    <string name="home_toggle_subtitle">تطبيق المنزل وبطاقة في لوحة المعلومات. يتصل «دروب» بخوادمك فقط بينما شاشة السيارة قيد التشغيل.</string>
     <string name="home_intro">الإجراءات هي أزرار تنشر رسالة MQTT أو ترسل طلب HTTP (فتح المرآب، تشغيل الأنوار). تعرض البطاقات قيمة من موضوع MQTT أو رد HTTP. يعمل Home Assistant عبر REST API الخاص به، أو webhook، أو MQTT.</string>
     <string name="home_section_connections">الاتصالات</string>
     <string name="home_broker_title">وسيط MQTT</string>
@@ -888,7 +888,7 @@
     <string name="home_preset_http_webhook_subtitle">يرسل POST إلى عنوان</string>
     <string name="home_preset_http_json">قيمة JSON عبر HTTP</string>
     <string name="home_preset_http_json_subtitle">بطاقة بقيمة واحدة من رد JSON، تُستقصى بشكل دوري</string>
-    <string name="home_car_empty">قم بإعداد إجراءات المنزل على الهاتف: «درب» &gt; إجراءات المنزل.</string>
+    <string name="home_car_empty">قم بإعداد إجراءات المنزل على الهاتف: «دروب» &gt; إجراءات المنزل.</string>
     <string name="home_confirm_question">%1$s الآن؟</string>
     <string name="home_confirm_run">تشغيل</string>
     <string name="home_action_done">تم</string>
@@ -903,37 +903,37 @@
     <string name="home_error_http_lan_off">http:// البسيط معطّل: فعّل \"السماح بـ http البسيط على شبكتي المنزلية\" لخادم HTTP</string>
     <string name="home_error_tls">شهادة الخادم غير موثوقة</string>
     <string name="home_error_generic">حدث خطأ ما</string>
-    <string name="shizuku_setup_title">منح أذونات «درب» عبر Shizuku</string>
+    <string name="shizuku_setup_title">منح أذونات «دروب» عبر Shizuku</string>
     <string name="shizuku_setup_subtitle">ضغطة واحدة تمنح ما تبقى ناقصًا، دون نافذة كل إذن على حدة: الميكروفون، الموقع، جهات الاتصال، سجل المكالمات، التقويم، المكالمات الهاتفية، الأجهزة القريبة (Bluetooth و Wi-Fi)، الشبكة المحلية، الإشعارات والوصول إلى الإشعارات</string>
     <string name="shizuku_setup_working">جارٍ المنح…</string>
     <string name="shizuku_setup_result_title">تم المنح عبر Shizuku</string>
     <string name="shizuku_setup_nothing_to_grant">كان كل شيء ممنوحًا بالفعل.</string>
     <string name="shizuku_setup_not_granted">لم يُمنح: %1$s</string>
     <string name="shizuku_setup_notification_access">الوصول إلى الإشعارات</string>
-    <string name="shizuku_setup_helper_failed">لم يبدأ مساعد Shizuku. تحقّق من أن Shizuku يعمل ويسمح لـ«درب».</string>
+    <string name="shizuku_setup_helper_failed">لم يبدأ مساعد Shizuku. تحقّق من أن Shizuku يعمل ويسمح لـ«دروب».</string>
     <string name="aa_section_title">تطبيق Android Auto من Google</string>
-    <string name="aa_state_enabled">مثبّت ومفعّل: عند اتصال سيارة، قد يعطيها Android لـ Android Auto بدلًا من «درب»، أو يسأل عن التطبيق المطلوب استخدامه.</string>
+    <string name="aa_state_enabled">مثبّت ومفعّل: عند اتصال سيارة، قد يعطيها Android لـ Android Auto بدلًا من «دروب»، أو يسأل عن التطبيق المطلوب استخدامه.</string>
     <string name="aa_state_disabled">معطّل: لا يأخذ Android Auto السيارة. بياناته محفوظة.</string>
     <string name="aa_action_disable">منع Android Auto من أخذ السيارة</string>
     <string name="aa_action_enable">إعادة تفعيل Android Auto</string>
     <string name="aa_working">جارٍ التنفيذ…</string>
-    <string name="aa_needs_shizuku">عبر Shizuku (قيد التشغيل ومسموح لـ«درب»)، أو يدويًا في معلومات تطبيق Android Auto.</string>
+    <string name="aa_needs_shizuku">عبر Shizuku (قيد التشغيل ومسموح لـ«دروب»)، أو يدويًا في معلومات تطبيق Android Auto.</string>
     <string name="aa_app_info">معلومات تطبيق Android Auto</string>
     <string name="aa_failed">لم ينجح: %1$s</string>
     <string name="aa_confirm_title">تعطيل Android Auto؟</string>
-    <string name="aa_confirm_text">يعطّل «درب» تطبيق Android Auto من Google لهذا المستخدم عبر Shizuku (pm disable-user). يتوقف عن العمل، يختفي من قائمة التطبيقات ولا يستجيب بعد الآن عند اتصال سيارة، لذا تأتي السيارة دائمًا إلى «درب».\n\nلا يُحذف شيء وتبقى بياناته محفوظة. السيارات أو التطبيقات أو الميزات التي تحتاج إلى Android Auto من Google لن تعمل حتى تُعيد تفعيله بالزر هنا.</string>
+    <string name="aa_confirm_text">يعطّل «دروب» تطبيق Android Auto من Google لهذا المستخدم عبر Shizuku (pm disable-user). يتوقف عن العمل، يختفي من قائمة التطبيقات ولا يستجيب بعد الآن عند اتصال سيارة، لذا تأتي السيارة دائمًا إلى «دروب».\n\nلا يُحذف شيء وتبقى بياناته محفوظة. السيارات أو التطبيقات أو الميزات التي تحتاج إلى Android Auto من Google لن تعمل حتى تُعيد تفعيله بالزر هنا.</string>
     <string name="aa_confirm_action">تعطيل</string>
 
     <string name="setup_section_companion">الاتصال اللاسلكي بضغطة واحدة</string>
-    <string name="setup_companion_hint">اربط سيارة اتصلت بها لاسلكيًا من قبل: يشغّل Android عندها «درب» عند اتصال Bluetooth لتلك السيارة، حتى لو كان الهاتف في الجيب. يطلب منك Android التأكيد مرة واحدة لكل سيارة.</string>
+    <string name="setup_companion_hint">اربط سيارة اتصلت بها لاسلكيًا من قبل: يشغّل Android عندها «دروب» عند اتصال Bluetooth لتلك السيارة، حتى لو كان الهاتف في الجيب. يطلب منك Android التأكيد مرة واحدة لكل سيارة.</string>
     <string name="setup_companion_empty">اتصل بسيارة لاسلكيًا مرة واحدة، ثم عد إلى هنا لربطها.</string>
     <string name="setup_companion_failed">لم يربط Android السيارة: %1$s</string>
     <string name="setup_action_associate">ربط</string>
     <string name="setup_toggle_companion_shizuku_title">الموافقة على Wi-Fi السيارة عبر Shizuku</string>
-    <string name="setup_toggle_companion_shizuku_subtitle">بالنسبة للسيارات المرتبطة، يجيب Shizuku على سؤال Android \"الاتصال بالجهاز\"، فلا يُطرح مرة أخرى. تبقى شبكة السيارة خاصة بـ«درب» فقط، ولا تكون أبدًا اتصال إنترنت الهاتف. يتطلب تشغيل Shizuku والسماح لـ«درب» فيه.</string>
+    <string name="setup_toggle_companion_shizuku_subtitle">بالنسبة للسيارات المرتبطة، يجيب Shizuku على سؤال Android \"الاتصال بالجهاز\"، فلا يُطرح مرة أخرى. تبقى شبكة السيارة خاصة بـ«دروب» فقط، ولا تكون أبدًا اتصال إنترنت الهاتف. يتطلب تشغيل Shizuku والسماح لـ«دروب» فيه.</string>
 
     <string name="setup_toggle_auto_pair_title">اقتران Bluetooth السيارة تلقائيًا</string>
-    <string name="setup_toggle_auto_pair_subtitle">للمكالمات: عندما تطلب سيارة غير مقترنة بالهاتف الاقتران عبر Android Auto، يتم الاقتران بتلك السيارة عبر Shizuku بدلًا من نافذة Android، إذا كان الرمز مطابقًا للرمز الذي أرسلته السيارة. لا يحدث ذلك مع أي جهاز آخر أبدًا. يتطلب تشغيل Shizuku والسماح لـ«درب» فيه.</string>
+    <string name="setup_toggle_auto_pair_subtitle">للمكالمات: عندما تطلب سيارة غير مقترنة بالهاتف الاقتران عبر Android Auto، يتم الاقتران بتلك السيارة عبر Shizuku بدلًا من نافذة Android، إذا كان الرمز مطابقًا للرمز الذي أرسلته السيارة. لا يحدث ذلك مع أي جهاز آخر أبدًا. يتطلب تشغيل Shizuku والسماح لـ«دروب» فيه.</string>
 
     <string name="calibration_title">معايرة شاشة اللمس</string>
     <string name="calibration_intro">إذا كانت اللمسات تقع في المكان الخطأ على شاشة السيارة، فقِس شاشة اللمس في هذه السيارة: تضبط المنطقة المرئية من الهاتف، ثم تلمس 4 أهداف على شاشة السيارة. افعل ذلك والسيارة متوقفة.</string>
@@ -944,7 +944,7 @@
     <string name="calibration_start">بدء المعايرة</string>
     <string name="calibration_reset">العودة إلى قيم السيارة</string>
     <string name="calibration_forget">نسيان</string>
-    <string name="calibration_area_help">الخطوة 1 من 3. على شاشة السيارة، يحدد حرف L أصفر كل زاوية من المنطقة التي يرسم فيها «درب». حرّك كل حافة حتى يقع حرف L الخاص بها عند حافة الشاشة تمامًا ويكون ظاهرًا بالكامل.</string>
+    <string name="calibration_area_help">الخطوة 1 من 3. على شاشة السيارة، يحدد حرف L أصفر كل زاوية من المنطقة التي يرسم فيها «دروب». حرّك كل حافة حتى يقع حرف L الخاص بها عند حافة الشاشة تمامًا ويكون ظاهرًا بالكامل.</string>
     <string name="calibration_area_value">%1$s: %2$d بكسل</string>
     <string name="calibration_edge_left">اليسار</string>
     <string name="calibration_edge_top">الأعلى</string>

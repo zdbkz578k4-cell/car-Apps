@@ -47,7 +47,7 @@ internal fun cockpitState(look: String, night: Boolean = true): CarUiState = Car
     weather = Weather(19, "°", 0, day = !night, high = 24, low = 13)
     unseen = 2
     fun app(id: String, label: String, kind: CarAppKind) = CarAppEntry(id, "app.$id", label, Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888), kind)
-    apps += listOf(app("maps", "خرائط", CarAppKind.NAVIGATION), app(LibraryNow.APP_ID, "درب", CarAppKind.MEDIA), app("calls", "مكالمات", CarAppKind.PHONE), app("notifications", "الإشعارات", CarAppKind.NOTIFICATIONS))
+    apps += listOf(app("maps", "خرائط", CarAppKind.NAVIGATION), app(LibraryNow.APP_ID, "دروب", CarAppKind.MEDIA), app("calls", "مكالمات", CarAppKind.PHONE), app("notifications", "الإشعارات", CarAppKind.NOTIFICATIONS))
     activeNavAppId = "maps"
     activeMediaAppId = LibraryNow.APP_ID
     nowPlaying = NowPlaying(LibraryNow.APP_ID, "سورة الكهف", "محمود خليل الحصري", null, true, 60_000, 1_900_000, SystemClock.elapsedRealtime())

@@ -246,7 +246,7 @@ class DarbLibraryServiceTest {
 
     @Test fun `the four sections are its tabs, with their names and icons`() {
         val root = await(browser.getLibraryRoot(null)).value!!
-        assertEquals("درب", title(root))
+        assertEquals("دروب", title(root))
         val tabs = list(root.mediaId)
         assertEquals(listOf("القرآن", "بودكاست", "أدب", "الراديو"), tabs.map(::title))
         assertTrue(tabs.all { it.mediaMetadata.isBrowsable == true && it.mediaMetadata.isPlayable == false })
@@ -383,7 +383,7 @@ class DarbLibraryServiceTest {
         until("a surah", condition = heard(2))
         browser.setPlaybackSpeed(1.5f)
         val scope = CoroutineScope(SupervisorJob())
-        val app = MediaApp(context.packageName, ComponentName(context, DarbLibraryService::class.java), "درب", null)
+        val app = MediaApp(context.packageName, ComponentName(context, DarbLibraryService::class.java), "دروب", null)
         val screens = MediaConnection(context, scope, app, ArtLoader(context)).also { it.connect() }
         try {
             fun info() = screens.state.value.info

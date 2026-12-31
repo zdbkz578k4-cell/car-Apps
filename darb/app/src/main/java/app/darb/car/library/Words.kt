@@ -8,7 +8,7 @@ object Words {
     /** What only says "play", "open" or "in the voice of": never what is looked for. */
     private val COMMANDS = listOf(
         "شغل", "شغلي", "شغّلي", "افتح", "افتحي", "اسمع", "اسمعني", "سمعني", "تشغيل", "استمع", "ابغى", "أبغى", "أريد",
-        "بصوت", "للقارئ", "للشيخ", "لـ", "على", "في", "من", "درب", "play", "open", "listen", "to", "by",
+        "بصوت", "للقارئ", "للشيخ", "لـ", "على", "في", "من", "دروب", "duroob", "doroob", "play", "open", "listen", "to", "by",
     ).map(::plain).toSet()
 
     /** [text] in its plain form, words parted by single spaces. */

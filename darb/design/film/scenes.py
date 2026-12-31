@@ -64,7 +64,7 @@ def s_title(f):
     def rule(o):
         if line_<=.01: return
         w=int(620*line_); x=np.linspace(-1,1,2*w,dtype='f4'); g=np.exp(-(x*2.0)**2)[None,:,None]*np.array([[[.0]],[[.5]],[[1]],[[.5]],[[.0]]],'f4').reshape(5,1,1); o[646:651,960-w:960+w]+=g*np.array([1.0,.50,.30],'f4')*line_
-    return shoot(c,L),[word(f,8,156,'درب',250,cy=470,grow=.07),rule,word(f,44,156,'واجهة كاملة لشاشة سيارتك، من هاتفك',56,cy=722,kind='medium',grow=.02)]
+    return shoot(c,L),[word(f,8,156,'دروب',250,cy=470,grow=.07),rule,word(f,44,156,'واجهة كاملة لشاشة سيارتك، من هاتفك',56,cy=722,kind='medium',grow=.02)]
 # ---------------------------------------------------------------- 3. home
 def s_home(f):
     i=AT['home']+f; v=ease(span(f,30,150)); gone=8+V*(max(0,f-20)*v*.95); l,r=lamps(gone,.4+.6*v)
@@ -114,7 +114,7 @@ def s_titan(f):
     return shoot(c,Look(plate='low' if False else 'front',tex=tex('titanium',i),parts=close('titanium',i) if f<150 else (),left=l,right=r,gone=gone,t=f/30)),[cap((8,112,'ولك شكل ثانٍ: تيتانيوم'),(120,232,'والمس القمر، فتصير الشاشة نهارية'))(f)]
 # ---------------------------------------------------------------- 13. how to begin
 STEP_CUES=((202,'tap',1.0),(239,'tap',1.0),(294,'tap',1.2),(294,'hit',.5),(304,'glow',.8),(352+44,'tap',1.0),(352+72,'tap',1.0),(502,'tap',1.0),(520,'wake',.8))
-STEPS=((66,160,'1','ثبّت «درب» على هاتفك، وافتحه'),(160,262,'2','عند «شهادة السيارات»: «إعداد»، ثم «تنزيل الشهادة»'),(262,352,'3','أوقف السيارة، وصِل الهاتف بكابل البيانات'),(352,450,'4','اختر «درب»، ثم «دائمًا»'),(450,560,'5','اضغط «الوثوق بهذه السيارة»، ثم أعد الوصل'))
+STEPS=((66,160,'1','ثبّت «دروب» على هاتفك، وافتحه'),(160,262,'2','عند «شهادة السيارات»: «إعداد»، ثم «تنزيل الشهادة»'),(262,352,'3','أوقف السيارة، وصِل الهاتف بكابل البيانات'),(352,450,'4','اختر «دروب»، ثم «دائمًا»'),(450,560,'5','اضغط «الوثوق بهذه السيارة»، ثم أعد الوصل'))
 @functools.lru_cache(None)
 def icon(n): return cv2.resize(cv2.cvtColor(cv2.imread(F+'ui/rail/0108.jpg')[354:518,2200:2364],cv2.COLOR_BGR2RGB),(n,n),interpolation=cv2.INTER_AREA).astype('f4')/255
 def round_box(o,x0,y0,x1,y1,r,v):
@@ -129,7 +129,7 @@ def chooser(f):
     a=ease(span(f,18,28)); W_.lay(o,W_.line('افتح السيارة بواسطة',52,'medium'),PH_W-330,y+120,(1,1,1),a)
     sel=ease(span(f,44,50)); press=ease(span(f,72,76))*(1-ease(span(f,80,88))); base=np.array([.125,.13,.155],'f4'); hot=np.array([.93,.29,.18],'f4')
     round_box(o,50,y+210,PH_W-50,y+430,56,lerp(base*1.35,hot*.62,sel)); round_box(o,50,y+450,PH_W-50,y+670,56,base*1.35)
-    W_.lay(o,W_.line('درب',58,'semibold'),PH_W-400,y+318,(1,1,1),a); W_.lay(o,W_.line('تطبيق آخر',54,'medium'),PH_W-450,y+558,(.86,.87,.90),a)
+    W_.lay(o,W_.line('دروب',58,'semibold'),PH_W-400,y+318,(1,1,1),a); W_.lay(o,W_.line('تطبيق آخر',54,'medium'),PH_W-450,y+558,(.86,.87,.90),a)
     c=icon(136); m=np.zeros((136,136),'f4'); round_box(m[...,None].repeat(3,2) if False else m,0,0,136,136,40,1.0); q=o[y+252:y+388,PH_W-246:PH_W-110]; q[:]=q*(1-m[...,None]*a)+c*m[...,None]*a; cv2.circle(o,(PH_W-178,y+560),64,(.34,.36,.42),-1,cv2.LINE_AA)
     for x,name,p in((790,'مرة واحدة فقط',0),(290,'دائمًا',1)): round_box(o,x-235,y+770,x+235,y+905,66,hot*(1+.35*press) if p else base*1.7); W_.lay(o,W_.line(name,50,'semibold'),x,y+836,(1,1,1),a)
     t=(np.clip(o,0,1)*255).astype('u1'); return finger(t,[{'frame':44,'x':470,'y':y+320},{'frame':72,'x':290,'y':y+838}],f,1.0)
@@ -164,9 +164,9 @@ def s_steps(f):
 def s_end(f):
     i=240+min(100,f//3); gone=1000+V*f; l,r=lamps(gone,.9); c=path(f,[(-10,pose((.06,-.20,1.098),(.075,.50,1.016),36,.71)),(210,pose((.02,-.565,1.224),(.015,.55,1.052),30.4,1.09)),(372,pose((.012,-.602,1.234),(.012,.55,1.058),30.4,1.12))],lambda t:ease(t)*.55+t*.45)
     dark=ease(span(f,136,162)); L=Look(plate='drive',tex=ui('start',i),left=l,right=r,gone=gone,t=f/30,fill=.8,dim=(1-.72*dark)*ease((352-f)/22),soft=14*dark,city=1-.60*ease(span(f,8,36))); a=150; b=350
-    w=[word(f,24,136,'درب',140,cy=250,grow=.04,dark=.40),word(f,34,136,'القرآن، والخرائط، والصلاة، وكل ما تسمعه… على شاشة واحدة',46,cy=1011,kind='semibold',grow=0)]
+    w=[word(f,24,136,'دروب',140,cy=250,grow=.04,dark=.40),word(f,34,136,'القرآن، والخرائط، والصلاة، وكل ما تسمعه… على شاشة واحدة',46,cy=1011,kind='semibold',grow=0)]
     w+=[word(f,a,b,'نسخة تجريبية 0.2.2',60,cy=330,kind='bold',grow=0),word(f,a+10,b,'جُرّبت على هاتف افتراضي وشاشة سيارة على الحاسوب،',46,cy=462,kind='medium',grow=0),word(f,a+14,b,'ولم تُجرَّب في سيارة بعد.',46,cy=534,kind='medium',grow=0),word(f,a+24,b,'جرّبها أول مرة والسيارة واقفة.',46,cy=640,kind='semibold',color=(1,.62,.42),grow=0),
-        word(f,a+30,b,'صور الشاشات من كود «درب» نفسه. المقصورة والمدينة والخريطة ورسالة أندرويد مرسومة للفيديو.',29,cy=1010,kind='regular',color=(.70,.72,.78),grow=0)]
+        word(f,a+30,b,'صور الشاشات من كود «دروب» نفسه. المقصورة والمدينة والخريطة ورسالة أندرويد مرسومة للفيديو.',29,cy=1010,kind='regular',color=(.70,.72,.78),grow=0)]
     return shoot(c,L),w
 SCENE=dict(open=s_open,title=s_title,home=s_home,rail=s_rail,map=s_map,call=s_call,trip=s_trip,prayer=s_prayer,quran=s_quran,library=s_library,heart=s_heart,titan=s_titan,steps=s_steps,end=s_end)
 SOFT={'title':7,'home':9,'rail':4,'map':4,'call':5,'trip':5,'prayer':11,'quran':11,'library':10,'heart':5,'titan':3,'steps':9,'end':11}      # half of how long one goes over into the next

@@ -58,7 +58,7 @@ class ContentTest {
         private var mark: String? = null
         private var agent: String? = null
         private val reply by lazy {
-            assertEquals("Darb/0.1 (Android)", agent)
+            assertEquals("Duroob/0.1 (Android)", agent)
             asked += url.toString() to mark
             site(url.toString(), mark)
         }

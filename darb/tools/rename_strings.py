@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts Darb's name in AARE's string files (values and values-ar).
+"""Puts Duroob's name in AARE's string files (values and values-ar).
 
 Darb is built on AARE (https://github.com/prototux/AARE). Our copy of its two string files is
 exactly "AARE's file, passed through this script", so taking a newer AARE is: copy its
@@ -20,27 +20,29 @@ PLURAL_ITEM = re.compile(r'(<item\b[^>]*>)(.*?)(</item>)', re.S)
 # and names that must stay AARE's because they are about its own project.
 OVERRIDES = {
     "values": {
-        "app_name": "Darb",
-        "about_section_what_title": "What Darb is",
-        "about_text": "Darb is a car interface that runs on your phone: road signs for a home screen, with the Quran, podcasts, literature and radio built in. It is built on AARE, an open-source reimplementation of the phone side of Android Auto that talks to the car, draws its screen, and runs navigation, media and messaging apps. AARE\\'s authors, and everyone thanked below, made that possible.",
+        "app_name": "Duroob",
+        "about_section_what_title": "What Duroob is",
+        "about_text": "Duroob is a car interface that runs on your phone: your speed in the middle of the screen with the map, the player and the prayer times around it, and the Quran, podcasts, literature and radio built in. It is built on AARE, an open-source reimplementation of the phone side of Android Auto that talks to the car, draws its screen, and runs navigation, media and messaging apps. AARE\\'s authors, and everyone thanked below, made that possible.",
         "about_link_repository": "AARE",
         "about_link_issues": "AARE\\'s issues",
         "about_link_discussions": "AARE\\'s discussions",
         "about_section_thanks_title": "Thanks to the people behind AARE",
-        "setup_page_about_subtitle": "What Darb is, AARE which it is built on, and the licences",
-        "setup_about_text": "Darb %1$s, built on AARE · GPL-3.0-or-later · Not affiliated with Google. Android Auto is a trademark of Google LLC.",
+        "setup_page_about_subtitle": "What Duroob is, AARE which it is built on, and the licences",
+        "setup_about_text": "Duroob %1$s, built on AARE · GPL-3.0-or-later · Not affiliated with Google. Android Auto is a trademark of Google LLC.",
         "ble_knob_hint": None,  # AARE's own knob protocol
+        # Shorter than AARE's, which is cut on the car's screen with our longer name.
+        "notif_assistant_cant_open": "Can\\'t open %1$s. Choose another assistant in Duroob\\'s settings",
     },
     "values-ar": {
-        "app_name": "درب",
-        "about_section_what_title": "ما هو «درب»",
-        "about_text": "«درب» واجهة للسيارة تعمل من هاتفك: لوحات طريق شاشةً رئيسية، وفيها القرآن والبودكاست والأدب والراديو. وهو مبني على مشروع AARE مفتوح المصدر، الذي يتولى جانب الهاتف من Android Auto: يتصل بالسيارة، ويرسم شاشتها، ويشغّل تطبيقات التنقّل والوسائط والرسائل. الفضل في ذلك لأصحاب AARE ولكل من شُكر أدناه.",
+        "app_name": "دروب",
+        "about_section_what_title": "ما هو «دروب»",
+        "about_text": "«دروب» واجهة للسيارة تعمل من هاتفك: عدّاد السرعة في وسط الشاشة، وحوله الخريطة والمشغّل ومواقيت الصلاة، ومعها القرآن والبودكاست والأدب والراديو. وهو مبني على مشروع AARE مفتوح المصدر، الذي يتولى جانب الهاتف من Android Auto: يتصل بالسيارة، ويرسم شاشتها، ويشغّل تطبيقات التنقّل والوسائط والرسائل. الفضل في ذلك لأصحاب AARE ولكل من شُكر أدناه.",
         "about_link_repository": "مشروع AARE",
         "about_link_issues": "بلاغات AARE",
         "about_link_discussions": "نقاشات AARE",
         "about_section_thanks_title": "شكر لمن بنوا AARE",
-        "setup_page_about_subtitle": "ما هو «درب»، ومشروع AARE الذي بُني عليه، والرخص",
-        "setup_about_text": "درب %1$s، مبني على AARE · GPL-3.0-or-later · غير مرتبط بشركة Google. وAndroid Auto علامة تجارية لشركة Google LLC.",
+        "setup_page_about_subtitle": "ما هو «دروب»، ومشروع AARE الذي بُني عليه، والرخص",
+        "setup_about_text": "دروب %1$s، مبني على AARE · GPL-3.0-or-later · غير مرتبط بشركة Google. وAndroid Auto علامة تجارية لشركة Google LLC.",
         "ble_knob_hint": None,
     },
 }
@@ -57,15 +59,15 @@ ARABIC_FIXES = [
 def arabic(text: str) -> str:
     """AARE in an Arabic text: the bare name for a label, in guillemets inside a sentence."""
     if text == "AARE":
-        return "درب"
+        return "دروب"
     if text.startswith("AARE %1$s"):
-        return text.replace("AARE", "درب", 1)
-    text = re.sub(r"\b(ل|ب|ك)ـ ?AARE", r"\1ـ«درب»", text)
-    return text.replace("AARE", "«درب»")
+        return text.replace("AARE", "دروب", 1)
+    text = re.sub(r"\b(ل|ب|ك)ـ ?AARE", r"\1ـ«دروب»", text)
+    return text.replace("AARE", "«دروب»")
 
 
 def english(text: str) -> str:
-    return text.replace("AARE", "Darb")
+    return text.replace("an AARE", "a Duroob").replace("AARE", "Duroob")
 
 
 def rename(folder: str) -> int:

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- نصوص «درب» الخاصة؛ وما عداها من ملفات AARE (انظر tools/rename_strings.py). -->
+<!-- نصوص «دروب» الخاصة؛ وما عداها من ملفات AARE (انظر tools/rename_strings.py). -->
 <resources>
-    <string name="darb_theme">درب: لوحات الطريق</string>
+    <string name="darb_theme">دروب: لوحات الطريق</string>
     <string name="darb_layout_road">لوحات الطريق</string>
 
     <string name="darb_sign_quran">القرآن</string>
@@ -52,7 +52,7 @@
     </plurals>
     <string name="darb_prayer_hours">بعد %1$s س %2$s د</string>
 
-    <!-- مكتبة «درب»: قوائمها على شاشة السيارة -->
+    <!-- مكتبة «دروب»: قوائمها على شاشة السيارة -->
     <string name="darb_lib_continue">أكمل الاستماع</string>
     <string name="darb_lib_friday">ليوم الجمعة</string>
     <string name="darb_lib_haramain">من أئمة الحرمين</string>
@@ -98,7 +98,7 @@
     <string name="darb_lib_no_answer">المصدر لا يستجيب الآن، فأعد المحاولة بعد قليل</string>
     <string name="darb_lib_trying_again">المصدر لا يستجيب، وتتواصل المحاولة</string>
     <string name="darb_lib_failed">تعذّر تشغيل هذا المقطع</string>
-    <string name="darb_lib_not_found">لم يُعثر عليه في مكتبة «درب»</string>
+    <string name="darb_lib_not_found">لم يُعثر عليه في مكتبة «دروب»</string>
     <plurals name="darb_lib_reciters">
         <item quantity="zero">لا قرّاء</item>
         <item quantity="one">قارئ واحد</item>
@@ -193,11 +193,11 @@
     <string name="darb_no_maps_title">لا يوجد تطبيق خرائط</string>
     <string name="darb_no_maps_text">ثبّت «أورجانيك مابس» أو «كومابس» على الهاتف لترى خريطته هنا</string>
 
-    <string name="darb_page_title">مكتبة «درب»</string>
+    <string name="darb_page_title">مكتبة «دروب»</string>
     <string name="darb_page_subtitle">القرآن والبودكاست والأدب والراديو</string>
     <string name="darb_page_adab">لوحة «أدب»</string>
     <string name="darb_page_adab_app">افتح تطبيق «أدب»</string>
-    <string name="darb_page_adab_app_text">في شكل «لوحات الطريق» تفتح اللوحة التطبيق المثبّت على هذا الهاتف، بتنزيلاته ومواضع التوقف فيه، بدل قسم «درب»</string>
+    <string name="darb_page_adab_app_text">في شكل «لوحات الطريق» تفتح اللوحة التطبيق المثبّت على هذا الهاتف، بتنزيلاته ومواضع التوقف فيه، بدل قسم «دروب»</string>
     <string name="darb_page_prayer_text">تُحسب على الهاتف بقواعد البلد الذي هو فيه، وقد يختلف مسجدك عنها بدقيقة أو دقيقتين.</string>
     <string name="darb_page_prayer_here">حسب مكاني: %1$s</string>
     <string name="darb_page_prayer_world">رابطة العالم الإسلامي</string>
@@ -214,34 +214,34 @@
     <string name="darb_source_adab">الأدب والتاريخ</string>
     <string name="darb_source_adab_text">فهرس تطبيق «أدب» من الكتب والدروس المسموعة</string>
     <string name="darb_source_radio">إذاعات البلد الذي أنت فيه</string>
-    <string name="darb_source_owners">المحتوى كله لأصحابه. يشغّله «درب» من حيث وضعوه، ولا يعيد نشره.</string>
+    <string name="darb_source_owners">المحتوى كله لأصحابه. يشغّله «دروب» من حيث وضعوه، ولا يعيد نشره.</string>
 
-    <string name="darb_about_source">مصدر «درب»</string>
+    <string name="darb_about_source">مصدر «دروب»</string>
     <string name="darb_about_fonts">الخطوط</string>
     <string name="darb_about_design">توزيع الشاشة الرئيسة، والصور</string>
     <!-- Android's own words for the menu entry, as its Arabic settings have them. -->
     <string name="darb_restricted_text">قد يمنع الهاتف هذا الإذن عن التطبيقات المثبّتة من ملف. لتسمح به: افتح «معلومات التطبيق»، ثم النقاط الثلاث أعلى الصفحة، ثم «السماح بالإعدادات المحظورة»، ثم ارجع إلى هنا واضغط «إعداد».</string>
-    <string name="darb_cert_generated">شهادة صنعها «درب» على الهاتف</string>
+    <string name="darb_cert_generated">شهادة صنعها «دروب» على الهاتف</string>
     <string name="darb_restricted_open">معلومات التطبيق</string>
     <string name="darb_cert_step_title">شهادة السيارات</string>
     <string name="darb_cert_step_text">أكثر السيارات لا تقبل هاتفًا بلا هذه الشهادة. نزّلها مرة واحدة قبل أول وصل</string>
 
     <!-- Darb's own updates -->
-    <string name="darb_update_title">نسخة جديدة من «درب»: %1$s</string>
+    <string name="darb_update_title">نسخة جديدة من «دروب»: %1$s</string>
     <string name="darb_update_yours">لديك %1$s</string>
     <string name="darb_update_size">لديك %1$s، وحجم الجديدة %2$s</string>
     <string name="darb_update_now">حدّث الآن</string>
     <string name="darb_update_later">لاحقًا</string>
     <!-- Under the button until the phone lets Darb install. The words in quotes are the switch's, as Arabic phones have them. -->
-    <string name="darb_update_first">في المرة الأولى يفتح الهاتف صفحة إعداداته: فعّل «السماح من هذا المصدر»، ثم ارجع إلى «درب» فيُكمل وحده.</string>
+    <string name="darb_update_first">في المرة الأولى يفتح الهاتف صفحة إعداداته: فعّل «السماح من هذا المصدر»، ثم ارجع إلى «دروب» فيُكمل وحده.</string>
     <string name="darb_update_downloading">جارٍ التنزيل…</string>
     <string name="darb_update_percent">جارٍ التنزيل: %1$s%%</string>
-    <string name="darb_update_installing">جارٍ التثبيت. يُغلق «درب» لحظةً، ثم افتحه من جديد.</string>
+    <string name="darb_update_installing">جارٍ التثبيت. يُغلق «دروب» لحظةً، ثم افتحه من جديد.</string>
     <string name="darb_update_asking">ينتظر الهاتف موافقتك على التثبيت.</string>
     <string name="darb_update_finish">أكمل التثبيت</string>
     <string name="darb_update_page">صفحة الإصدارات</string>
-    <string name="darb_update_text">يبحث «درب» عن نسخة أحدث عند فتحه وبعد الرحلة، مرةً كل ست ساعات على الأكثر. ولا ينزّلها ولا يثبّتها إلا إذا طلبت.</string>
-    <string name="darb_update_trouble_permission">لم يُسمح لـ«درب» بالتثبيت بعد. اضغط «حدّث الآن»، ثم فعّل «السماح من هذا المصدر».</string>
+    <string name="darb_update_text">يبحث «دروب» عن نسخة أحدث عند فتحه وبعد الرحلة، مرةً كل ست ساعات على الأكثر. ولا ينزّلها ولا يثبّتها إلا إذا طلبت.</string>
+    <string name="darb_update_trouble_permission">لم يُسمح لـ«دروب» بالتثبيت بعد. اضغط «حدّث الآن»، ثم فعّل «السماح من هذا المصدر».</string>
     <string name="darb_update_trouble_driving">السيارة متصلة الآن. حدّث بعد انتهاء الرحلة.</string>
     <string name="darb_update_trouble_network">انقطع التنزيل. أعد المحاولة حين يعود الاتصال، فيُكمل من حيث توقف.</string>
     <string name="darb_update_trouble_room">لا تكفي المساحة الخالية على الهاتف. أفرغ بعضها، ثم أعد المحاولة.</string>
@@ -249,7 +249,7 @@
     <string name="darb_update_trouble_stranger">هذا الملف غير موقّع بمفتاح نسختك، فحُذف ولم يُثبَّت. نسختك باقية كما هي.</string>
     <string name="darb_update_trouble_refused">لم يقبل الهاتف تثبيت النسخة. أعد المحاولة، أو ثبّتها بيدك من صفحة الإصدارات.</string>
     <!-- Notifications -->
-    <string name="darb_update_channel">تحديثات «درب»</string>
-    <string name="darb_update_open">افتح «درب» لتحديثه</string>
-    <string name="darb_update_done">حُدِّث «درب» إلى %1$s</string>
+    <string name="darb_update_channel">تحديثات «دروب»</string>
+    <string name="darb_update_open">افتح «دروب» لتحديثه</string>
+    <string name="darb_update_done">حُدِّث «دروب» إلى %1$s</string>
 </resources>
