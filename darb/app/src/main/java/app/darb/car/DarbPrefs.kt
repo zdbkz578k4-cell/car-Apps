@@ -10,6 +10,7 @@ import androidx.core.content.edit
 import app.darb.car.prayer.Place
 import app.darb.car.prayer.PrayerRules
 import java.util.Locale
+import kotlin.reflect.KProperty
 
 /**
  * Darb's own settings, kept apart from AARE's ([net.prototux.aare.Settings]) so both can move on
@@ -36,6 +37,36 @@ class DarbPrefs private constructor(val prefs: SharedPreferences) {
     var restReminder: Boolean
         get() = prefs.getBoolean("rest_reminder", true)
         set(v) = prefs.edit { putBoolean("rest_reminder", v) }
+
+    /** Darb looks for newer versions of itself; the rest is [app.darb.car.update.Updates]' own. */
+    var updates: Boolean
+        get() = prefs.getBoolean("updates", true)
+        set(v) = prefs.edit { putBoolean("updates", v) }
+
+    /** The last word of the newest version, as it was published, and when it was asked for. */
+    var updateFound: String?
+        get() = prefs.getString("update_found", null)
+        set(v) = prefs.edit { putString("update_found", v) }
+    var updateAsked by Number("update_asked")
+
+    /** The version its owner put off, and when. */
+    var updateLater by Number("update_later")
+    var updateLaterAt by Number("update_later_at")
+
+    /** The version a notification told of. */
+    var updateTold by Number("update_told")
+
+    /** When its owner was sent to the phone's settings to let Darb install. */
+    var updateWanted by Number("update_wanted")
+
+    /** The version that was handed to Android. Written down at once: the app is ended soon after. */
+    var updateInstalling by Number("update_installing", atOnce = true)
+
+    /** A number kept under [key]; 0 before there's one. */
+    private class Number(private val key: String, private val atOnce: Boolean = false) {
+        operator fun getValue(of: DarbPrefs, what: KProperty<*>): Long = of.prefs.getLong(key, 0)
+        operator fun setValue(of: DarbPrefs, what: KProperty<*>, v: Long) = of.prefs.edit(commit = atOnce) { putLong(key, v) }
+    }
 
     /** The rules the prayer times are reckoned by, if they were chosen on the phone; null: the country's own. */
     var prayerRules: PrayerRules?

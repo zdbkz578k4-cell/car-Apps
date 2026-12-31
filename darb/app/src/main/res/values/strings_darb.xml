@@ -208,4 +208,31 @@
     <string name="darb_restricted_open">App info</string>
     <string name="darb_cert_step_title">Certificate for cars</string>
     <string name="darb_cert_step_text">Most cars refuse a phone without it. Download it once, before the first drive</string>
+
+    <!-- Darb's own updates -->
+    <string name="darb_update_title">A new version of Darb: %1$s</string>
+    <string name="darb_update_yours">You have %1$s</string>
+    <string name="darb_update_size">You have %1$s; the new one is %2$s</string>
+    <string name="darb_update_now">Update now</string>
+    <string name="darb_update_later">Later</string>
+    <!-- Under the button until the phone lets Darb install. The words in quotes are the switch's, in Android's settings. -->
+    <string name="darb_update_first">The first time, the phone opens a page of its settings: turn on “Allow from this source” and come back, and Darb goes on by itself.</string>
+    <string name="darb_update_downloading">Downloading…</string>
+    <string name="darb_update_percent">Downloading: %1$s%%</string>
+    <string name="darb_update_installing">Installing. Darb closes for a moment; open it again after that.</string>
+    <string name="darb_update_asking">The phone waits for you to agree to the installation.</string>
+    <string name="darb_update_finish">Finish installing</string>
+    <string name="darb_update_page">All versions</string>
+    <string name="darb_update_text">Darb looks for a newer version when it\'s opened and after a drive, at most once every six hours. It downloads and installs one only when you say so.</string>
+    <string name="darb_update_trouble_permission">Darb may not install anything yet. Tap “Update now”, then turn on “Allow from this source”.</string>
+    <string name="darb_update_trouble_driving">The car is connected. Update after the drive.</string>
+    <string name="darb_update_trouble_network">The download was cut off. Try again once you\'re connected: it goes on from where it stopped.</string>
+    <string name="darb_update_trouble_room">There\'s not enough free space on the phone. Make some, then try again.</string>
+    <string name="darb_update_trouble_damaged">The file didn\'t arrive whole and was deleted. Try again.</string>
+    <string name="darb_update_trouble_stranger">The file isn\'t signed with the key of your version, so it was deleted and not installed. Your version stays as it is.</string>
+    <string name="darb_update_trouble_refused">The phone didn\'t take the new version. Try again, or install it yourself from the page of all versions.</string>
+    <!-- Notifications -->
+    <string name="darb_update_channel">Updates of Darb</string>
+    <string name="darb_update_open">Open Darb to update it</string>
+    <string name="darb_update_done">Darb was updated to %1$s</string>
 </resources>

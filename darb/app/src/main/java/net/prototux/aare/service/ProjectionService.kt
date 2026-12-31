@@ -808,6 +808,8 @@ class ProjectionService : Service() {
             updateNotification(getString(R.string.notif_status_not_connected))
             // After a drive is when a phone without the app open learns its certificate is about to expire.
             CertificateUpdates.refresh(this@ProjectionService)
+            // Darb: and that there's a new version of it.
+            app.darb.car.update.Updates.of(this@ProjectionService).refresh(tell = true)
             watchedAddress?.let { address ->
                 reconnectsUsed = WirelessReconnect.usedAfter(SystemClock.elapsedRealtime() - sessionStart, reconnectsUsed)
                 val dropped = WirelessReconnect.linkDropped(session.closedDuring, session.closeError,

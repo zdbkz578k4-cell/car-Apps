@@ -1,0 +1,136 @@
+name: darb-release
+
+# على main: إن رُفع رقم إصدار «درب»، يختبره ويبنيه موقّعًا وينشره تحديثًا هوائيًا.
+# وعلى فروع العمل: يختبره ويبنيه فقط، بلا توقيع ولا نشر.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, 'claude/**' ]
+    paths:
+      - 'darb/**'
+      - '!darb/update.json'
+      - '!darb/**/*.md'
+      - '.github/workflows/darb-release.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: darb-release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: darb
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # يُسحب المستودع كله: قوائم «درب» منسوخة من مجلد «أدب».
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: ver
+        run: |
+          name=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          IFS=. read -r major minor patch <<< "$name"
+          if [ "$code" != "$(( major * 10000 + minor * 100 + patch ))" ]; then
+            echo "::error::versionCode is $code but versionName is $name: phones compare the number, so raise both"; exit 1
+          fi
+          publish=false; work=true
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            # ما نُشر آخر مرة، من main كما هو الآن لا كما كان عند هذا الدفع.
+            git fetch --quiet origin main
+            published=$(git show FETCH_HEAD:darb/update.json 2>/dev/null | jq -r .versionCode || echo 0)
+            if [ "$code" -gt "${published:-0}" ]; then publish=true; else work=false; echo "::notice::darb $published is out already, and this is $code"; fi
+          fi
+          printf '%s\n' "name=$name" "code=$code" "tag=darb-v$name" "publish=$publish" "work=$work" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        if: steps.ver.outputs.work == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Tests
+        if: steps.ver.outputs.work == 'true'
+        run: ./gradlew :aap:test :app:testDebugUnitTest
+
+      - name: Build without signing
+        if: steps.ver.outputs.work == 'true' && steps.ver.outputs.publish == 'false'
+        run: |
+          ./gradlew :app:assembleRelease
+          ./gradlew :app:assembleRelease -Pdarb.light
+
+      # مفتاح «أدب» نفسه، من أسرار المستودع.
+      - name: Build signed release
+        if: steps.ver.outputs.publish == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ADAB_KEYSTORE_BASE64 }}
+          AARE_KEYSTORE: ${{ runner.temp }}/darb-release.jks
+          AARE_KEYSTORE_PASSWORD: ${{ secrets.ADAB_KEYSTORE_PASSWORD }}
+          AARE_KEY_ALIAS: ${{ secrets.ADAB_KEY_ALIAS }}
+          AARE_KEY_PASSWORD: ${{ secrets.ADAB_KEY_PASSWORD }}
+          NAME: ${{ steps.ver.outputs.name }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::ADAB_KEYSTORE_BASE64 secret is missing; refusing to publish an unsigned build"; exit 1; fi
+          trap 'rm -f "$AARE_KEYSTORE"' EXIT
+          echo "$KEYSTORE_B64" | base64 -d > "$AARE_KEYSTORE"
+          for kind in "" -light; do
+            ./gradlew --no-configuration-cache :app:assembleRelease ${kind:+-Pdarb.light}
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/Darb-$NAME$kind.apk"
+          done
+
+      - name: Verify signature and version
+        if: steps.ver.outputs.publish == 'true'
+        env:
+          NAME: ${{ steps.ver.outputs.name }}
+          CODE: ${{ steps.ver.outputs.code }}
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for kind in "" -light; do
+            apk="$RUNNER_TEMP/Darb-$NAME$kind.apk"
+            digest=$("$bt/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)
+            echo "cert: $digest"
+            test "$digest" = "7aeeb51a5dbe9cd680891c3d594f23aeb3f3abba5b8f18d77f45a8232b431e85"
+            "$bt/aapt2" dump badging "$apk" | grep -F "package: name='app.darb.car' versionCode='$CODE' versionName='$NAME$kind'"
+          done
+
+      - name: Publish release and update.json
+        if: steps.ver.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.ver.outputs.name }}
+          CODE: ${{ steps.ver.outputs.code }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          whole="Darb-$NAME.apk"; light="Darb-$NAME-light.apk"
+          notes=$(cat release-notes.txt)
+          text=$(printf '%s\n\n%s\n%s\n' "$notes" "**الملف المعتاد:** \`$whole\`" "**إن رفضه الهاتف:** \`$light\`، بلا رسائل الهاتف ولا عرض شاشته.")
+          # إن انقطع نشر سابق قبل أن يكتمل، فهذا يكمله.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/$whole" "$RUNNER_TEMP/$light" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/$whole" "$RUNNER_TEMP/$light" --title "درب $NAME" --notes "$text" --target "$GITHUB_SHA"
+          fi
+          file() {
+            jq -n --arg u "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$1" --arg s "$(sha256sum "$RUNNER_TEMP/$1" | cut -d' ' -f1)" \
+              --argjson z "$(stat -c %s "$RUNNER_TEMP/$1")" '{apkUrl:$u, sha256:$s, size:$z}'
+          }
+          jq -n --argjson c "$CODE" --arg n "$NAME" --arg t "$notes" --argjson w "$(file "$whole")" --argjson l "$(file "$light")" \
+            '{versionCode:$c, versionName:$n} + $w + {light:$l, notes:$t}' > update.json
+          cat update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          git commit -m "darb: publish $NAME OTA update [skip ci]"
+          # قد يدفع نشرُ «أدب» في اللحظة نفسها.
+          tries=0
+          until git pull --rebase --autostash origin main && git push origin HEAD:main; do
+            [ $((++tries)) -lt 5 ] || exit 1
+            sleep 5
+          done

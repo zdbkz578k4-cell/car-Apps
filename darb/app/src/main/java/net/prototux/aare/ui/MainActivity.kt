@@ -137,7 +137,10 @@ import androidx.core.graphics.drawable.toBitmap
 import app.darb.car.Digits
 import app.darb.car.phone.LibraryPage
 import app.darb.car.phone.RestrictedHint
+import app.darb.car.phone.UpdateCard
+import app.darb.car.phone.UpdateSection
 import app.darb.car.phone.rememberCertificateStep
+import app.darb.car.update.Updates
 import java.text.DateFormat
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -217,6 +220,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         UpdateChecker.refresh(this)
+        // Darb: its own versions are published elsewhere.
+        Updates.of(this).opened()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -232,6 +237,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.action == Updates.ACTION_SHOW) Updates.wanted.value = true
         if (applyDebugExtras(intent)) {
             ProjectionService.startIdleIfEnabled(this)
             recreate() // the settings screen shows the new state
@@ -291,6 +297,9 @@ private fun Home() {
         onDispose { lifecycle.lifecycle.removeObserver(observer) }
     }
     BackHandler(enabled = page != null) { page = page?.parent }
+    // Darb: the notification of a new version opens the first page at its top, where that stands.
+    val updateWanted by Updates.wanted.collectAsState()
+    LaunchedEffect(updateWanted) { if (updateWanted) { page = null; firstPage.scrollToItem(0); Updates.wanted.value = false } }
     OldAndroidNotice(settings)
 
     key(settingsGeneration) { AnimatedContent(page, label = "page", transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(100)) }) { p ->
@@ -302,7 +311,7 @@ private fun Home() {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item { Header() }
-                item { UpdateBanner() }
+                item { UpdateBanner(); UpdateCard() }
                 item { CertificateExpiryBanner() }
                 item { StatusCard(state) }
                 item { Setup(state, refresh, { refresh++ }) { page = it } }
@@ -352,7 +361,10 @@ private fun Home() {
                             item { SettingsBackupCard(settings) { settingsGeneration++ } }
                             item { CarButtonsCard(settings) }
                         }
-                        Page.ABOUT -> item { AboutScreen() }
+                        Page.ABOUT -> {
+                            item { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { UpdateCard(); UpdateSection() } }
+                            item { AboutScreen() }
+                        }
                     }
                 }
             }

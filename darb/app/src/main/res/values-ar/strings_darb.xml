@@ -225,4 +225,31 @@
     <string name="darb_restricted_open">معلومات التطبيق</string>
     <string name="darb_cert_step_title">شهادة السيارات</string>
     <string name="darb_cert_step_text">أكثر السيارات لا تقبل هاتفًا بلا هذه الشهادة. نزّلها مرة واحدة قبل أول وصل</string>
+
+    <!-- Darb's own updates -->
+    <string name="darb_update_title">نسخة جديدة من «درب»: %1$s</string>
+    <string name="darb_update_yours">لديك %1$s</string>
+    <string name="darb_update_size">لديك %1$s، وحجم الجديدة %2$s</string>
+    <string name="darb_update_now">حدّث الآن</string>
+    <string name="darb_update_later">لاحقًا</string>
+    <!-- Under the button until the phone lets Darb install. The words in quotes are the switch's, as Arabic phones have them. -->
+    <string name="darb_update_first">في المرة الأولى يفتح الهاتف صفحة إعداداته: فعّل «السماح من هذا المصدر»، ثم ارجع إلى «درب» فيُكمل وحده.</string>
+    <string name="darb_update_downloading">جارٍ التنزيل…</string>
+    <string name="darb_update_percent">جارٍ التنزيل: %1$s%%</string>
+    <string name="darb_update_installing">جارٍ التثبيت. يُغلق «درب» لحظةً، ثم افتحه من جديد.</string>
+    <string name="darb_update_asking">ينتظر الهاتف موافقتك على التثبيت.</string>
+    <string name="darb_update_finish">أكمل التثبيت</string>
+    <string name="darb_update_page">صفحة الإصدارات</string>
+    <string name="darb_update_text">يبحث «درب» عن نسخة أحدث عند فتحه وبعد الرحلة، مرةً كل ست ساعات على الأكثر. ولا ينزّلها ولا يثبّتها إلا إذا طلبت.</string>
+    <string name="darb_update_trouble_permission">لم يُسمح لـ«درب» بالتثبيت بعد. اضغط «حدّث الآن»، ثم فعّل «السماح من هذا المصدر».</string>
+    <string name="darb_update_trouble_driving">السيارة متصلة الآن. حدّث بعد انتهاء الرحلة.</string>
+    <string name="darb_update_trouble_network">انقطع التنزيل. أعد المحاولة حين يعود الاتصال، فيُكمل من حيث توقف.</string>
+    <string name="darb_update_trouble_room">لا تكفي المساحة الخالية على الهاتف. أفرغ بعضها، ثم أعد المحاولة.</string>
+    <string name="darb_update_trouble_damaged">لم يصل الملف سليمًا، فحُذف. أعد المحاولة.</string>
+    <string name="darb_update_trouble_stranger">هذا الملف غير موقّع بمفتاح نسختك، فحُذف ولم يُثبَّت. نسختك باقية كما هي.</string>
+    <string name="darb_update_trouble_refused">لم يقبل الهاتف تثبيت النسخة. أعد المحاولة، أو ثبّتها بيدك من صفحة الإصدارات.</string>
+    <!-- Notifications -->
+    <string name="darb_update_channel">تحديثات «درب»</string>
+    <string name="darb_update_open">افتح «درب» لتحديثه</string>
+    <string name="darb_update_done">حُدِّث «درب» إلى %1$s</string>
 </resources>

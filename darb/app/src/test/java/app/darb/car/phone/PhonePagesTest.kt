@@ -1,10 +1,12 @@
 package app.darb.car.phone
 
+import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
 import app.darb.car.ui.DrawnScreen
 import app.darb.car.ui.layout
 import app.darb.car.ui.words
+import app.darb.car.update.Updates
 import net.prototux.aare.R
 import net.prototux.aare.permissions.Capability
 import net.prototux.aare.ui.MainActivity
@@ -47,6 +49,22 @@ class PhonePagesTest {
             assertEquals("its title is at its top", last, screen.nodes().firstNotNullOf { it.words })
             screen.activity.onBackPressedDispatcher.onBackPressed()
             assertEquals(before, top())
+        }
+    }
+
+    @Test fun `the notification of a new version opens the first page, where that is`() {
+        RuntimeEnvironment.setQualifiers("ar-ldrtl-w360dp-h${HEIGHT}dp-mdpi")
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        DrawnScreen(controller, 360, HEIGHT).use { screen ->
+            val about = screen.activity.getString(R.string.setup_page_about_title)
+            val row = generateSequence(screen.nodes().last { it.words == about }) { it.parent }.first { SemanticsActions.OnClick in it.config }
+            assertTrue(row.config[SemanticsActions.OnClick].action!!())
+            assertEquals(about, screen.nodes().firstNotNullOf { it.words })
+            controller.newIntent(Intent(Updates.ACTION_SHOW))
+            screen.settle()
+            assertTrue("the list of pages is back", screen.nodes().count { it.words in pages.map(screen.activity::getString) } > 5)
+            // Once: the owner may leave it again.
+            assertTrue(!Updates.wanted.value)
         }
     }
 
