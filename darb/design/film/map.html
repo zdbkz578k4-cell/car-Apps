@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><body><script src="filmmap.js"></script><script>
+const LOOK={
+ night:{ground:'#141128',block:'#1d1938',park:'#17313a',water:'#0c1a3a',minor:'#352f5b',major:'#4b4579',case:'#5a3d52',high:'#94625f',way:'#ff5f3c',wayCore:'#ffe6d8',wallA:'#2c2652',wallB:'#221d43',roof:'#3b3568',line:'rgba(200,190,255,.16)',fog:'rgba(20,14,42,.97)',fog0:'rgba(20,14,42,0)',car:'#fff',carGlow:'rgba(255,150,110,.85)',win:'#ffc98a',win2:'#bcd4ff',lamp:'rgba(255,170,96,A)',front:'rgba(255,244,224,A)',back:'rgba(255,64,48,A)'},
+ steel:{ground:'#15171b',block:'#1e2126',park:'#1b2a26',water:'#101a24',minor:'#33383f',major:'#474d56',case:'#4b3f2c',high:'#a07a3c',way:'#ff9a1f',wayCore:'#fff0d2',wallA:'#2c3037',wallB:'#23272d',roof:'#3b4048',line:'rgba(255,255,255,.14)',fog:'rgba(14,16,20,.97)',fog0:'rgba(14,16,20,0)',car:'#fff',carGlow:'rgba(255,180,90,.8)',win:'#ffd9a0',win2:'#dfe8ff',lamp:'rgba(255,190,120,A)',front:'rgba(255,248,236,A)',back:'rgba(255,72,48,A)'},
+ day:{ground:'#d9e0e8',block:'#e4e9ef',park:'#cbe0c8',water:'#b9d6ea',minor:'#fbfcfe',major:'#ffffff',case:'#dcbf94',high:'#ffd89c',way:'#e5402a',wayCore:'#ffe3da',wallA:'#c3ccd7',wallB:'#b3bdca',roof:'#f3f6f9',line:'rgba(40,60,90,.13)',fog:'rgba(216,227,240,.97)',fog0:'rgba(216,227,240,0)',car:'#fff',carGlow:'rgba(229,64,42,.75)',win:'rgba(92,118,150,.55)',win2:'rgba(120,150,184,.55)',lamp:'rgba(255,170,96,0)',front:'rgba(255,255,255,A)',back:'rgba(226,60,48,A)'}};
+let cv;
+function frame(look,f,way,w,h,o){cv=townMap(w,h,LOOK[look],{...o,k:2,x:f.x,y:f.y,phi:f.phi,head:f.head,way},cv);return cv.toDataURL('image/jpeg',.94).slice(23)}
+</script></body>
