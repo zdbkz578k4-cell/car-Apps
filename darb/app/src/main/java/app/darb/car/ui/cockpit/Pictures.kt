@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -73,6 +74,15 @@ internal fun rememberPicture(@DrawableRes id: Int, sample: Int = 1): Bitmap? {
         if (picture == null) picture = withContext(Dispatchers.IO) { runCatching { Pictures.read(context, id, sample) }.getOrNull() }
     }
     return picture
+}
+
+/**
+ * Reads the pictures [ids] before they're needed, and holds on to them while this is on the screen: the ones that
+ * take the place of what's shown when the light changes. Read only then, there'd be a moment with nothing in it.
+ */
+@Composable
+internal fun PicturesAhead(ids: List<Int>, sample: Int = 1) {
+    for (id in ids) key(id) { rememberPicture(id, sample) }
 }
 
 /** In whose light the library's photographs are on this screen (see [Finish]): the cockpit's look says; elsewhere they're as the library hands them out. */

@@ -30,6 +30,9 @@ internal sealed interface GaugeLook {
     /** It's round to its rim, so it needs a place of its own as big as that (see [Dial]). */
     val whole: Boolean get() = this is Instrument
 
+    /** What it's drawn with. */
+    val pictures: List<Int> get() = when (this) { is Trail -> listOf(strip); is Instrument -> listOf(dial, lit) }
+
     /** The light a long exposure leaves on the road, bent round the dial as far as the speed ([strip]: that light, unrolled). */
     @Immutable
     class Trail(
@@ -76,6 +79,9 @@ internal class Look(
     /** What lies on a live map is made of this. */
     val overMap: Brush,
 ) {
+    /** This look in the other light: the day's by night, the night's by day. */
+    val other: Look get() = when (this) { CityNight -> CityDay; CityDay -> CityNight; TitaniumNight -> TitaniumDay; else -> TitaniumNight }
+
     companion object {
         const val CITY = "darb_city"
         const val TITANIUM = "darb_titanium"

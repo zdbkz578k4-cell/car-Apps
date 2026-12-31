@@ -108,6 +108,8 @@ private fun Face(g: Dp, reading: Reading, opening: () -> Float, small: Boolean, 
                     if (!small) Text(stringResource(R.string.app_name), Modifier.align(Alignment.Center).absoluteOffset(y = g * 119), style = letters(20, FontWeight.SemiBold), color = look.dim.copy(alpha = .62f), maxLines = 1, softWrap = false)
                 }
             }
+            // The light changes at a touch on the moon, or when the car's lamps go on: its gauge is there by then.
+            PicturesAhead(look.other.gauge.pictures, sample(g, if (look.gauge.whole) DIAL_PX else STRIP_PX))
             val shadow = Shadow(look.speedShadow, Offset(0f, with(LocalDensity.current) { (g * 3).toPx() }), with(LocalDensity.current) { (g * 22).toPx() })
             val high = look.speedSize * reading.size * if (small) 1.2f else 1f
             Text(reading.big, Modifier.align(Alignment.Center).absoluteOffset(y = -g * if (small) 18 else 13),

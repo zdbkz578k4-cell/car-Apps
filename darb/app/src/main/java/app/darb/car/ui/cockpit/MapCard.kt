@@ -68,6 +68,7 @@ internal fun MapCard(plan: Plan, state: CarUiState, actions: CarActions, navMap:
     val shape = RoundedCornerShape(plan.unit * spot.k * look.radius)
     Card(plan, spot, 5, onClick = if (live && settled) null else ({ actions.openMaps() })) {
         val town = rememberPicture(look.town)
+        PicturesAhead(listOf(look.other.town))
         val picture = remember(town) { town?.asImageBitmap() }
         val townView: @Composable () -> Unit = { if (picture != null) Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         townView()

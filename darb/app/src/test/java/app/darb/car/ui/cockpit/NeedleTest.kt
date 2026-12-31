@@ -2,18 +2,24 @@ package app.darb.car.ui.cockpit
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.darb.car.drive.ShownSpeed
 import app.darb.car.ui.DrawnScreen
+import java.time.Duration
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -28,6 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -74,17 +81,40 @@ class NeedleTest {
         }
     }
 
+    @Test fun `when the light changes the gauge has its new face at once`() {
+        for (light in Light.entries) for (night in listOf(true, false)) {
+            val (before, after) = listOf(night, !night).map { picture(light, it, 96, false) }
+            // As at the start of a drive: nothing has been read yet.
+            Pictures::class.java.getDeclaredField("kept").run { isAccessible = true; (get(Pictures) as MutableMap<*, *>).clear() }
+            var now by mutableStateOf(night)
+            screen { Dressed(light, now, 96, false, atOnce = false) }.use { screen ->
+                val late = System.nanoTime() + 20_000_000_000
+                val pictures = listOf(night, !night).flatMap { Look.of(CarThemes.byId(light.look), it).gauge.pictures }
+                while (!screen.picture().sameAs(before) || pictures.any { id -> listOf(1, 2, 4).none { Pictures.kept(id, it) != null } }) {
+                    assertTrue("$light ${if (night) "by night" else "by day"}: the gauge isn't ready, or the other light's not read ahead", System.nanoTime() < late)
+                    Thread.sleep(20)
+                }
+                now = !night
+                // The very next picture: there's no time to read anything.
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(17))
+                val next = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888).also { screen.activity.window.decorView.draw(Canvas(it)) }
+                assertTrue("$light, from ${if (night) "night to day" else "day to night"}: the first picture isn't the whole gauge", next.sameAs(after))
+            }
+        }
+    }
+
     private val plan = Plan.of(1280.dp, 720.dp, whole = true)
 
     private fun screen(content: @Composable () -> Unit) = DrawnScreen(Robolectric.buildActivity(ComponentActivity::class.java).setup(), 1280, 720).also { it.activity.setContent(content = content) }
 
-    private fun picture(light: Light, night: Boolean, speed: Int, miles: Boolean): Bitmap = screen {
-        CarTheme(night, theme = CarThemes.byId(light.look)) {
-            CompositionLocalProvider(LocalLook provides Look.of(CarThemes.byId(light.look), night), LocalPicturesNow provides true, LocalUnit provides plan.unit,
-                // Places are reckoned from the left in every language, as in the cockpit.
-                LocalLayoutDirection provides LayoutDirection.Ltr) { Box(Modifier.fillMaxSize()) { Gauge(plan, speedReading(ShownSpeed(speed, miles))) { 1f } } }
-        }
-    }.use { it.picture() }
+    private fun picture(light: Light, night: Boolean, speed: Int, miles: Boolean): Bitmap = screen { Dressed(light, night, speed, miles, atOnce = true) }.use { it.picture() }
+
+    @Composable
+    private fun Dressed(light: Light, night: Boolean, speed: Int, miles: Boolean, atOnce: Boolean) = CarTheme(night, theme = CarThemes.byId(light.look)) {
+        CompositionLocalProvider(LocalLook provides Look.of(CarThemes.byId(light.look), night), LocalPicturesNow provides atOnce, LocalUnit provides plan.unit,
+            // Places are reckoned from the left in every language, as in the cockpit.
+            LocalLayoutDirection provides LayoutDirection.Ltr) { Box(Modifier.fillMaxSize()) { Gauge(plan, speedReading(ShownSpeed(speed, miles))) { 1f } } }
+    }
 
     /** How much the two pictures differ, [r] units from the gauge's middle and [degrees] past the scale's beginning. */
     private fun changed(a: Bitmap, b: Bitmap, r: Float, degrees: Float): Int {
