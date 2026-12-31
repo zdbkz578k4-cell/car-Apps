@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The road of the launcher icon, for the status bar. -->
+<!-- The start button in the status bar: its rim, and the name's first letter. Drawn by design/icon/icon.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.6"
-        android:strokeLineJoin="round"
-        android:pathData="M11.21,5.68 Q16.89,10.42 16.89,14.21 Q16.89,18 13.11,18 L6.16,18" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M1.4,12 A10.6,10.6 0 1,1 22.6,12 A10.6,10.6 0 1,1 1.4,12 Z M3.4,12 A8.6,8.6 0 1,0 20.6,12 A8.6,8.6 0 1,0 3.4,12 Z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M13.57 16.51Q13.56 14.84 13 13.53Q12.44 12.22 11.37 11.35Q10.31 10.49 8.78 10.11L9.3 7.49Q11.35 7.95 12.84 9.21Q14.33 10.47 15.16 12.33Q15.98 14.19 16 16.51ZM7.6 16.51V13.7H15.18V16.51Z" />
 </vector>

@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- «دروب»'s icon: a car's start button with the name on it. 1080 px are the 108 dp of an Android icon, of which a phone shows the middle 72.
+     ?layer=back is what stands behind the button, ?layer=front the button alone, without either the whole. Packed by icon.py. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: A; src: url(../fonts/Alexandria-700.ttf) }
+body { margin: 0 }
+#icon { position: relative; width: 1080px; height: 1080px; overflow: hidden }
+#icon > * { position: absolute }
+.back { inset: 0; background: radial-gradient(circle at 50% 20%, #434d5b, #1a2028 52%, #080a0e) }
+.round { left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50% }
+/* the metal rim, with a step in it */
+.rim { width: 612px; height: 612px; background: conic-gradient(from 200deg, #f6f7f9, #8b929d 40deg, #e9ecef 85deg, #767d88 130deg, #fbfcfd 180deg, #a3aab4 225deg, #f1f3f5 270deg, #7f8691 320deg, #f6f7f9); box-shadow: 0 26px 60px rgba(0,0,0,.65), 0 0 0 3px rgba(0,0,0,.5) }
+.step { width: 556px; height: 556px; background: conic-gradient(from 20deg, #eef0f2, #6d747f 50deg, #cfd4da 100deg, #5d646e 160deg, #f3f4f6 200deg, #868d98 260deg, #dfe3e7 310deg, #eef0f2) }
+/* the light in its groove */
+.groove { width: 532px; height: 532px; background: #050608 }
+.light { width: 504px; height: 504px; background: conic-gradient(from 180deg, #ff3b2f, #ff7a2a 90deg, #ffb52e 180deg, #ff7a2a 270deg, #ff3b2f); box-shadow: 0 0 34px 6px rgba(255,92,40,.75), 0 0 90px 10px rgba(255,80,40,.35) }
+.edge { width: 476px; height: 476px; background: #06070a }
+/* the button's glass */
+.face { width: 464px; height: 464px; background: radial-gradient(circle at 50% 8%, #4a5260, #20262f 34%, #0c0f14 70%, #07090c); box-shadow: inset 0 3px 3px rgba(255,255,255,.22), inset 0 -20px 40px rgba(0,0,0,.6) }
+.name { left: 0; right: 0; top: 452px; text-align: center; font: 150px/1 A; color: #fff; text-shadow: 0 0 26px rgba(255,255,255,.35) }
+.lamp { left: 503px; top: 646px; width: 74px; height: 15px; border-radius: 9px; background: #ffb52e; box-shadow: 0 0 22px 3px rgba(255,170,40,.85) }
+.only-back > :not(.back), .only-front > .back { display: none }
+</style>
+<div id="icon" lang="ar" dir="rtl">
+  <div class="back"></div>
+  <div class="round rim"></div><div class="round step"></div><div class="round groove"></div><div class="round light"></div><div class="round edge"></div><div class="round face"></div>
+  <div class="name">دروب</div><div class="lamp"></div>
+</div>
+<script>const layer = new URLSearchParams(location.search).get('layer'); if (layer) icon.className = 'only-' + layer</script>

@@ -36,6 +36,7 @@
 | `darb_titan_*` لوح المعدن، و`darb_dial_*` وجه العدّاد مطفأً ومضاءً | `titan.py` |
 | `darb_trail_*` ضوء العدّاد في «المدينة» | `trail.py` |
 | `darb_town_*` الخريطة حين لا يعمل تطبيق خرائط | `town.html` و`map.js` |
+| `ic_launcher*` و`ic_notification`: أيقونة التطبيق، زر تشغيل السيارة وعليه الاسم (في مجلدات `mipmap` و`drawable`) | `icon/icon.html` و`icon/icon.py` |
 | `darb_photo_*` أغلفة المكتبة: صور فوتوغرافية من Unsplash، عدا غلاف الراديو فمن `tuner.py` | `photos.py` |
 
 الصور الفوتوغرافية لا تتبع رخصة هذا المشروع، بل [رخصة Unsplash](https://unsplash.com/license). وعناوينها في [`Photographs-NOTICE.txt`](../app/src/main/assets/licenses/Photographs-NOTICE.txt).
@@ -46,6 +47,7 @@
 PY3D=/path/to/python3.11 PY2D=/path/to/python ./plates.sh              # every picture of the two looks, then packs them into the app
 PY3D=/path/to/python3.11 PY2D=/path/to/python ./plates.sh 1.25 40 dial # only the pictures whose name holds "dial"
 PY2D=/path/to/python; $PY2D photos.py                                  # only the covers' photographs
+PY2D=/path/to/python; $PY2D icon/icon.py                               # the app's icon (needs fonttools too)
 ```
 
 <div dir="rtl">
